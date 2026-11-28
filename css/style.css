@@ -11322,9 +11322,9 @@ body.perf-mode .bush__sprite,
 body.perf-mode .village__sprite,
 body.perf-mode .bumper__sprite,
 body.perf-mode .hierbajo__sprite,
-body.perf-mode .unit__sprite,
 body.perf-mode .obelisk__sprite,
 body.perf-mode .bumper::before { animation: none !important; }
+/* Las animaciones de los personajes (unit__sprite) NUNCA se apagan en modo rendimiento. */
 body.perf-mode .resource-node__sprite,
 body.perf-mode .bush__sprite,
 body.perf-mode .village__sprite,
