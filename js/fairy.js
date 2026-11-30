@@ -361,6 +361,14 @@ const Fairy = {
     if (!silent) Units.spawnFloatingText(unit, "+" + n, { className: "xp-popup" });
   },
 
+  // Jefe de la Campaña (js/campaign-boss.js): una unidad propia lleva un hada permanente (+1 a todo) sin que exista el hada suelta.
+  bless(unit, silent) {
+    if (!unit || !unit.el || unit.fairyBoss) return;
+    unit.fairyBoss = true;
+    this._markCarrier(unit, true);
+    this._applyBuff(unit, 1, silent);
+  },
+
   // IA rival (partida normal): a veces intenta coger el hada si la tiene al alcance. Devuelve true si actuó.
   async aiTry(unit) {
     const i = this.inst;

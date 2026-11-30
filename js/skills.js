@@ -521,7 +521,7 @@ const Skills = {
       Obelisks.list.forEach((o) => this.setMaxHp(o, this._wallMax(OBELISK_MAX_HP, o.team)));
     }
     if (typeof Villages !== "undefined") {
-      Villages.list.forEach((v) => this.setMaxHp(v, this._wallMax(VILLAGE_MAX_HP, v.owner)));
+      Villages.list.forEach((v) => this.setMaxHp(v, v.fixedMax || this._wallMax(VILLAGE_MAX_HP, v.owner))); // fixedMax: tótems del jefe de Campaña (5 cargas)
     }
   },
 

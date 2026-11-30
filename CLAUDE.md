@@ -36,6 +36,10 @@ confirmar que algo está arreglado.
   núcleo como "proveedores de rango" (`Units.registerRangeProvider`). El núcleo nunca conoce las
   mecánicas concretas; las mecánicas nunca se conocen entre sí. Sigue este mismo patrón al añadir una
   mecánica nueva sobre unidades en vez de tocar units.js o los archivos de otras mecánicas.
+- Campaña: `js/campaign.js` lleva el mapa, el guardado y el resultado; el JEFE (fase del GnomOgro: candado del
+  mapa, historia de Nizak, 3 unidades con Hada, tótems de 5 cargas, IA del GnomOgro y flechas de tótems) vive
+  aparte en `js/campaign-boss.js` (`CampaignBoss`) y `campaign.js` solo le llama con ganchos mínimos
+  (`run.boss`). El GnomOgro en sí (vida, ataque, ser golpeado/machacado) sigue siendo `js/gnomogro.js`.
 - Las funciones de posicionamiento sobre el tablero (`getTileTopLeft`, `getTileCenter`, en
   `js/mapgen.js`) son la única fuente de verdad para "dónde cae una loseta en pantalla" — cualquier
   archivo nuevo que necesite esa posición las reutiliza, nunca duplica la fórmula.

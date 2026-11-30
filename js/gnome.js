@@ -2281,7 +2281,7 @@ const Gnome = {
   },
 
   ensureLooseGnome() {
-    if (typeof Campaign !== "undefined" && Campaign.active) return; // Campaña: los gnomos solo salen de jaulas/campamentos
+    if (typeof Campaign !== "undefined" && Campaign.active && !(Campaign.run && Campaign.run.boss)) return; // Campaña: los gnomos solo salen de jaulas/campamentos (salvo en el jefe: allí van apareciendo como en partida rápida)
     if (typeof Units === "undefined" || !Units.boardSize) return;
     const size = Units.boardSize;
     let guard = 0;

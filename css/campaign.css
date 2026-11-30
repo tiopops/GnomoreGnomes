@@ -783,3 +783,34 @@
   .cine__who { flex: none; font-size: .78rem; }
   .cine__txt { flex: 1 1 auto; font-size: clamp(.92rem, 2.6vh, 1.05rem); line-height: 1.25; }
 }
+
+/* ---------- Jefe de la Campaña (js/campaign-boss.js) ---------- */
+.cmp-lock { position: absolute; z-index: 4; left: 50%; top: 2%; width: 54%; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.5)); }
+.cmp-lock__in { display: block; position: relative; transform-origin: 50% 100%; }
+.cmp-lock__img { display: block; width: 100%; height: auto; }
+.cmp-lock__img--open { display: none; }
+.cmp-lock--open .cmp-lock__img--closed { display: none; }
+.cmp-lock--open .cmp-lock__img--open { display: block; }
+.cmp-lock__fb { font-size: 4rem; line-height: 1; text-align: center; color: #ffd23f; }
+.cmp-lock__in--bounce { animation: cmp-lock-bounce .78s ease-in-out; }
+@keyframes cmp-lock-bounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  12% { transform: translateY(0) scale(1.12, .84); }
+  30% { transform: translateY(-26px) scale(.92, 1.1); }
+  48% { transform: translateY(0) scale(1.14, .82); }
+  64% { transform: translateY(-14px) scale(.95, 1.06); }
+  82% { transform: translateY(0) scale(1.08, .9); }
+}
+.cmp-lock__in--pop { animation: cmp-lock-pop .5s cubic-bezier(.34, 1.6, .64, 1); }
+@keyframes cmp-lock-pop { 0% { transform: scale(.7) rotate(-14deg); } 100% { transform: scale(1) rotate(0); } }
+.cmp-lock--gone { animation: cmp-lock-gone .55s ease-in forwards; }
+@keyframes cmp-lock-gone { from { opacity: 1; transform: translateX(-50%); } to { opacity: 0; transform: translateX(-50%) translateY(-22px) scale(1.15); } }
+.cmp-tile--req { opacity: .72; }
+.cmp-tile--req i { color: #8d87a0; }
+.cmp-tile--ok { opacity: 1; }
+.cmp-tile--ok i, .cmp-tile--ok b { color: #2de1d0; }
+.camp-hud__item--dim { opacity: .55; }
+.boss-intro-dim { position: fixed; inset: 0; z-index: 98900; background: rgba(10, 8, 18, .38); transition: opacity .3s; }
+.boss-intro-dim--out { opacity: 0; }
+.boss-intro { transition: opacity .3s, transform .3s; }
+.boss-intro--out { opacity: 0; transform: translateY(14px); }

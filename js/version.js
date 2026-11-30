@@ -12,9 +12,17 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001703";
+const GG_VERSION = "v.001704";
 
 const GG_CHANGELOG = [
+  { v: "v.001704", date: "30/11/2026", title: "Campaña: la fase del GnomOgro", items: [
+      "Fase del GnomOgro: capturar un tótem neutral da 5 puntos al instante (vuelan al marcador)",
+      "Candado en el mapa: cuando consigues el hada de todos los niveles anteriores (estrellas turquesas) el candado de la fase del GnomOgro rebota, se abre y desaparece con un fundido. Mientras no, al seleccionar la fase te dice qué niveles te faltan",
+      "Fase del GnomOgro: Nizak cuenta su historia al empezar (el GnomOgro odia a las hadas y se las come), el gigante aparece y la cámara vuelve a tu base. Empiezas con 3 unidades con hada; si caen, las siguientes que recluten la heredan hasta volver a tener 3",
+      "GnomOgro de la Campaña: lento pero agresivo, va a por las unidades con hada, machaca a quien tenga al lado y pisa los tótems neutrales. Se le vence pegándole, machacándole gnomos cargados o con las flechas de tus tótems capturados cuando lo tienen a 2 casillas o menos",
+      "Tótems de 5 cargas repartidos por la fase, gnomos que van apareciendo poco a poco (como en partida rápida) y límite de turnos calculado para el combate. Al vencerlo: 10 de cada recurso (solo la primera vez) además de lo recogido por el escenario",
+      "Textos de Nizak del jefe añadidos al editor de diálogos (escenario «Campaña: el GnomOgro (jefe)»), con la traducción al inglés",
+  ] },
   { v: "v.001703", date: "28/11/2026", title: "Campaña: últimos turnos y móvil", items: [
       "Modo rendimiento: ya no apaga las animaciones de los personajes (respiración, salto, puñetazo, lanzamiento...). Esto arregla la estampada contra tótems y Obeliscos, donde la unidad cambiaba de pose pero no se elevaba",
       "Hada: quien la lleva gana +1 en TODAS sus estadísticas mientras la tenga (aguante, movimiento, fuerza, agilidad y percepción)",

@@ -813,5 +813,61 @@ const TUTORIAL_TEXTS = {
     "button": "FINISH TUTORIAL"
    }
   }
+ ],
+ "boss": [
+ {
+  "say": "Vaya, vaya. El de las hadas. Cuatro niveles, cuatro hadas en el bolsillo y la dignidad por los suelos. Siéntate, que lo que viene te lo cuento una sola vez, y con todo mi cariño. Que es poco.",
+  "button": "Soy todo oídos",
+  "mood": "grunon",
+  "en": {
+   "say": "Well, well. The fairy collector. Four levels, four fairies in your pocket and your dignity in the gutter. Sit down, because I'll only tell you this once, and with all my affection. Which is not much.",
+   "button": "I'm all ears"
+  }
+ },
+ {
+  "say": "¿Notas cómo tiembla el suelo? Ese es el GnomOgro. Un señor de mal despertar, peor dieta y cero respeto por la propiedad privada. Antes de que llegara, este claro era un sitio precioso. Ahora es un solar con vistas.",
+  "button": "¿Quién?",
+  "mood": "normal",
+  "en": {
+   "say": "Feel the ground shaking? That's the GnomOgre. A fellow with a bad temper, a worse diet and zero respect for private property. Before he showed up, this clearing was lovely. Now it's a building plot with a view.",
+   "button": "Who?"
+  }
+ },
+ {
+  "say": "Cuenta la leyenda —me la acabo de inventar, pero suena bien— que de pequeño le cayó un hada en la sopa. Desde entonces las odia. Y se las come. Con alas, polvo de hada y remordimientos incluidos.",
+  "button": "No me gusta adónde va esto",
+  "mood": "grunon",
+  "en": {
+   "say": "Legend has it —I just made it up, but it sounds good— that as a kid a fairy fell into his soup. He's hated them ever since. And he eats them. Wings, fairy dust and regrets included.",
+   "button": "I don't like where this is going"
+  }
+ },
+ {
+  "say": "Y ahora la parte divertida: tus tres unidades llevan un hada encima. Tres canapés con patas. El GnomOgro va a por ellas y, de paso, se llevará por delante todo lo que se cruce, que normalmente serás tú.",
+  "button": "Qué alegría",
+  "mood": "normal",
+  "en": {
+   "say": "And now the fun part: your three units each carry a fairy. Three canapés on legs. The GnomOgre is coming for them and, on the way, he'll flatten whatever gets in the middle, which is usually you.",
+   "button": "Lovely"
+  }
+ },
+ {
+  "say": "¿Cómo se gana? Le pegas, le estampas gnomos bien cargados en la cabeza o capturas tótems: los neutrales aguantan 5 cargas y los tuyos le disparan flechas si lo tienen a 2 casillas o menos. Ojo: el bruto pisa los tótems neutrales y los deja hechos puré.",
+  "button": "Vale, vale",
+  "mood": "normal",
+  "en": {
+   "say": "How do you win? Punch him, slam well-charged gnomes onto his head, or capture totems: neutral ones hold 5 charges and yours shoot arrows at him when he's 2 tiles away or closer. Careful: the brute stomps neutral totems into paste.",
+   "button": "Okay, okay"
+  }
+ },
+ {
+  "say": "Si cae uno de tus portadores de hada, la próxima unidad que reclutes heredará el hada, hasta tener otras tres. Los gnomos irán saliendo poco a poco. Acaba con él antes de que se agoten los turnos o la gente. Suerte… la vas a necesitar. Y yo, un sitio muy lejos de aquí.",
+  "button": "¡A por él!",
+  "mood": "aplaude",
+  "en": {
+   "say": "If one of your fairy carriers falls, the next unit you recruit will inherit the fairy, until you have three again. Gnomes will show up little by little. Finish him before you run out of turns or people. Good luck… you'll need it. And I need somewhere very far from here.",
+   "button": "Let's get him!"
+  }
+ }
  ]
 };

@@ -252,7 +252,9 @@ const GnomOgro = {
   // ver la nota larga de cabecera: ignora agua/poblados/recursos/arbustos a
   // propósito, es una criatura colosal arrasando en línea recta, no sujeta
   // a las reglas normales de movimiento de un personaje.
-  async _moveToward(targetObelisk) {
+  // `hooks` (opcional, solo lo usa el jefe de la Campaña, js/campaign-boss.js): blocked(r,c) descarta una casilla
+  // y onEnter(r,c) se espera justo después de pisar la nueva. Sin hooks el comportamiento es el de siempre.
+  async _moveToward(targetObelisk, hooks) {
     const g = this.current;
     const dr = Math.sign(targetObelisk.row - g.row);
     const dc = Math.sign(targetObelisk.col - g.col);
@@ -274,6 +276,7 @@ const GnomOgro = {
       const c = clamp(g.col + sc);
       if (r === g.row && c === g.col) continue;
       if (typeof Units !== "undefined" && Units.unitAt(r, c)) continue;
+      if (hooks && hooks.blocked && hooks.blocked(r, c)) continue;
       nextRow = r;
       nextCol = c;
       break;
@@ -292,6 +295,7 @@ const GnomOgro = {
     this._shakeViewport(false);
     await new Promise((resolve) => setTimeout(resolve, 260));
     g.el.classList.remove("gnomogro--stepping");
+    if (hooks && hooks.onEnter) await hooks.onEnter(g.row, g.col);
   },
 
   _shakeViewport(big) {
@@ -555,6 +559,7 @@ const GnomOgro = {
     } else {
       const damage =
         UNIT_TYPES[unit.typeId].fuerza +
+        (typeof UnitXP !== "undefined" ? UnitXP.bonus(unit, "fuerza") : 0) +
         (typeof Armory !== "undefined" ? Armory.attackBonus(unit.team) : 0) +
         (typeof Skills !== "undefined" ? Skills.attackBonus(unit, g, { announce: true }) : 0);
       if (typeof Turns !== "undefined") Turns.useAction(unit);
@@ -571,6 +576,7 @@ const GnomOgro = {
       }
     }
 
+    if (typeof Campaign !== "undefined" && Campaign.active && Campaign.run && Campaign.run.boss) Campaign._refreshHud(); // jefe de Campaña: su vida está en el marcador
     if (g.hp <= 0) await this._die(unit.team);
     Units.refreshRange(unit);
   },
@@ -598,7 +604,8 @@ const GnomOgro = {
     // Pedido explícito: "cuando el gnomogro muere, el altar vuelve a aparecer,
     // reiniciado" — barras de ambos jugadores a 0 y sprite vacío (Altar.spawn
     // crea uno nuevo en el centro), listo para otra invocación.
-    if (typeof Altar !== "undefined" && !Altar.current() && typeof Units !== "undefined") {
+    const inCampaign = typeof Campaign !== "undefined" && Campaign.active; // Campaña: no hay Altar que reaparezca
+    if (!inCampaign && typeof Altar !== "undefined" && !Altar.current() && typeof Units !== "undefined") {
       Altar.spawn(Units.boardSize);
       const a = Altar.current();
       if (a) {
@@ -608,6 +615,7 @@ const GnomOgro = {
       }
     }
     if (typeof Fog !== "undefined") Fog.applyVisibility();
+    if (inCampaign && typeof Campaign.onBossKilled === "function") Campaign.onBossKilled(killerTeam); // jefe de la Campaña (js/campaign-boss.js)
   },
 };
 

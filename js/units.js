@@ -668,6 +668,8 @@ const Units = {
     this.updateHpBar(unit);
     // Habilidades de PROTECCIÓN (js/skills.js): escudo inicial y Codo con Codo.
     if (typeof Skills !== "undefined") Skills.onUnitSpawn(unit);
+    // Jefe de la Campaña (js/campaign-boss.js): las primeras unidades propias nacen con el Hada.
+    if (typeof CampaignBoss !== "undefined") CampaignBoss.onUnitSpawn(unit);
 
     el.addEventListener("click", (e) => {
       e.stopPropagation();
