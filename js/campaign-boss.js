@@ -37,7 +37,7 @@ const CAMPAIGN_BOSS = {
 
 (function registerBossStrings() {
   const es = {
-    cmp_boss_lock: "El GnomOgro odia a las hadas, y a ti te van a ver pasar con una a cuestas. Para plantarle cara necesitas el hada de CADA nivel anterior: estrellas turquesas en todos.",
+    cmp_boss_lock: "El GnomOgro está hambriento, le encantan las hadas para desayunar y tú tienes tres. Para plantarle cara necesitas el hada de CADA nivel anterior: estrellas turquesas en todos.",
     cmp_boss_open: "Candado fuera. El GnomOgro te espera con el estómago vacío y las hadas en el menú.",
     cmp_boss_t_hp: "VIDA", cmp_boss_t_fairy: "HADAS", cmp_boss_t_f1: "HADA",
     cmp_boss_skip: "Saltar historia",
@@ -48,7 +48,7 @@ const CAMPAIGN_BOSS = {
     cmp_res_boss_again: "Ya lo habías derrotado: esta vez solo la gloria. Y la gloria no se come.",
   };
   const en = {
-    cmp_boss_lock: "The GnomOgre hates fairies, and you'll be walking in with one on your back. To face him you need the fairy from EVERY previous level: turquoise stars on all of them.",
+    cmp_boss_lock: "The GnomOgre is starving, he loves fairies for breakfast and you've got three. To face him you need the fairy from EVERY previous level: turquoise stars on all of them.",
     cmp_boss_open: "Padlock gone. The GnomOgre is waiting with an empty stomach and fairies on the menu.",
     cmp_boss_t_hp: "HEALTH", cmp_boss_t_fairy: "FAIRIES", cmp_boss_t_f1: "FAIRY",
     cmp_boss_skip: "Skip story",
