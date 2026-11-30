@@ -32,7 +32,7 @@ const CAMPAIGN_BOSS = {
   arrowDmg: 1,
   captureGlory: 5,    // puntos al capturar un tótem neutral: lo mismo que estampar un gnomo cargado, y los tótems son solo 5
   reward: 10,         // de CADA recurso, solo la primera vez
-  lock: { closed: "assets/campana/candado_cerrado.png", open: "assets/campana/candado_abierto.png" },
+  lock: { closed: "assets/campana/candado_cerrado.png?v=1", open: "assets/campana/candado_abierto.png?v=1" },
 };
 
 (function registerBossStrings() {

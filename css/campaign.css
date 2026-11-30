@@ -785,7 +785,7 @@
 }
 
 /* ---------- Jefe de la Campaña (js/campaign-boss.js) ---------- */
-.cmp-lock { position: absolute; z-index: 4; left: 50%; top: 2%; width: 54%; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.5)); }
+.cmp-lock { position: absolute; z-index: 4; left: 50%; top: -6%; width: 44%; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.5)); }
 .cmp-lock__in { display: block; position: relative; transform-origin: 50% 100%; }
 .cmp-lock__img { display: block; width: 100%; height: auto; }
 .cmp-lock__img--open { display: none; }
