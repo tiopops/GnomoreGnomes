@@ -12,10 +12,11 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001712";
+const GG_VERSION = "v.001713";
 
 const GG_CHANGELOG = [
-  { v: "v.001706", date: "06/12/2026", title: "Campaña: el Campamento", items: [
+  { v: "v.001713", date: "06/12/2026", title: "Campaña: el Campamento", items: [
+      "Fondo del campamento renovado: árboles más irregulares e inclinados con el tronco a la vista, la luna asomando entre ellos, suelo exterior oscuro con un óvalo verde que crece y mengua con el crepitar del fuego, y luciérnagas (se apagan en modo rendimiento)",
       "Guardado de la Campaña compacto: todo el progreso viaja a la nube en unos 11 números en vez de ~45 claves (los guardados antiguos se leen igual). Un objeto gastado ya no vuelve al inventario al quitarlo: se tira",
       "Música del campamento (Campfire Planning): entra con un fundido suave cuando tocas algo del campamento y se va al salir de la pestaña",
       "Armas en la Forja (Colmillo afilado, Hacha de piedra, Martillo rúnico: +1, +2, +3 de fuerza) y prendas de tela en la Sastrería (Capa de retal, Fajín de seda, Manto de fibraespora: movimiento, agilidad y percepción). Se equipan en el hueco de objeto de la unidad, duran tantas fases como el nivel del taller y se pierden si la unidad cae. Icono sobre la unidad en el campamento y detalle en su ficha durante la partida",

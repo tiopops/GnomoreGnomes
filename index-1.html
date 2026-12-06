@@ -1,0 +1,42 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo fondo campamento</title>
+<style>
+@font-face{font-family:"Russo One";src:local("Russo One")}
+body{margin:0;background:#14121a;color:#fff;font-family:"Russo One",sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
+.bar{display:flex;gap:10px}
+button{font:inherit;padding:10px 22px;background:#2b2438;color:#fff;border:3px solid #000;cursor:pointer;transform:skewX(-8deg);box-shadow:4px 4px 0 rgba(0,0,0,.6)}
+button.on{background:#ffcf3f;color:#14121a}
+.scene{position:relative;width:min(1200px,96vw);aspect-ratio:1200/620;overflow:hidden;background:#241b33;border:4px solid #14121a;box-shadow:6px 6px 0 rgba(0,0,0,.55)}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.spr{position:absolute;transform:translate(-50%,-100%)}.spr img{width:100%;display:block}
+.ff{position:absolute;width:6px;height:6px;background:#ffe27a;animation:ff 6s ease-in-out infinite}
+@keyframes ff{0%,100%{transform:translate(0,0);opacity:.2}50%{transform:translate(14px,-18px);opacity:1}}
+p{max-width:900px;margin:0;font-size:1rem;line-height:1.4;text-align:center}
+</style></head><body>
+<div class="bar"><button id="b0">ACTUAL</button><button id="b1" class="on">CON TRONCOS + LUCIÉRNAGAS</button></div>
+<div class="scene" id="sc"><svg id="bg" viewBox="0 0 1600 827" preserveAspectRatio="xMidYMid slice"></svg><div id="spr"></div><div id="ffs"></div></div>
+<p id="t"></p>
+<script>
+const vw=1600,H=827,hz=.43*H;
+function mkrnd(seed){return()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+const shade=(hex,k)=>"#"+hex.slice(1).match(/../g).map(h=>Math.max(0,Math.min(255,Math.round(parseInt(h,16)*k))).toString(16).padStart(2,"0")).join("");
+function actual(){const rnd=mkrnd(11);
+ const sky=["#2a1f3d","#33254a","#42305a","#5a3f6b"].map((c,i)=>`<rect x="0" y="${i*90}" width="${vw}" height="100" fill="${c}"/>`).join("");
+ const pine=(x,by,s,c)=>{const tiers=2+Math.floor(rnd()*3),w=(55+rnd()*55)*s,h=(150+rnd()*170)*s,d=h/tiers;let p="";for(let t=0;t<tiers;t++){const yy=by-h+t*d,ww=w*(.45+.55*(t+1)/tiers);p+=`<polygon points="${x},${yy-d*.35} ${x-ww},${yy+d*1.1} ${x+ww},${yy+d*1.1}" fill="${c}"/>`}return p+`<rect x="${x-9*s}" y="${by-30*s}" width="${18*s}" height="${46*s}" fill="${c}"/>`};
+ const row=(b,a,z,s0,s1,g0,g1)=>{let o="",x=-60+rnd()*40;while(x<vw+100){o+=pine(x,a+rnd()*(z-a),s0+rnd()*(s1-s0),shade(b,.86+rnd()*.3));x+=g0+rnd()*(g1-g0)}return o};
+ return sky+row("#2c2140",366,376,.5,.85,45,130)+row("#241a36",378,392,.7,1.1,70,190)+`<circle cx="${vw-250}" cy="235" r="40" fill="#f3e6b8"/>`+row("#1b1429",396,414,.9,1.3,120,330)+`<rect x="0" y="${hz}" width="${vw}" height="${H}" fill="#2f3a2b"/>`}
+function nuevo(){const rnd=mkrnd(11),mx=vw-250,g=hz;
+ const sky=["#2a1f3d","#33254a","#42305a","#5a3f6b"].map((c,i)=>`<rect x="0" y="${i*90}" width="${vw}" height="100" fill="${c}"/>`).join("");
+ // MISMOS árboles que el juego (mismas formas, tamaños y sorteo); solo cambia dónde apoyan: suben para que el tronco asome sobre el suelo
+ const pine=(x,by,s,c)=>{const tiers=2+Math.floor(rnd()*3),w=(55+rnd()*55)*s,h=(150+rnd()*170)*s,lean=(rnd()-.5)*18,d=h/tiers;
+  const base=g-26*s+(by-390)*.12,top=base-h;let pts="";
+  for(let t=0;t<tiers;t++){const yy=top+t*d,ww=w*(.45+.55*(t+1)/tiers)*(.9+rnd()*.25);const wl=ww*(.75+rnd()*.5),wr=ww*(.75+rnd()*.5),ox=(rnd()-.5)*w*.18,mid=yy+d*(.5+rnd()*.25);pts+=`<polygon points="${x+ox},${yy-d*.35} ${x+ox-wl*.55},${mid} ${x-wl},${yy+d*1.1} ${x+(wr-wl)*.1},${yy+d*.95} ${x+wr},${yy+d*1.1} ${x+ox+wr*.5},${mid+d*.1}" fill="${c}"/>`}
+  const tr=shade(c,.6),tw=16*s;
+  return `<g transform="rotate(${lean.toFixed(1)} ${x} ${g})"><rect x="${x-tw/2}" y="${base-18*s}" width="${tw}" height="${g-base+22*s+2}" fill="${tr}"/><rect x="${x-tw/2}" y="${base-18*s}" width="${tw*.35}" height="${g-base+22*s+2}" fill="${shade(c,.8)}"/>${pts}</g>`};
+ const row=(b,a,z,s0,s1,g0,g1)=>{let o="",x=-60+rnd()*40;while(x<vw+100){const s=s0+rnd()*(s1-s0),by=a+rnd()*(z-a),c=shade(b,.86+rnd()*.3);const q=pine(x,by,s,c);if(Math.abs(x-mx)>230)o+=q;x+=g0+rnd()*(g1-g0)}return o};
+ const r2=mkrnd(77);const moonTrees=()=>{let o="";[[-46,.62],[52,.5]].forEach(([dx,sc])=>{const x=mx+dx,s=sc,c=shade("#2c2140",1),base=g-26*s,h=300*s,tiers=3,d=h/tiers,w=70*s;let p="";for(let t=0;t<tiers;t++){const yy=base-h+t*d,ww=w*(.45+.55*(t+1)/tiers)*(.85+r2()*.3),wl=ww*(.8+r2()*.4),wr=ww*(.8+r2()*.4);p+=`<polygon points="${x},${yy-d*.35} ${x-wl*.55},${yy+d*.6} ${x-wl},${yy+d*1.1} ${x+wr},${yy+d*1.1} ${x+wr*.5},${yy+d*.62}" fill="${c}"/>`}o+=`<g transform="rotate(${((r2()-.5)*14).toFixed(1)} ${x} ${g})"><rect x="${x-8*s}" y="${base-18*s}" width="${16*s}" height="${g-base+22*s}" fill="${shade(c,.6)}"/>${p}</g>`});return o};return sky+`<circle cx="${mx}" cy="235" r="40" fill="#f3e6b8"/>`+row("#2c2140",366,376,.5,.85,45,130)+moonTrees()+row("#241a36",378,392,.7,1.1,70,190)+row("#1b1429",396,414,.9,1.3,120,330)+`<rect x="0" y="${g}" width="${vw+10}" height="900" fill="#1b1429"/><ellipse cx="${vw/2}" cy="${g+(H-g)*.5}" rx="${vw*.455}" ry="${(H-g)*.47}" fill="#2f3a2b"/>`}
+const bg=document.getElementById("bg"),spr=document.getElementById("spr"),ffs=document.getElementById("ffs"),t=document.getElementById("t");
+function sprites(){spr.innerHTML="";const P=[["fogata",50,70,15],["forja",13,92,14],["joyeria",37,98,14],["sastreria",63,98,14],["alquimia",87,92,14]];P.forEach(([n,x,y,w])=>{const d=document.createElement("div");d.className="spr";d.style.cssText=`left:${x}%;top:${y}%;width:${w}%`;d.innerHTML=`<img src="../assets/campana/campamento/${n}.webp" alt="">`;spr.appendChild(d)})}
+function ff(on){ffs.innerHTML="";if(!on)return;for(let i=0;i<14;i++){const e=document.createElement("i");e.className="ff";e.style.cssText=`left:${5+Math.random()*90}%;top:${35+Math.random()*50}%;animation-delay:${-Math.random()*6}s;animation-duration:${4+Math.random()*4}s`;ffs.appendChild(e)}}
+function show(n){bg.innerHTML=n?nuevo():actual();b0.classList.toggle("on",!n);b1.classList.toggle("on",!!n);ff(n);t.textContent=n?"Propuesta: el cielo, la luna, el suelo y los árboles más irregulares; apoyan en el suelo y se les ve el tronco. Con el suelo exterior teñido del color de los árboles más oscuros, que delimita la zona de los puestos, y las luciérnagas.":"Fondo actual: los troncos quedan tapados por las copas y el suelo es una sola mancha lisa."}
+b0.onclick=()=>show(0);b1.onclick=()=>show(1);sprites();show(1);
+</script></body></html>

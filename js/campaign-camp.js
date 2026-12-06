@@ -388,7 +388,7 @@ const CampaignCamp = {
   paneHtml() {
     const list = this.campUnits(), hurt = list.filter((r) => r.hurt > 0).length, pots = list.filter((r) => r.pot).length;
     const eq = typeof CampaignGear !== "undefined" ? CampaignGear.equippedList().length : 0;
-    return `<div class="cc" id="cc"><div class="cc-hold"><div class="cc-scene" id="cc-scene"><svg class="cc-bg" id="cc-bg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="cc-world" id="cc-world"></div>
+    return `<div class="cc" id="cc"><div class="cc-hold"><div class="cc-scene" id="cc-scene"><svg class="cc-bg" id="cc-bg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="cc-ff" id="cc-ff" aria-hidden="true"></div><div class="cc-world" id="cc-world"></div>
       <aside class="cc-panel" id="cc-panel" aria-label="${this.t("cmp_tab_camp")}"></aside></div></div>
       <div class="cc-bar"><div class="cc-sum" id="cc-sum">${this._sumHtml(eq, pots, hurt, list.length)}</div>
       <button type="button" class="p5-banner p5-banner--action cc-go" id="cc-go"><span class="p5-banner__label"><i class="ph-fill ph-sword"></i> ${this.t("cc_go")}</span></button></div></div>`;
@@ -438,15 +438,29 @@ const CampaignCamp = {
     let seed = 11; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const sky = ["#2a1f3d", "#33254a", "#42305a", "#5a3f6b"].map((c, i) => `<rect x="0" y="${i * 90}" width="${vw + 10}" height="100" fill="${c}"/>`).join("");
     const shade = (hex, k) => "#" + hex.slice(1).match(/../g).map((h) => Math.max(0, Math.min(255, Math.round(parseInt(h, 16) * k))).toString(16).padStart(2, "0")).join("");
+    const g = 360; // línea del suelo (coordenadas locales del grupo)
     const pine = (x, by, s, c) => {
-      const tiers = 2 + Math.floor(rnd() * 3), w = (55 + rnd() * 55) * s, h = (150 + rnd() * 170) * s, lean = (rnd() - .5) * 6, d = h / tiers;
+      const tiers = 2 + Math.floor(rnd() * 3), w = (55 + rnd() * 55) * s, h = (150 + rnd() * 170) * s, lean = (rnd() - .5) * 18, d = h / tiers;
+      const base = g - 26 * s + (by - 390) * .12; // las copas suben para que el tronco asome sobre el suelo
       let pts = "";
-      for (let t = 0; t < tiers; t++) { const yy = by - h + t * d, ww = w * (0.45 + 0.55 * (t + 1) / tiers) * (.9 + rnd() * .25); pts += `<polygon points="${x},${yy - d * .35} ${x - ww},${yy + d * 1.1} ${x + ww},${yy + d * 1.1}" fill="${c}"/>`; }
-      return `<g transform="rotate(${lean.toFixed(1)} ${x} ${by})">${pts}<rect x="${x - 9 * s}" y="${by - 30 * s}" width="${18 * s}" height="${46 * s}" fill="${c}"/></g>`;
+      for (let t = 0; t < tiers; t++) {
+        const yy = base - h + t * d, ww = w * (0.45 + 0.55 * (t + 1) / tiers) * (.9 + rnd() * .25);
+        const wl = ww * (.75 + rnd() * .5), wr = ww * (.75 + rnd() * .5), ox = (rnd() - .5) * w * .18, mid = yy + d * (.5 + rnd() * .25);
+        pts += `<polygon points="${x + ox},${yy - d * .35} ${x + ox - wl * .55},${mid} ${x - wl},${yy + d * 1.1} ${x + (wr - wl) * .1},${yy + d * .95} ${x + wr},${yy + d * 1.1} ${x + ox + wr * .5},${mid + d * .1}" fill="${c}"/>`;
+      }
+      const tw = 16 * s, th = g - base + 22 * s + 2;
+      return `<g transform="rotate(${lean.toFixed(1)} ${x} ${g})"><rect x="${x - tw / 2}" y="${base - 18 * s}" width="${tw}" height="${th}" fill="${shade(c, .6)}"/><rect x="${x - tw / 2}" y="${base - 18 * s}" width="${tw * .35}" height="${th}" fill="${shade(c, .8)}"/>${pts}</g>`;
     };
-    const row = (base, byMin, byMax, smin, smax, gMin, gMax) => { let out = "", x = -60 + rnd() * 40; while (x < vw + 100) { const s = smin + rnd() * (smax - smin); const tr = pine(x, byMin + rnd() * (byMax - byMin), s, shade(base, .86 + rnd() * .3)); if (Math.abs(x - (vw - 250)) > 130) out += tr; /* ningún árbol tapa ni queda tras la luna */ x += gMin + rnd() * (gMax - gMin); } return out; };
-    const trees = `<circle cx="${vw - 250}" cy="235" r="40" fill="#f3e6b8"/>` + row("#2c2140", 366, 376, .5, .85, 45, 130) + row("#241a36", 378, 392, .7, 1.1, 70, 190) + row("#1b1429", 396, 414, .9, 1.3, 120, 330);
-    bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})">` + trees + `<rect x="0" y="360" width="${vw + 10}" height="900" fill="#2e3b2a"/><rect x="0" y="360" width="${vw + 10}" height="10" fill="#3d4d36"/></g>`;
+    const mx = vw - 250; // la luna: ningún árbol del sorteo se le acerca; solo dos lejanos le rozan los bordes
+    const row = (base, byMin, byMax, smin, smax, gMin, gMax) => { let out = "", x = -60 + rnd() * 40; while (x < vw + 100) { const s = smin + rnd() * (smax - smin); const tr = pine(x, byMin + rnd() * (byMax - byMin), s, shade(base, .86 + rnd() * .3)); if (Math.abs(x - mx) > 230) out += tr; x += gMin + rnd() * (gMax - gMin); } return out; };
+    let seed2 = 77; const r2 = () => { seed2 = (seed2 + 0x6D2B79F5) | 0; let t = Math.imul(seed2 ^ (seed2 >>> 15), 1 | seed2); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const moonTrees = () => { let o = ""; [[-46, .62], [52, .5]].forEach(([dx, s]) => { const x = mx + dx, c = "#2c2140", base = g - 26 * s, h = 300 * s, tiers = 3, d = h / tiers, w = 70 * s; let p = ""; for (let t = 0; t < tiers; t++) { const yy = base - h + t * d, ww = w * (.45 + .55 * (t + 1) / tiers) * (.85 + r2() * .3), wl = ww * (.8 + r2() * .4), wr = ww * (.8 + r2() * .4); p += `<polygon points="${x},${yy - d * .35} ${x - wl * .55},${yy + d * .6} ${x - wl},${yy + d * 1.1} ${x + wr},${yy + d * 1.1} ${x + wr * .5},${yy + d * .62}" fill="${c}"/>`; } o += `<g transform="rotate(${((r2() - .5) * 14).toFixed(1)} ${x} ${g})"><rect x="${x - 8 * s}" y="${base - 18 * s}" width="${16 * s}" height="${g - base + 22 * s}" fill="${shade(c, .6)}"/>${p}</g>`; }); return o; };
+    const trees = `<circle cx="${mx}" cy="235" r="40" fill="#f3e6b8"/>` + row("#2c2140", 366, 376, .5, .85, 45, 130) + moonTrees() + row("#241a36", 378, 392, .7, 1.1, 70, 190) + row("#1b1429", 396, 414, .9, 1.3, 120, 330);
+    // Suelo: fuera, el tono del árbol más oscuro; dentro, el óvalo verde de los puestos, que crece y mengua con el crepitar del fuego
+    const gh = 900 - hz, oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * .5).toFixed(1)}" rx="${(vw * .455).toFixed(1)}" ry="${(gh * .47).toFixed(1)}" fill="#2e3b2a"/>`;
+    bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})">` + trees + `<rect x="0" y="${g}" width="${vw + 10}" height="900" fill="#1b1429"/>` + oval + `</g>`;
+    const ff = sc.querySelector("#cc-ff");
+    if (ff && !ff.firstChild) for (let i = 0; i < 14; i++) { const e = document.createElement("i"); e.style.cssText = `left:${(5 + Math.random() * 90).toFixed(1)}%;top:${(35 + Math.random() * 50).toFixed(1)}%;animation-delay:${(-Math.random() * 6).toFixed(2)}s;animation-duration:${(4 + Math.random() * 4).toFixed(2)}s`; ff.appendChild(e); }
   },
   _draw() {
     const sc = this._sc; if (!sc) return;

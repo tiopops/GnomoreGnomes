@@ -8,6 +8,15 @@
 .cc-scene { position: relative; height: clamp(440px, calc(100dvh - 260px), 760px); overflow: hidden; border: 4px solid #14121a; border-radius: 14px; background: #241b33; box-shadow: 5px 5px 0 rgba(0,0,0,.55); }
 @media (max-height: 520px) { .cc-scene { height: calc(100dvh - 96px); } }
 .cc-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Óvalo del suelo: respira con el crepitar del fuego (solo transform; sin filtros) */
+.cc-glow { transform-box: fill-box; transform-origin: center; animation: ccGlow 2.6s ease-out infinite; }
+@keyframes ccGlow { 0% { transform: scale(1); } 9% { transform: scale(1.022); } 17% { transform: scale(.992); } 31% { transform: scale(1.034); } 38% { transform: scale(1.01); } 52% { transform: scale(1.04); } 63% { transform: scale(1); } 71% { transform: scale(1.028); } 84% { transform: scale(.996); } 92% { transform: scale(1.018); } }
+.cc-ff { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cc-ff i { position: absolute; width: 6px; height: 6px; background: #ffd95a; opacity: 0; animation: ccFf 5s ease-in-out infinite; }
+@keyframes ccFf { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .85; } 70% { opacity: .85; } 100% { opacity: 0; transform: translate(14px, -18px); } }
+body.perf-mode .cc-glow, body.perf-mode .cc-ff i { animation: none; }
+body.perf-mode .cc-ff { display: none; }
+@media (prefers-reduced-motion: reduce) { .cc-glow, .cc-ff i { animation: none; } .cc-ff { display: none; } }
 .cc-world { position: absolute; inset: 0; transition: right .22s cubic-bezier(.2,.9,.3,1), bottom .22s cubic-bezier(.2,.9,.3,1); }
 .cc-open[data-lay=land] .cc-world, .cc-open[data-lay=short] .cc-world { right: min(440px, 52%); }
 .cc-sprite { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
