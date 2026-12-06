@@ -12,10 +12,11 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001713";
+const GG_VERSION = "v.001714";
 
 const GG_CHANGELOG = [
-  { v: "v.001713", date: "06/12/2026", title: "Campaña: el Campamento", items: [
+  { v: "v.001714", date: "06/12/2026", title: "Campaña: el Campamento", items: [
+      "Todos los iconos y botones de las interfaces que no dicen lo que son ahora lo muestran al dejar el ratón encima (o al mantener pulsado en móvil). Fondo del campamento: bosque más denso, árboles de un solo color (tronco incluido) y el óvalo del suelo respira más despacio",
       "Fondo del campamento renovado: árboles más irregulares e inclinados con el tronco a la vista, la luna asomando entre ellos, suelo exterior oscuro con un óvalo verde que crece y mengua con el crepitar del fuego, y luciérnagas (se apagan en modo rendimiento)",
       "Guardado de la Campaña compacto: todo el progreso viaja a la nube en unos 11 números en vez de ~45 claves (los guardados antiguos se leen igual). Un objeto gastado ya no vuelve al inventario al quitarlo: se tira",
       "Música del campamento (Campfire Planning): entra con un fundido suave cuando tocas algo del campamento y se va al salir de la pestaña",

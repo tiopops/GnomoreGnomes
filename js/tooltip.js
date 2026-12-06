@@ -59,7 +59,8 @@ const Tooltip = {
   // (para botones cuyo texto cambia, p.ej. el de habilidad especial, que
   // muestra una habilidad distinta según el personaje seleccionado).
   attach(target, label) {
-    if (!target) return;
+    if (!target || target._ggTip) return;
+    target._ggTip = true;
     if (this._isDesktopHover) {
       target.addEventListener("mouseenter", (e) => this._onEnter(e, label));
       target.addEventListener("mousemove", (e) => this._onMove(e));
@@ -208,3 +209,32 @@ const Tooltip = {
     this.el.style.top = `${y - 54}px`;
   },
 };
+
+// Auto-etiquetado: todo botón/icono/imagen de la interfaz que lleve aria-label, title o data-tip
+// y NO muestre ya ese texto, enseña qué es al dejar el ratón encima (o mantener pulsado en móvil).
+// Los que ya tienen Tooltip.attach explícito se saltan (flag _ggTip); el title nativo se retira
+// para que no salgan dos pistas a la vez.
+Tooltip.auto = function () {
+  const SEL = "button[aria-label],[role=button][aria-label],a[aria-label],img[aria-label],[data-tip],[title]";
+  const scan = (root) => {
+    const list = root.nodeType === 1 ? [root, ...root.querySelectorAll(SEL)] : [];
+    for (const el of list) {
+      if (!el.matches || !el.matches(SEL) || el._ggTip || el.closest(".gg-tooltip")) continue;
+      const label = (el.getAttribute("data-tip") || el.getAttribute("title") || el.getAttribute("aria-label") || "").trim();
+      if (!label) continue;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (txt && txt.length > 2 && (txt.includes(label.toLowerCase()) || label.toLowerCase().includes(txt))) continue; // ya dice lo que es
+      if (el.hasAttribute("title")) { el.setAttribute("data-tip", label); el.removeAttribute("title"); }
+      this.attach(el, () => el.getAttribute("data-tip") || el.getAttribute("aria-label") || label);
+    }
+  };
+  let queued = [], busy = false;
+  const flush = () => { busy = false; const q = queued; queued = []; q.forEach((n) => { if (n.isConnected) scan(n); }); };
+  new MutationObserver((muts) => {
+    for (const m of muts) m.addedNodes.forEach((n) => { if (n.nodeType === 1) queued.push(n); });
+    if (queued.length && !busy) { busy = true; (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(flush, { timeout: 200 }); }
+  }).observe(document.body, { childList: true, subtree: true });
+  scan(document.body);
+};
+document.addEventListener("DOMContentLoaded", () => Tooltip.auto());
+if (document.readyState !== "loading") Tooltip.auto();
