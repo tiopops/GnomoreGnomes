@@ -12,9 +12,16 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001705";
+const GG_VERSION = "v.001706";
 
 const GG_CHANGELOG = [
+  { v: "v.001706", date: "06/12/2026", title: "Campaña: el Campamento", items: [
+      "Nuevo CAMPAMENTO: una fogata con tus unidades vivas alrededor y 3 profesiones en el suelo (Forja, Sastrería, Alquimia). Las pestañas de la campaña ahora son solo MAPA y CAMPAMENTO: todas las mejoras viven dentro de las profesiones",
+      "Plantilla que persiste: las unidades que sacas con vida de una fase siguen contigo (con su nivel, experiencia, heridas y poción). Si caes o se acaba el tiempo, la plantilla se pierde",
+      "Materiales nuevos (lana, seda, hierba, colmillo): los sueltan neutrales, campamentos y jefes con ratios de drop distintos según el enemigo",
+      "Alquimia: pociones de Vigor, Cura, Furia, Reflejos y Ojo para tus unidades; el Saco de dormir cura a la plantilla",
+      "Botones de cerrar de la campaña unificados: cuadrado rojo irregular con X blanca",
+  ] },
   { v: "v.001705", date: "06/12/2026", title: "Campaña: Talismanes y ranuras", items: [
       "Tutoriales: el texto, el nombre, la misión y el botón de la viñeta se ven más grandes en móvil (vertical y horizontal); revisados los 6 tutoriales en español e inglés, en escritorio y móvil, sin textos cortados ni solapes",
       "Resultado de la fase: te dice cuál es tu próxima meta (lo siguiente que puedes comprar y lo que te falta) y, si rescatas un hada nueva, que se desbloquea su talismán",

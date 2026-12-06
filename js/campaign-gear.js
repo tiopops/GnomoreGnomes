@@ -93,7 +93,7 @@ const CampaignGear = {
   available(d) { return !d.fairy || (typeof Campaign !== "undefined" && Campaign.fairyDone(d.fairy)); },
   owned(id) { const d = this.def(id); return !!d && this.available(d) && this.level(id) > 0; },
   equipped(id) { return this.owned(id) && !!((this._up().eq || 0) & this._bit(id)); },
-  slots() { return GEAR_BASE_SLOTS + Math.min(GEAR_MAX_EXTRA, this._up().slots || 0); },
+  slots() { return typeof CampaignCamp !== "undefined" ? CampaignCamp.slots() : GEAR_BASE_SLOTS; }, // la Fogata decide: nivel 1 → 2 ranuras, nivel 2 → 3, nivel 3 → 4
   equippedList() { return GEAR_DEFS.filter((d) => this.equipped(d.id)); },
   freeSlots() { return this.slots() - this.equippedList().length; },
   // Nivel con el que cuenta un talismán en la partida (0 si no está equipado, en el tutorial o fuera de Campaña).
@@ -211,7 +211,7 @@ const CampaignGear = {
     root.querySelectorAll("[data-gear-slot]").forEach((b) => b.addEventListener("click", () => this.buySlot()));
   },
   bindStrip(strip) {
-    strip.querySelectorAll("[data-gear-open]").forEach((b) => b.addEventListener("click", () => { Campaign._click(); Campaign.tab = "gear"; Campaign.render(); }));
+    strip.querySelectorAll("[data-gear-open]").forEach((b) => b.addEventListener("click", () => { Campaign._click(); Campaign.tab = "camp"; if (typeof CampaignCamp !== "undefined") CampaignCamp.sel = "fogata"; Campaign.render(); }));
   },
   // Fichas de los talismanes equipados en la franja del mapa (pulsar abre la pestaña).
   stripHtml() {
@@ -230,14 +230,13 @@ const CampaignGear = {
       const keys = ["p", "madera", "roca", "metal"];
       const have = (k) => (k === "p" ? s.pts || 0 : s.res[k] || 0);
       const total = keys.reduce((a, k) => a + (cost[k] || 0), 0);
+      if (!total) return;
       const miss = keys.reduce((a, k) => a + Math.max(0, (cost[k] || 0) - have(k)), 0);
       const f = miss / total;
       if (f < best.f || (f === best.f && total < best.cost)) { best.f = f; best.cost = total; pick = { name, icon, cost, miss: keys.reduce((o, k) => { o[k] = Math.max(0, (cost[k] || 0) - have(k)); return o; }, {}), now: miss === 0 }; }
     };
     CAMPAIGN_UPGRADES.forEach((u) => { const lv = Campaign.upLevel(u.id); if (lv < u.max) consider(this.t("cmp_up_" + u.id), u.icon, u.cost[lv]); });
     GEAR_DEFS.forEach((d) => { if (!this.available(d)) return; const lv = this.level(d.id); if (lv < d.max) consider(this.t("cmp_g_" + d.id + "_n"), d.icon, d.cost[lv]); });
-    const sl = s.up.slots || 0;
-    if (sl < GEAR_MAX_EXTRA) consider(this.t("cmp_g_slot_buy", { n: GEAR_BASE_SLOTS + sl + 1 }), "ph-medal", GEAR_SLOT_COST[sl]);
     return pick;
   },
   goalHtml(where) {

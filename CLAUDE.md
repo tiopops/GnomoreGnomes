@@ -45,6 +45,12 @@ confirmar que algo está arreglado.
   (`CampaignGear`) y `css/campaign-gear.css`. SIN campos nuevos en Firestore: se guardan dentro del mapa `up`
   (`g_<id>` = nivel, `eq` = máscara de bits de equipados, `slots` = ranuras extra). `campaign.js` solo llama a sus
   ganchos (`onKill`, `onCamp`, `onStamp`, `bonus`, `saveRate`, `keepGnomes`, `hudHtml`, `goalHtml`), todos con `typeof`.
+- El CAMPAMENTO (pestaña CAMPAMENTO: fogata + Forja/Sastrería/Alquimia, mejoras de campaña, plantilla persistente de
+  unidades, pociones, materiales lana/seda/hierba/colmillo y sus ratios de drop) vive en `js/campaign-camp.js`
+  (`CampaignCamp`) y `css/campaign-camp.css`. Solo hay pestañas MAPA y CAMPAMENTO. SIN campos nuevos en Firestore: todo va en `up`
+  (`st_<profesión>` nivel, `m_<material>`, `pot` pociones empaquetadas, `r0..r5` plantilla de 13 dígitos; máx. 40 claves).
+  Si la partida cae o se agota el tiempo la plantilla se pierde; jefe/tutorial no la tocan. `campaign.js` solo llama
+  a sus ganchos (`spawnRoster`, `onKill`, `finish`, `settleRoster`, `chipsHtml`, `paneHtml`, `bind`), con `typeof`.
 - Las funciones de posicionamiento sobre el tablero (`getTileTopLeft`, `getTileCenter`, en
   `js/mapgen.js`) son la única fuente de verdad para "dónde cae una loseta en pantalla" — cualquier
   archivo nuevo que necesite esa posición las reutiliza, nunca duplica la fórmula.
