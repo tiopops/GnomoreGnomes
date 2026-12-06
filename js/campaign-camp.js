@@ -49,6 +49,8 @@ const campReq = (n, max) => (max <= 3 ? n : Math.ceil(n * 3 / max)); // profesi�
 // Botín: cada enemigo suelta cada material con su probabilidad. [prob, mín, máx]
 const CAMP_DROPS = [
   { id: "neutral", icon: "ph-skull", t: { madera: [.35, 1, 2], lana: [.4, 1, 2], hierba: [.3, 1, 2], colmillo: [.12, 1, 1], seda: [.04, 1, 1] } },
+  { id: "jabato", icon: "ph-paw-print", t: { madera: [.3, 1, 2], lana: [.7, 1, 3], hierba: [.3, 1, 2], colmillo: [.6, 1, 2], seda: [.04, 1, 1] } },
+  { id: "arana", icon: "ph-bug", t: { madera: [.3, 1, 2], lana: [.2, 1, 1], hierba: [.3, 1, 2], colmillo: [.1, 1, 1], seda: [.65, 1, 2] } },
   { id: "camp", icon: "ph-tent", t: { roca: [.5, 1, 3], lana: [.6, 2, 3], hierba: [.45, 1, 3], colmillo: [.3, 1, 2], seda: [.1, 1, 1] } },
   { id: "boss", icon: "ph-crown", t: { metal: [.8, 2, 4], colmillo: [.9, 2, 4], seda: [.65, 1, 3], lana: [.7, 3, 5], hierba: [.5, 2, 4] } },
 ];
@@ -59,6 +61,16 @@ const CAMP_POTIONS = [
   { id: "furia", icon: "ph-fire", stat: "fuerza", turns: 3, req: 2, cost: { hierba: 3, colmillo: 1 } },
   { id: "reflejos", icon: "ph-wind", stat: "agilidad", turns: 3, req: 2, cost: { hierba: 3, lana: 1 } },
   { id: "ojo", icon: "ph-eye", stat: "percepcion", turns: 4, req: 3, cost: { hierba: 4, seda: 1 } },
+  { id: "antidoto", icon: "ph-shield-plus", antidote: true, turns: 0, req: 2, cost: { hierba: 3, seda: 1 } },
+];
+// Armas (Forja) y prendas de tela (Sastrería): ocupan el hueco de objeto de la unidad (código 11-13 y 21-23), duran tantas fases como nivel tenga el taller.
+const CAMP_GEAR = [
+  { id: "arma1", code: 11, st: "forja", tier: 1, icon: "ph-knife", stats: { fuerza: 1 }, cost: { metal: 2, colmillo: 2 } },
+  { id: "arma2", code: 12, st: "forja", tier: 2, icon: "ph-axe", stats: { fuerza: 2 }, cost: { metal: 5, colmillo: 5, roca: 6 } },
+  { id: "arma3", code: 13, st: "forja", tier: 3, icon: "ph-hammer", stats: { fuerza: 3 }, cost: { metal: 9, colmillo: 9, roca: 12, seda: 2 } },
+  { id: "ropa1", code: 21, st: "sastreria", tier: 1, icon: "ph-scarf", stats: { movimiento: 1 }, cost: { lana: 4, madera: 3 } },
+  { id: "ropa2", code: 22, st: "sastreria", tier: 2, icon: "ph-t-shirt", stats: { movimiento: 1, agilidad: 1 }, cost: { lana: 8, seda: 3 } },
+  { id: "ropa3", code: 23, st: "sastreria", tier: 3, icon: "ph-crown-simple", stats: { movimiento: 1, agilidad: 1, percepcion: 1 }, cost: { lana: 14, seda: 7, hierba: 6 } },
 ];
 const CAMP_ROSTER_MAX = 5; // máximo de unidades en la plantilla
 // Razas y unidades que se pueden desbloquear y contratar desde la Fogata.
@@ -83,11 +95,13 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_drop_boss: "Jefe", cc_drop_neutral: "Neutral del escenario", cc_drop_camp: "Campamento enemigo", cc_per: "por baja", cc_common: "Común", cc_unc: "Poco común", cc_rare: "Raro", cc_map_src: "Se recoge de las fuentes del mapa y se extrae al terminar la fase.",
     cc_res_madera: "Madera", cc_res_roca: "Roca", cc_res_metal: "Metal", cc_res_lana: "Retal de lana", cc_res_seda: "Seda de araña", cc_res_hierba: "Fibraespora", cc_res_colmillo: "Colmillo", cc_res_pts: "Puntos",
     cc_pot_vigor: "Poción de vigor", cc_pot_vigor_d: "+1 de movimiento durante 3 turnos.", cc_pot_cura: "Poción de curación", cc_pot_cura_d: "Cura 5 de vida al entrar en la fase.", cc_pot_furia: "Poción de furia", cc_pot_furia_d: "+1 de fuerza durante 3 turnos.",
-    cc_pot_reflejos: "Poción de reflejos", cc_pot_reflejos_d: "+1 de agilidad durante 3 turnos.", cc_pot_ojo: "Elixir de visión", cc_pot_ojo_d: "+1 de percepción durante 4 turnos.",
+    cc_pot_reflejos: "Poción de reflejos", cc_pot_reflejos_d: "+1 de agilidad durante 3 turnos.", cc_pot_antidoto: "Antídoto", cc_pot_antidoto_d: "Anula el primer veneno que reciba y desaparece.", cc_pot_ojo: "Elixir de visión", cc_pot_ojo_d: "+1 de percepción durante 4 turnos.",
     cc_stat_aguante: "Aguante", cc_stat_movimiento: "Movimiento", cc_stat_fuerza: "Fuerza", cc_stat_agilidad: "Agilidad", cc_stat_percepcion: "Percepción",
     cmp_up_saco: "Saco de dormir", cmp_up_saco_d: "Tras cada fase tus unidades descansan y recuperan un 25% de su vida por nivel.",
     cmp_up_carga: "Mochila reforzada", cmp_up_pop: "Estandarte", cmp_up_seguro: "Botiquín de campaña",
     cc_joyeria: "Joyería", cc_joyeria_d: "Joyas y runas: los talismanes que llevas a la batalla.", cc_up_j: "Más ranuras de talismán y joyas más potentes.", cc_h_hire: "RECLUTAR", cc_hire_d: "Desbloquea unidades de otras razas y contrátalas. Como máximo, 5 en tu plantilla. Fichar gnomos de lujo sale caro.", cc_hire: "Contratar", cc_unlock: "Desbloquear", cc_race_mushboom_forest: "Bosque de Setas", cc_race_colinas_rockntroll: "Colinas Rock'n'Troll", cc_race_equipo_enmurallado: "Equipo Enmurallado", cc_race_equipo_surcanubes: "Equipo Surcanubes",
+    cc_item_toss: "Tirar", cc_unit_item: "OBJETO", cc_item_drop: "Quitar", cc_item_none: "Sin objeto equipado", cc_item_swap: "Cambiar por:", cc_item_empty: "Pociones, armaduras y más: lo que equipes se usa en la siguiente fase.",
+    cc_gear_arma1: "Colmillo afilado", cc_gear_arma2: "Hacha de piedra", cc_gear_arma3: "Martillo rúnico", cc_gear_ropa1: "Capa de retal", cc_gear_ropa2: "Fajín de seda", cc_gear_ropa3: "Manto de fibraespora", cc_h_wgear: "ARMAS · +fuerza", cc_h_cgear: "PRENDAS DE TELA", cc_dur: "Dura {n} fase(s)", cc_dur_left: "Quedan {n} fase(s)", cc_craft_g: "Fabricar", cc_have_g: "Tienes {n}",
     cc_loot_mats: "Materiales", cc_roster_lost: "Tu plantilla se ha perdido con la caída.", cc_roster_kept: "Tu plantilla descansa en el campamento.",
   };
   const en = {
@@ -108,10 +122,12 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_drop_boss: "Boss", cc_drop_neutral: "Scenery neutral", cc_drop_camp: "Enemy camp", cc_per: "per kill", cc_common: "Common", cc_unc: "Uncommon", cc_rare: "Rare", cc_map_src: "Collected from map sources and extracted when the level ends.",
     cc_res_madera: "Wood", cc_res_roca: "Rock", cc_res_metal: "Metal", cc_res_lana: "Wool scrap", cc_res_seda: "Spider silk", cc_res_hierba: "Sporefiber", cc_res_colmillo: "Fang", cc_res_pts: "Points",
     cc_pot_vigor: "Vigor potion", cc_pot_vigor_d: "+1 movement for 3 turns.", cc_pot_cura: "Healing potion", cc_pot_cura_d: "Heals 5 health when the level starts.", cc_pot_furia: "Fury potion", cc_pot_furia_d: "+1 strength for 3 turns.",
-    cc_pot_reflejos: "Reflex potion", cc_pot_reflejos_d: "+1 agility for 3 turns.", cc_pot_ojo: "Sight elixir", cc_pot_ojo_d: "+1 perception for 4 turns.",
+    cc_pot_reflejos: "Reflex potion", cc_pot_reflejos_d: "+1 agility for 3 turns.", cc_pot_antidoto: "Antidote", cc_pot_antidoto_d: "Cancels the first poison it suffers, then it is gone.", cc_pot_ojo: "Sight elixir", cc_pot_ojo_d: "+1 perception for 4 turns.",
     cc_stat_aguante: "Toughness", cc_stat_movimiento: "Movement", cc_stat_fuerza: "Strength", cc_stat_agilidad: "Agility", cc_stat_percepcion: "Perception",
     cmp_up_saco: "Sleeping bag", cmp_up_saco_d: "After every level your units rest and recover 25% of their health per level.",
     cmp_up_carga: "Reinforced backpack", cmp_up_pop: "Banner", cmp_up_seguro: "Field first aid kit",
+    cc_gear_arma1: "Sharpened fang", cc_gear_arma2: "Stone axe", cc_gear_arma3: "Runic hammer", cc_gear_ropa1: "Scrap cape", cc_gear_ropa2: "Silk sash", cc_gear_ropa3: "Sporefiber mantle", cc_h_wgear: "WEAPONS · +strength", cc_h_cgear: "CLOTH GEAR", cc_dur: "Lasts {n} level(s)", cc_dur_left: "{n} level(s) left", cc_craft_g: "Craft", cc_have_g: "You have {n}",
+    cc_item_toss: "Discard", cc_unit_item: "ITEM", cc_item_drop: "Remove", cc_item_none: "No item equipped", cc_item_swap: "Swap for:", cc_item_empty: "Potions, armor and more: whatever you equip is used in the next level.",
     cc_joyeria: "Jewelry", cc_joyeria_d: "Jewels and runes: the talismans you take into battle.", cc_up_j: "More talisman slots and stronger jewels.", cc_h_hire: "RECRUIT", cc_hire_d: "Unlock units from other races and hire them. 5 in your roster at most. Luxury gnomes are not cheap.", cc_hire: "Hire", cc_unlock: "Unlock", cc_race_mushboom_forest: "Mushboom Forest", cc_race_colinas_rockntroll: "Rock'n'Troll Hills", cc_race_equipo_enmurallado: "Walled Team", cc_race_equipo_surcanubes: "Skyclouds Team",
     cc_loot_mats: "Materials", cc_roster_lost: "Your roster was lost with the fall.", cc_roster_kept: "Your roster rests at the camp.",
   };
@@ -149,6 +165,32 @@ const CampaignCamp = {
   potTotal() { return CAMP_POTIONS.reduce((a, p) => a + this.potCount(p.id), 0); },
 
   // ---------- Plantilla que persiste ----------
+  gearDef(code) { return CAMP_GEAR.find((g) => g.code === code) || null; },
+  potOf(r) { return r && r.pot >= 1 && r.pot <= CAMP_POTIONS.length ? CAMP_POTIONS[r.pot - 1] : null; },
+  gearOf(r) { return r ? this.gearDef(r.pot) : null; },
+  gearCount(id) { const i = CAMP_GEAR.findIndex((g) => g.id === id); return Math.floor((this._up().gi || 0) / Math.pow(10, i)) % 10; },
+  _setGear(id, n) { const i = CAMP_GEAR.findIndex((g) => g.id === id), cur = this.gearCount(id), u = this._up(); u.gi = (u.gi || 0) + (Math.max(0, Math.min(9, n)) - cur) * Math.pow(10, i); if (!u.gi) delete u.gi; },
+  craftGear(id) { const g = CAMP_GEAR.find((x) => x.id === id); if (!g || this.lv(g.st) < 1 || this.gearCount(id) >= 9 || !this._paid(g.cost)) return; this._setGear(id, this.gearCount(id) + 1); this._done("buy"); },
+  // Devuelve al inventario lo que lleva la unidad (poción u objeto de tela/arma).
+  _giveBack(r) { const p = this.potOf(r), g = this.gearOf(r); if (p) this._setPot(p.id, this.potCount(p.id) + 1); else if (g && r.dur >= Math.max(1, this.lv(g.st))) this._setGear(g.id, this.gearCount(g.id) + 1); }, // un objeto ya gastado no vuelve al inventario: se tira
+  setGear(i, id) {
+    const list = this.campUnits(), r = list[i], g = CAMP_GEAR.find((x) => x.id === id); if (!r || !g) return;
+    const same = r.pot === g.code; this._giveBack(r);
+    if (same) { this._commit(i, { pot: 0, dur: 0 }); this._done("back"); return; }
+    if (this.gearCount(id) <= 0) return;
+    this._setGear(id, this.gearCount(id) - 1); this._commit(i, { pot: g.code, dur: Math.max(1, this.lv(g.st)) }); this._done("click");
+  },
+  // Fila "objeto equipado" para la ficha de unidad durante la partida (js/unitinfo.js).
+  itemRow(u) {
+    if (!u || u.team !== "player" || !Campaign.active) return "";
+    const t = (k, v) => this.t(k, v); let ic = "", n = "", d = "";
+    const g = this.gearDef(u.gearCode);
+    if (g) { ic = g.icon; n = t("cc_gear_" + g.id); d = Object.keys(g.stats).map((k) => `+${g.stats[k]} ${t("cc_stat_" + k)}`).join(" · ") + " · " + t("cc_dur_left", { n: u.gearDur || 1 }); }
+    else if (u.antidote) { ic = "ph-shield-plus"; n = t("cc_pot_antidoto"); d = t("cc_pot_antidoto_d"); }
+    else if (u.potStat && this.potBonus(u, u.potStat)) { const p = CAMP_POTIONS.find((x) => x.stat === u.potStat); if (p) { ic = p.icon; n = t("cc_pot_" + p.id); d = t("cc_pot_" + p.id + "_d"); } }
+    return n ? `<div class="cc-item cc-item--game"><span class="cc-item__ic"><i class="ph-fill ${ic}"></i></span><div class="cc-item__tx"><b>${n}</b><small>${d}</small></div></div>` : "";
+  },
+  gearBonus(unit, stat) { return (unit && unit.gearStats && unit.gearStats[stat]) || 0; },
   _types() { return Object.keys(UNIT_TYPES).filter((k) => UNIT_TYPES[k].raceId === "mushboom_forest"); },
   _allTypes() { return Object.keys(UNIT_TYPES).filter((k) => CAMP_HIRE_RACES.includes(UNIT_TYPES[k].raceId)); },
   _basic() { const ts = this._types(); ts.sort((a, b) => Units.recruitPriceFor(a) - Units.recruitPriceFor(b)); return ts[0]; },
@@ -156,14 +198,15 @@ const CampaignCamp = {
   // r<i> = 1 | tipo(1) | herido(2) | xp(2) | 5 stats (1 cada una) | vida extra por nivel(1) | poción(1)
   _enc(u) {
     const d = [this._allTypes().indexOf(u.t), Math.min(99, u.hurt), Math.min(99, u.xp)];
-    return Number("1" + String(d[0]).padStart(2, "0") + String(d[1]).padStart(2, "0") + String(d[2]).padStart(2, "0") + u.st.map((n) => Math.min(9, n)).join("") + String(Math.min(9, u.xh)) + String(u.pot));
+    return Number("1" + String(d[0]).padStart(2, "0") + String(d[1]).padStart(2, "0") + String(d[2]).padStart(2, "0") + u.st.map((n) => Math.min(9, n)).join("") + String(Math.min(9, u.xh)) + String(Math.min(99, u.pot || 0)).padStart(2, "0") + String(Math.min(9, u.dur || 0)));
   },
   _dec(n) {
-    let s = String(n); if (s.length === 13) s = s[0] + "0" + s.slice(1); // formato antiguo: tipo de 1 dígito (siempre de la primera raza)
-    if (s.length !== 14) return null;
-    const t = this._allTypes()[+s.slice(1, 3)]; if (!t) return null;
-    s = s[0] + s.slice(2);
-    return { t, hurt: +s.slice(2, 4), xp: +s.slice(4, 6), st: s.slice(6, 11).split("").map(Number), xh: +s[11], pot: +s[12] };
+    const s = String(n), L = s.length, all = this._allTypes();
+    let ti, o = 0;
+    if (L === 13) { ti = +s[1]; o = -1; } else if (L === 14 || L === 16) ti = +s.slice(1, 3); else return null;
+    const t = all[ti]; if (!t) return null;
+    const hurt = +s.slice(3 + o, 5 + o), xp = +s.slice(5 + o, 7 + o), st = s.slice(7 + o, 12 + o).split("").map(Number), xh = +s[12 + o];
+    return { t, hurt, xp, st, xh, pot: L === 16 ? +s.slice(13, 15) : +s[13 + o], dur: L === 16 ? +s[15] : 0 };
   },
   roster() {
     const out = [], u = this._up();
@@ -197,7 +240,7 @@ const CampaignCamp = {
   onKill(unit) {
     const r = Campaign.run; if (!r || r.over || r.tutorial || r.boss) return;
     const camp = Campaign._camps.some((c) => c.guards.includes(unit.id));
-    const g = this.roll(camp ? "camp" : "neutral");
+    const g = this.roll(camp ? "camp" : unit.typeId === "jabato_lanudo" ? "jabato" : unit.typeId === "arana_tejetrampas" ? "arana" : "neutral");
     r.mats = r.mats || {};
     Object.keys(g).forEach((k) => {
       if (CAMPAIGN_RES.includes(k)) { // los 3 básicos se suman a lo recogido (mochila)
@@ -249,7 +292,7 @@ const CampaignCamp = {
       const xs = u.xpStats || {}, max = this._maxHp(u.typeId, u.xpHp);
       let hurt = Math.max(0, max - u.hp);
       if (rest) hurt = Math.max(0, hurt - Math.ceil(max * rest / 100));
-      out.push({ t: u.typeId, hurt, xp: u.xp || 0, st: ["aguante", "movimiento", "fuerza", "agilidad", "percepcion"].map((k) => xs[k] || 0), xh: u.xpHp || 0, pot: 0 });
+      out.push({ t: u.typeId, hurt, xp: u.xp || 0, st: ["aguante", "movimiento", "fuerza", "agilidad", "percepcion"].map((k) => xs[k] || 0), xh: u.xpHp || 0, pot: u.gearCode && u.gearDur > 1 ? u.gearCode : 0, dur: u.gearCode && u.gearDur > 1 ? u.gearDur - 1 : 0 }); // la tela/arma pierde una fase de uso
     });
     stay.forEach((x) => out.push(x));
     this._saveRoster(out);
@@ -272,15 +315,18 @@ const CampaignCamp = {
       }
       u.maxHp += d.xh; u.hp = Math.max(1, u.maxHp - d.hurt);
       if (Units.updateHpBar) Units.updateHpBar(u);
-      this._drink(u, d.pot, round);
+      this._drink(u, d.pot, round, d.dur);
       if (typeof Fog !== "undefined" && Fog.revealForUnit) Fog.revealForUnit(u);
     }
     r.brought = n;
     return n;
   },
-  _drink(u, potIdx, round) {
+  _drink(u, potIdx, round, dur) {
+    const gd = this.gearDef(potIdx);
+    if (gd) { u.gearStats = gd.stats; u.gearCode = gd.code; u.gearDur = dur || 1; return; }
     const p = CAMP_POTIONS[potIdx - 1]; if (!p) return;
     if (p.heal) { u.hp = Math.min(u.maxHp, u.hp + p.heal); if (Units.updateHpBar) Units.updateHpBar(u); }
+    if (p.antidote) u.antidote = true;
     if (p.stat) { u.potStat = p.stat; u.potUntil = round + p.turns - 1; }
   },
   // Bono de poción para UnitXP.bonus: +1 mientras dure.
@@ -308,11 +354,11 @@ const CampaignCamp = {
   setPot(i, potId) {
     const list = this.campUnits(), r = list[i]; if (!r) return;
     const idx = CAMP_POTIONS.findIndex((p) => p.id === potId) + 1;
-    if (r.pot) this._setPot(CAMP_POTIONS[r.pot - 1].id, this.potCount(CAMP_POTIONS[r.pot - 1].id) + 1); // devuelve la que llevaba
-    if (r.pot === idx) { this._commit(i, { pot: 0 }); this._done("back"); return; }
+    const same = r.pot === idx; this._giveBack(r); // devuelve lo que llevaba
+    if (same) { this._commit(i, { pot: 0, dur: 0 }); this._done("back"); return; }
     if (this.potCount(potId) <= 0) return;
     this._setPot(potId, this.potCount(potId) - 1);
-    this._commit(i, { pot: idx }); this._done("click");
+    this._commit(i, { pot: idx, dur: 0 }); this._done("click");
   },
   // Antes de salir a una fase: las pociones ya están asignadas (y descontadas), así que no hay nada más que hacer.
 
@@ -354,12 +400,12 @@ const CampaignCamp = {
   // Montaje: se llama tras pintar paneHtml dentro de #camp-root.
   bind(root) {
     const sc = root.querySelector("#cc-scene"); if (!sc) return;
-    this._root = root; this._sc = sc;
+    this._root = root; this._sc = sc; sc.addEventListener("click", (e) => this._bgClose(e));
     if (this._ro) this._ro.disconnect();
     this._ro = new ResizeObserver(() => { this._layout(); this._draw(); if (this.sel) this._panel(); });
     this._ro.observe(sc);
     this._layout(); this._draw();
-    root.querySelector("#cc-go").addEventListener("click", () => { Campaign._click(); const n = Campaign.sel || 1; if (Campaign.unlocked(n)) { Campaign.play(n); } else { Campaign.tab = "map"; Campaign.render(); } });
+    root.querySelector("#cc-go").addEventListener("click", () => { Campaign._click(); if (typeof Music !== "undefined" && Music.setCamp) Music.setCamp(false); const n = Campaign.sel || 1; if (Campaign.unlocked(n)) { Campaign.play(n); } else { Campaign.tab = "map"; Campaign.render(); } });
     if (!this._docClick) { this._docClick = (e) => { if (!e.target.closest(".cc-drop") && !e.target.closest("[data-cc-res]")) this._dropInfo(null); }; document.addEventListener("click", this._docClick); }
     if (this.sel) { this._panelOpen(true); }
     if (!this._seen) { // al abrir la pestaña: sube hasta los recursos para que se vea todo el campamento a la vez
@@ -398,8 +444,8 @@ const CampaignCamp = {
       for (let t = 0; t < tiers; t++) { const yy = by - h + t * d, ww = w * (0.45 + 0.55 * (t + 1) / tiers) * (.9 + rnd() * .25); pts += `<polygon points="${x},${yy - d * .35} ${x - ww},${yy + d * 1.1} ${x + ww},${yy + d * 1.1}" fill="${c}"/>`; }
       return `<g transform="rotate(${lean.toFixed(1)} ${x} ${by})">${pts}<rect x="${x - 9 * s}" y="${by - 30 * s}" width="${18 * s}" height="${46 * s}" fill="${c}"/></g>`;
     };
-    const row = (base, byMin, byMax, smin, smax, gMin, gMax) => { let out = "", x = -60 + rnd() * 40; while (x < vw + 100) { const s = smin + rnd() * (smax - smin); out += pine(x, byMin + rnd() * (byMax - byMin), s, shade(base, .86 + rnd() * .3)); x += gMin + rnd() * (gMax - gMin); } return out; };
-    const trees = row("#2c2140", 366, 376, .5, .85, 45, 130) + row("#241a36", 378, 392, .7, 1.1, 70, 190) + `<circle cx="${vw - 250}" cy="235" r="40" fill="#f3e6b8"/>` + row("#1b1429", 396, 414, .9, 1.3, 120, 330);
+    const row = (base, byMin, byMax, smin, smax, gMin, gMax) => { let out = "", x = -60 + rnd() * 40; while (x < vw + 100) { const s = smin + rnd() * (smax - smin); const tr = pine(x, byMin + rnd() * (byMax - byMin), s, shade(base, .86 + rnd() * .3)); if (Math.abs(x - (vw - 250)) > 130) out += tr; /* ningún árbol tapa ni queda tras la luna */ x += gMin + rnd() * (gMax - gMin); } return out; };
+    const trees = `<circle cx="${vw - 250}" cy="235" r="40" fill="#f3e6b8"/>` + row("#2c2140", 366, 376, .5, .85, 45, 130) + row("#241a36", 378, 392, .7, 1.1, 70, 190) + row("#1b1429", 396, 414, .9, 1.3, 120, 330);
     bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})">` + trees + `<rect x="0" y="360" width="${vw + 10}" height="900" fill="#2e3b2a"/><rect x="0" y="360" width="${vw + 10}" height="10" fill="#3d4d36"/></g>`;
   },
   _draw() {
@@ -421,7 +467,7 @@ const CampaignCamp = {
       if (!P.units[i]) return;
       const type = UNIT_TYPES[r.t], max = this.unitMax(r), hp = this.unitHp(r), pc = Math.round(hp / max * 100), cls = pc <= 35 ? "low" : pc <= 70 ? "mid" : "";
       const sc2 = (typeof SPRITE_SCALES !== "undefined" && SPRITE_SCALES[r.t]) || 1;
-      mk("", [P.units[i][0], P.units[i][1], P.units[i][2] * sc2], `<button type="button" class="cc-unit${r.hurt ? " cc-unit--hurt" : ""}${this.sel === "u" + i ? " cc-unit--sel" : ""}" data-cc-u="${i}" aria-label="${type.name}"><div class="cc-wrap"><div class="cc-ubody"><img src="${type.spriteUrl}" alt="">${r.pot ? `<span class="cc-pot"><i class="ph-fill ${CAMP_POTIONS[r.pot - 1].icon}"></i></span>` : ""}</div><div class="cc-tag cc-tag--unit"><b class="cc-lvb">${t("cc_lv", { n: this.unitLvl(r) + 1 })}</b><span class="cc-nm">${type.name}</span><div class="cc-hp ${cls}"><i style="width:${pc}%"></i></div><span class="cc-hpn">${hp}/${max}</span></div></div></button>`);
+      mk("", [P.units[i][0], P.units[i][1], P.units[i][2] * sc2], `<button type="button" class="cc-unit${r.hurt ? " cc-unit--hurt" : ""}${this.sel === "u" + i ? " cc-unit--sel" : ""}" data-cc-u="${i}" aria-label="${type.name}"><div class="cc-wrap"><div class="cc-ubody"><img src="${type.spriteUrl}" alt="">${r.pot ? `<span class="cc-pot"><i class="ph-fill ${(this.potOf(r) || this.gearOf(r) || { icon: "ph-backpack" }).icon}"></i></span>` : ""}</div><div class="cc-tag cc-tag--unit"><b class="cc-lvb">${t("cc_lv", { n: this.unitLvl(r) + 1 })}</b><span class="cc-nm">${type.name}</span><div class="cc-hp ${cls}"><i style="width:${pc}%"></i></div><span class="cc-hpn">${hp}/${max}</span></div></div></button>`);
     });
     world.querySelectorAll("[data-cc-st]").forEach((b) => b.addEventListener("click", () => { Campaign._click(); this.open(b.dataset.ccSt); }));
     world.querySelectorAll("[data-cc-u]").forEach((b) => b.addEventListener("click", () => { Campaign._click(); this.open("u" + b.dataset.ccU); }));
@@ -435,7 +481,8 @@ const CampaignCamp = {
   },
 
   // ---------- Panel ----------
-  open(id) { this.sel = id; this._draw(); this._panelOpen(); },
+  _bgClose(e) { if (this.sel && !e.target.closest(".cc-sprite, .cc-panel")) { if (typeof SFX !== "undefined" && SFX.back) SFX.back(); this.close(); } },
+  open(id) { if (typeof Music !== "undefined" && Music.setCamp) Music.setCamp(true); this.sel = id; this._draw(); this._panelOpen(); },
   close() { this.sel = null; if (this._sc) { this._sc.classList.remove("cc-open"); this._sc.querySelector("#cc-panel").classList.remove("cc-panel--on"); } this._draw(); },
   _panelOpen(instant) { this._panel(); const sc = this._sc; sc.classList.add("cc-open"); const p = sc.querySelector("#cc-panel"); if (instant) { p.style.transition = "none"; p.classList.add("cc-panel--on"); void p.offsetWidth; p.style.transition = ""; } else requestAnimationFrame(() => p.classList.add("cc-panel--on")); },
   _head(icon, img, title, sub) {
@@ -464,6 +511,7 @@ const CampaignCamp = {
       if (st === "fogata") body += this._recruitHtml();
       if (st === "joyeria") body += this._talHtml();
       if (st === "alquimia") body += this._potHtml(lv);
+      if (st === "forja" || st === "sastreria") body += this._gearShopHtml(st, lv);
       const H = { fogata: ["ph-hourglass-high", "cc_h_ext"], forja: ["ph-sword", "cc_h_com"], sastreria: ["ph-backpack", "cc_h_army"], alquimia: ["ph-first-aid-kit", "cc_h_kit"], joyeria: ["ph-diamond", "cc_h_tal"] }[st];
       if (CAMP_ITEMS[st].length) body += `<h4 class="cc-h"><i class="ph-fill ${H[0]}"></i> ${t(H[1])}</h4>`;
       body += CAMP_ITEMS[st].map((id) => {
@@ -493,6 +541,13 @@ const CampaignCamp = {
       const u = UNIT_TYPES[ty], unl = this._isUnl(ty), c = unl ? this._hireCost(ty) : this._unlCost(ty);
       const foot = `<span class="camp-costs">${Campaign._costHtml(c)}</span>` + (unl ? this._btn(`<i class="ph-fill ph-user-plus"></i> ${t("cc_hire")}`, `data-cc-hire="${ty}"`, full || !Campaign.canPay(c)) : this._btn(`<i class="ph-fill ph-lock-key-open"></i> ${t("cc_unlock")}`, `data-cc-unl="${ty}"`, !Campaign.canPay(c)));
       return this._card({ icon: "ph-user", img: u.spriteUrl, acc: unl ? "#6fdc6f" : "#6a5f80", n: u.name, d: t("cc_race_" + u.raceId), foot, lock: !unl });
+    }).join("");
+  },
+  _gearShopHtml(st, lv) {
+    const t = (k, v) => this.t(k, v);
+    return `<h4 class="cc-h"><i class="ph-fill ${st === "forja" ? "ph-sword" : "ph-scarf"}"></i> ${t(st === "forja" ? "cc_h_wgear" : "cc_h_cgear")}</h4><p class="cc-note">${t("cc_dur", { n: lv })}</p>` + CAMP_GEAR.filter((g) => g.st === st).map((g) => {
+      const full = this.gearCount(g.id) >= 9;
+      return this._card({ icon: g.icon, acc: "#c58bff", n: t("cc_gear_" + g.id), d: `${Object.keys(g.stats).map((k) => `+${g.stats[k]} ${t("cc_stat_" + k)}`).join(" · ")}<br><small>${t("cc_have_g", { n: this.gearCount(g.id) })}</small>`, foot: `<span class="camp-costs">${Campaign._costHtml(g.cost)}</span>${this._btn(`<i class="ph-fill ph-hammer"></i> ${t("cc_craft_g")}`, `data-cc-craftg="${g.id}"`, full || !Campaign.canPay(g.cost))}` });
     }).join("");
   },
   _talHtml() {
@@ -528,14 +583,22 @@ const CampaignCamp = {
     const t = (k, v) => this.t(k, v), r = this.campUnits()[i]; if (!r) return "";
     const type = UNIT_TYPES[r.t], max = this.unitMax(r), hp = this.unitHp(r), pc = hp / max * 100, cls = pc <= 35 ? "low" : pc <= 70 ? "mid" : "";
     const lvl = this.unitLvl(r), L = typeof UNITXP_LEVELS !== "undefined" ? UNITXP_LEVELS : [4, 10, 18];
-    const stock = CAMP_POTIONS.filter((p) => this.potCount(p.id) > 0 || (r.pot && CAMP_POTIONS[r.pot - 1].id === p.id));
+    const stock = CAMP_POTIONS.filter((p) => this.potCount(p.id) > 0);
     const al = Campaign.upLevel("saco"), alq = this.lv("alquimia");
     const stats = ["aguante", "movimiento", "fuerza", "agilidad", "percepcion"].map((k, j) => `<span class="cc-stat"><b>${(type[k] || 0) + r.st[j]}</b>${t("cc_stat_" + k)}</span>`).join("");
     const heal = this._card({ icon: "ph-heart", acc: "#e0566b", n: t("cc_hp", { a: hp, b: max }), d: `<div class="cc-hp ${cls}"><i style="width:${pc}%"></i></div>${r.hurt ? t("cc_heal_h") : t("cc_full")}`,
       foot: r.hurt ? `<span class="camp-costs">${Campaign._costHtml({ madera: r.hurt })}</span>${this._btn(`<i class="ph-fill ph-heart"></i> ${t("cc_heal")}`, `data-cc-heal="${i}"`, !Campaign.canPay({ madera: r.hurt }))}` : "" });
     const xp = `<div class="cc-xp"><span>${t("cc_xp")}</span><div class="cc-xp__bar">${L.map((hi, k) => { const lo = k ? L[k - 1] : 0; return `<i><s style="width:${Math.max(0, Math.min(1, (r.xp - lo) / (hi - lo))) * 100}%"></s></i>`; }).join("")}</div></div>`;
-    const pot = alq === 0 ? `<p class="cc-note">${t("cc_unit_nopot")}</p>` : stock.length ? `<div class="cc-picks">${stock.map((p) => `<button type="button" class="cc-pk${r.pot && CAMP_POTIONS[r.pot - 1].id === p.id ? " on" : ""}" data-cc-pot="${p.id}"><i class="ph-fill ${p.icon}"></i><span>${t("cc_pot_" + p.id)} ×${this.potCount(p.id)}${r.pot && CAMP_POTIONS[r.pot - 1].id === p.id ? " ✓" : ""}</span></button>`).join("")}</div><p class="cc-note">${r.pot ? t("cc_pot_" + CAMP_POTIONS[r.pot - 1].id + "_d") : t("cc_unit_pick")}</p>` : `<p class="cc-note">${t("cc_unit_nostock")}</p>`;
-    const body = (r.virtual ? `<p class="cc-note">${t("cc_recruit_d")}</p>` : "") + `<div class="cc-stats">${stats}</div>${xp}${heal}<h4 class="cc-h"><i class="ph-fill ph-flask"></i> ${t("cc_unit_pot")}</h4>${pot}<p class="cc-note">${al ? t("cc_rest", { p: 25 * al }) : t("cc_norest")}</p>`;
+    const eqp = this.potOf(r), eqg = this.gearOf(r);
+    const gstat = (g) => Object.keys(g.stats).map((k) => `+${g.stats[k]} ${t("cc_stat_" + k)}`).join(" · ");
+    const cur = eqp ? `<div class="cc-item"><span class="cc-item__ic"><i class="ph-fill ${eqp.icon}"></i></span><div class="cc-item__tx"><b>${t("cc_pot_" + eqp.id)}</b><small>${t("cc_pot_" + eqp.id + "_d")}</small></div><button type="button" class="camp-up__buy" data-cc-pot="${eqp.id}"><i class="ph-fill ph-x-circle"></i> ${t("cc_item_drop")}</button></div>`
+      : eqg ? `<div class="cc-item"><span class="cc-item__ic"><i class="ph-fill ${eqg.icon}"></i></span><div class="cc-item__tx"><b>${t("cc_gear_" + eqg.id)}</b><small>${gstat(eqg)} · ${t("cc_dur_left", { n: r.dur || 1 })}</small></div><button type="button" class="camp-up__buy" data-cc-gear="${eqg.id}"><i class="ph-fill ph-x-circle"></i> ${t((r.dur || 1) >= Math.max(1, this.lv(eqg.st)) ? "cc_item_drop" : "cc_item_toss")}</button></div>`
+      : `<div class="cc-item cc-item--empty"><span class="cc-item__ic"><i class="ph ph-plus"></i></span><div class="cc-item__tx"><b>${t("cc_item_none")}</b></div></div>`;
+    const picks = stock.filter((p) => !eqp || p.id !== eqp.id).map((p) => `<button type="button" class="cc-pk" data-cc-pot="${p.id}"><i class="ph-fill ${p.icon}"></i><span>${t("cc_pot_" + p.id)} ×${this.potCount(p.id)}</span></button>`)
+      .concat(CAMP_GEAR.filter((g) => this.gearCount(g.id) > 0 && (!eqg || g.id !== eqg.id)).map((g) => `<button type="button" class="cc-pk" data-cc-gear="${g.id}"><i class="ph-fill ${g.icon}"></i><span>${t("cc_gear_" + g.id)} ×${this.gearCount(g.id)}</span></button>`));
+    const pick = picks.length ? `<p class="cc-note">${eqp || eqg ? t("cc_item_swap") : t("cc_unit_pick")}</p><div class="cc-picks">${picks.join("")}</div>` : (eqp || eqg ? "" : `<p class="cc-note">${t("cc_item_empty")}</p>`);
+    const pot = cur + pick;
+    const body = (r.virtual ? `<p class="cc-note">${t("cc_recruit_d")}</p>` : "") + `<div class="cc-stats">${stats}</div>${xp}${heal}<h4 class="cc-h"><i class="ph-fill ph-backpack"></i> ${t("cc_unit_item")}</h4>${pot}<p class="cc-note">${al ? t("cc_rest", { p: 25 * al }) : t("cc_norest")}</p>`;
     return this._head("", type.spriteUrl, type.name, `<p class="cc-sub">${t("cc_unit")} · <b class="cc-lvb cc-lvb--in">${t("cc_lv", { n: lvl + 1 })}</b> · ${hp}/${max}</p>`) + this._sw() + `<div class="cc-body" id="cc-body">${body}</div>`;
   },
   _bindPanel(p) {
@@ -546,6 +609,8 @@ const CampaignCamp = {
     on("[data-cc-up]", (b) => this.upgrade(b.dataset.ccUp));
     on("[data-cc-item]", (b) => this.buyItem(b.dataset.ccItem));
     on("[data-cc-craft]", (b) => this.craft(b.dataset.ccCraft));
+    on("[data-cc-craftg]", (b) => this.craftGear(b.dataset.ccCraftg));
+    on("[data-cc-gear]", (b) => this.setGear(+this.sel.slice(1), b.dataset.ccGear));
     on("[data-cc-hire]", (b) => this.hire(b.dataset.ccHire));
     on("[data-cc-unl]", (b) => this.unlock(b.dataset.ccUnl));
     on("[data-cc-heal]", (b) => this.heal(+b.dataset.ccHeal));

@@ -13,6 +13,8 @@ const GNOMOTECA_ACH_KEY = "gnomoregnomes_gnomoteca_ach_";
 // Enemigos exclusivos de la campaña (cualquier unidad de UNIT_TYPES con raceId "neutral" sale sola en la Gnomoteca; aquí solo sus etiquetas).
 const CAMPAIGN_FOE_CHIPS = {
   rastreador: ["Guarda los campamentos", "Vigila las jaulas"],
+  jabato_lanudo: ["Resistente", "Empuja al atacar"],
+  arana_tejetrampas: ["Envenena", "Más seda"],
   rompeobeliscos: ["Va a por tu Obelisco", "Aparece lejos de tu base"],
 };
 const GNOMOTECA_XP_ENTRY = 10; // XP por cada entrada descubierta (se cobra una sola vez)
@@ -671,7 +673,7 @@ const Gnomoteca = {
     this._toastBusy = true;
     const el = document.createElement("div");
     el.className = "gnomo-toast" + (o.gold ? " gnomo-toast--gold" : "");
-    el.innerHTML = `<i class="ph-bold ph-${this._esc(o.icon)} gnomo-toast__ico"></i><span class="gnomo-toast__tx"><small>${o.gold ? "Logro desbloqueado" : "Gnomoteca"}</small>${o.name ? `<strong>${this._esc(o.name)}</strong>` : ""}</span>${o.xp ? `<em class="gnomo-toast__xp"><b>+${o.xp}</b> XP</em>` : ""}`;
+    el.innerHTML = `<i class="ph-bold ph-${this._esc(o.icon)} gnomo-toast__ico"></i><span class="gnomo-toast__tx"><small>${o.gold ? "Logro desbloqueado" : "Gnomoteca"}</small>${o.name ? `<strong>${this._esc(o.name)}</strong>` : ""}</span><em class="gnomo-toast__xp"><b>+${o.xp}</b> XP</em>`;
     document.body.appendChild(el);
     try { if (typeof SFX !== "undefined" && SFX.enabled) (SFX.missionDone || SFX.click).call(SFX); } catch (e) {}
     const done = () => { el.remove(); setTimeout(() => this._nextToast(), 250); };

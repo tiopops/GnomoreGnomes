@@ -85,6 +85,8 @@ const UNIT_DESCRIPTIONS = {
   trazaflechas: "Si te ha mirado, ya te ha apuntado. Si te ha apuntado, ya eres un dibujo en su cuaderno de blancos.",
   portamuros: "Lleva el muro a todas partes por si acaso. Lo del «por si acaso» suele acabar encima de alguien.",
   rastreador: "Guarda los campamentos y las jaulas con una devoción que ya quisieran los obeliscos. No es muy listo, pero es lo único que se interpone entre tú y los gnomos. Y entre tú y unos cuantos moratones.",
+  jabato_lanudo: "Resistente, lanudo y con muy mal despertar. No te ataca hasta que le pegas, y entonces te empuja con unas ganas que dan que pensar. Suelta colmillos con generosidad.",
+  arana_tejetrampas: "Teje trampas, vende seguros contra las trampas que teje y no ataca hasta que la molestas. Su picadura envenena: pierdes 1 de vida y un poco de dignidad. Suelta seda de araña a espuertas.",
   rompeobeliscos: "Odia los obeliscos con una pasión inexplicable. Aparece lejos de tu base, avanza sin mirar a nadie y se pone a golpear tu Obelisco hasta que cae. Su terapeuta dice que es un problema de infancia.",
 };
 
@@ -286,6 +288,7 @@ const UnitInfo = {
             ${this.statRow("ph-wind", "Agilidad", type.agilidad, (typeof UnitXP !== "undefined" ? UnitXP.bonus(unit, "agilidad") : 0))}
             ${this.statRow("ph-eye", "Percepción", type.percepcion, (typeof UnitXP !== "undefined" ? UnitXP.bonus(unit, "percepcion") : 0))}
           </div>
+          ${typeof CampaignCamp !== "undefined" && CampaignCamp.itemRow ? CampaignCamp.itemRow(unit) : ""}
           ${
             ability
               ? `<div class="unit-info-ability${unit.abilityUsed ? " unit-info-ability--used" : ""}">

@@ -41,7 +41,7 @@ const UnitXP = {
 
   // Bonus acumulado de una estadística (0 para quien no tenga XP: enemigos, otros modos...).
   // Incluye el bonus del Hada (unit.fairyBonus, js/fairy.js) mientras la unidad la lleva.
-  bonus(unit, stat) { return ((unit && unit.xpStats && unit.xpStats[stat]) || 0) + (unit && UNITXP_STATS.some((s) => s.id === stat) ? (unit.fairyBonus || 0) + (typeof CampaignCamp !== "undefined" ? CampaignCamp.potBonus(unit, stat) : 0) : 0); },
+  bonus(unit, stat) { return ((unit && unit.xpStats && unit.xpStats[stat]) || 0) + (unit && UNITXP_STATS.some((s) => s.id === stat) ? (unit.fairyBonus || 0) + (typeof CampaignCamp !== "undefined" ? CampaignCamp.potBonus(unit, stat) + CampaignCamp.gearBonus(unit, stat) : 0) : 0); },
 
   // Una unidad recién creada: si es del jugador y estamos en campaña, recibe su barra.
   attach(unit) {

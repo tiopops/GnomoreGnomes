@@ -12,10 +12,18 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001708";
+const GG_VERSION = "v.001712";
 
 const GG_CHANGELOG = [
   { v: "v.001706", date: "06/12/2026", title: "Campaña: el Campamento", items: [
+      "Guardado de la Campaña compacto: todo el progreso viaja a la nube en unos 11 números en vez de ~45 claves (los guardados antiguos se leen igual). Un objeto gastado ya no vuelve al inventario al quitarlo: se tira",
+      "Música del campamento (Campfire Planning): entra con un fundido suave cuando tocas algo del campamento y se va al salir de la pestaña",
+      "Armas en la Forja (Colmillo afilado, Hacha de piedra, Martillo rúnico: +1, +2, +3 de fuerza) y prendas de tela en la Sastrería (Capa de retal, Fajín de seda, Manto de fibraespora: movimiento, agilidad y percepción). Se equipan en el hueco de objeto de la unidad, duran tantas fases como el nivel del taller y se pierden si la unidad cae. Icono sobre la unidad en el campamento y detalle en su ficha durante la partida",
+      "Fauna salvaje en Campaña: Jabato lanudo (resistente, empuja al atacar, suelta más colmillos y lana) y Araña tejetrampas (débil, su picadura envenena, suelta más seda). Van sueltos por el mapa, los jabatos cerca de arbustos y las arañas cerca de pinos, y no atacan hasta que les haces daño. Ya salen en la Gnomoteca",
+      "Veneno: la unidad se tiñe de verde un turno y pierde 1 de vida al empezar tu siguiente turno. Nueva poción ANTÍDOTO (Alquimia) que, equipada, anula el primer veneno y desaparece",
+      "Cada unidad tiene un hueco de OBJETO en su ficha: ves lo que lleva y su beneficio, puedes quitarlo y cambiarlo por otro",
+      "Campamento: pulsar en el fondo cierra el panel abierto; la luna ya no tiene árboles delante ni detrás",
+      "Escritorio: las barras de scroll de las pantallas grandes son invisibles",
       "Nueva profesión JOYERÍA: ahora los talismanes y sus ranuras (2, 3 o 4) se gestionan desde ella, ya no desde la Fogata",
       "Fogata: nueva sección RECLUTAR. Desbloquea unidades de las otras razas y contrátalas (caro). La plantilla admite como máximo 5 unidades",
       "Los puestos del campamento son ahora 4 y se colocan en curva",

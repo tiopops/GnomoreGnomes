@@ -190,8 +190,41 @@ const Campaign = {
     const map = (m, bool) => { const o = {}; if (m && typeof m === "object") Object.keys(m).slice(0, 60).forEach((k) => { const v = bool ? !!m[k] : n(m[k]); if (v) o[k] = v; }); return o; };
     d.t = n(raw.t); d.gnomes = n(raw.gnomes); d.pts = n(raw.pts); d.earnedRes = n(raw.earnedRes); d.got = map(raw.got, false); d.camps = map(raw.camps, false);
     CAMPAIGN_RES.forEach((k) => { d.res[k] = n(raw.res && raw.res[k]); });
-    d.done = map(raw.done, true); d.up = map(raw.up, false); d.seenTut = !!raw.seenTut;
+    d.done = map(raw.done, true); d.up = this._unpackUp(map(raw.up, false)); d.seenTut = !!raw.seenTut;
     return d;
+  },
+  // ---------- Empaquetado compacto de `up` para Firestore ----------
+  // En memoria/localStorage `up` es un mapa legible (arma: 2, st_forja: 1, m_lana: 7...). En la base de datos viaja en ~11 números:
+  //   a0,a1,a2 = niveles (1 dígito por clave, orden FIJO de _UP_ORDER: solo se puede AÑADIR al final) · mt = 4 materiales x 3 dígitos
+  //   ci = pociones (6 dígitos) + objetos de Forja/Sastrería (6) · x = desbloqueos de unidades (4) + talismanes equipados (4) + ranuras (1)
+  //   r0..r4 = plantilla (ya compacta). Cada número lleva un "1" delante para no perder ceros. Lo que no esté en el orden viaja suelto.
+  _UP_ORDER: ["st_fogata", "st_forja", "st_joyeria", "st_sastreria", "st_alquimia", "arma", "armadura", "cazador", "prov", "pop", "carga", "turnos", "vision", "recolector", "botin", "prorroga", "seguro", "saco",
+    "g_saqueador", "g_racha", "g_paracaidas", "g_ganzua", "g_ojo", "g_hada1", "g_hada2", "g_hada3", "g_hada4"],
+  _UP_MATS: ["lana", "seda", "hierba", "colmillo"],
+  _packUp(up) {
+    const out = {}, used = {}, ord = this._UP_ORDER, c9 = (v) => Math.max(0, Math.min(9, v | 0));
+    for (let g = 0; g * 12 < ord.length; g++) {
+      const ks = ord.slice(g * 12, g * 12 + 12); ks.forEach((k) => { used[k] = 1; });
+      if (ks.some((k) => up[k])) out["a" + g] = Number("1" + ks.map((k) => c9(up[k])).join(""));
+    }
+    const m = this._UP_MATS.map((k) => { used["m_" + k] = 1; return String(Math.max(0, Math.min(999, up["m_" + k] | 0))).padStart(3, "0"); }).join("");
+    if (Number(m)) out.mt = Number("1" + m);
+    ["pot", "gi", "unl", "eq", "slots"].forEach((k) => { used[k] = 1; });
+    const ci = String(Math.min(999999, up.pot | 0)).padStart(6, "0") + String(Math.min(999999, up.gi | 0)).padStart(6, "0");
+    if (Number(ci)) out.ci = Number("1" + ci);
+    const x = String(Math.min(9999, up.unl | 0)).padStart(4, "0") + String(Math.min(9999, up.eq | 0)).padStart(4, "0") + String(c9(up.slots));
+    if (Number(x)) out.x = Number("1" + x);
+    Object.keys(up).forEach((k) => { if (!used[k] && up[k]) out[k] = up[k]; }); // r0..r4 y cualquier clave futura
+    return out;
+  },
+  _unpackUp(p) {
+    const up = {}, ord = this._UP_ORDER, dig = (n) => String(n).slice(1);
+    Object.keys(p).forEach((k) => { if (!/^(a\d|mt|ci|x)$/.test(k)) up[k] = p[k]; }); // sueltas / formato antiguo
+    for (let g = 0; g * 12 < ord.length; g++) if (p["a" + g]) dig(p["a" + g]).split("").forEach((d, i) => { const k = ord[g * 12 + i]; if (k && +d) up[k] = +d; });
+    if (p.mt) { const d = dig(p.mt); this._UP_MATS.forEach((k, i) => { const v = +d.slice(i * 3, i * 3 + 3); if (v) up["m_" + k] = v; }); }
+    if (p.ci) { const d = dig(p.ci); if (+d.slice(0, 6)) up.pot = +d.slice(0, 6); if (+d.slice(6, 12)) up.gi = +d.slice(6, 12); }
+    if (p.x) { const d = dig(p.x); if (+d.slice(0, 4)) up.unl = +d.slice(0, 4); if (+d.slice(4, 8)) up.eq = +d.slice(4, 8); if (+d[8]) up.slots = +d[8]; }
+    return up;
   },
   hasProgress() {
     const s = this.s;
@@ -223,7 +256,7 @@ const Campaign = {
   async _push() {
     const uid = this._uid, db = this._db;
     if (!uid || !db || !this.s) return;
-    try { await db.collection("campaign").doc(uid).set(this._norm(this.s)); } catch (e) { console.warn("campaign:", e && e.code); }
+    try { const o = this._norm(this.s); o.up = this._packUp(o.up); await db.collection("campaign").doc(uid).set(o); } catch (e) { console.warn("campaign:", e && e.code); }
   },
   persist(now) {
     if (!this.s) return;
@@ -445,6 +478,7 @@ const Campaign = {
       ${this.hasProgress() ? `<div class="camp-foot"><button type="button" class="p5-banner p5-banner--action camp-abandon" data-abandon><span class="p5-banner__label"><i class="ph ph-arrow-counter-clockwise"></i> ${t("cmp_abandon")}</span></button></div>` : ""}`;
     const abBtn = root.querySelector("[data-abandon]");
     if (abBtn) abBtn.addEventListener("click", () => { this._click(); this._askAbandon(); });
+    if (typeof Music !== "undefined" && Music._refresh) { if (tab !== "camp") Music._camp = false; Music._refresh(); }
     root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { this._click(); this.tab = b.dataset.tab; this.render(); }));
     root.querySelectorAll(".cmp-isle__btn").forEach((b) => b.addEventListener("click", () => { this._click(); this._selectChapter(+b.dataset.n); }));
     const strip0 = root.querySelector("#cmp-strip");
@@ -541,6 +575,7 @@ const Campaign = {
 
     const ob = Obelisks.byTeam("player");
     this._setupObelisk(ob);
+    if (typeof CampaignWild !== "undefined") CampaignWild.spawn(ch);
 
     // Puntos de partida (no se extraen) y una unidad básica junto al Obelisco.
     if (typeof Glory !== "undefined") { Glory.points.player = 0; Glory.addNow("player", CAMPAIGN_START_GLORY + 2 * this.upLevel("prov") + this._gb("start")); }
@@ -733,6 +768,7 @@ const Campaign = {
     }
     this._maybeSpawnSneaker();
     await this.neutralTurn();
+    if (typeof CampaignWild !== "undefined") CampaignWild.tickPoison();
     this._checkStuck();
   },
 
@@ -766,7 +802,7 @@ const Campaign = {
           if ((typeof MatchCleanup !== "undefined" && MatchCleanup.epoch !== ep) || !g.el || !Units.list.includes(g) || this.run.over) break;
           if (!Turns.canAct(g)) break;
           let acted = false;
-          try { acted = g.typeId === "rompeobeliscos" ? await this._sneakAct(g) : await this._guardAct(g); } catch (e) { console.warn("[Campaign] neutral", e); }
+          try { acted = g.wild && typeof CampaignWild !== "undefined" ? await CampaignWild.act(g) : g.typeId === "rompeobeliscos" ? await this._sneakAct(g) : await this._guardAct(g); } catch (e) { console.warn("[Campaign] neutral", e); }
           if (!acted) break;
           await this._sleep(240);
         }

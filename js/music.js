@@ -13,11 +13,13 @@ const Music = {
     rock: "assets/musica/RocknTrollaMainTheme.mp3", // Colinas Rock'n Troll
     crane: "assets/musica/HurryCraneVillageMainTheme.mp3", // Poblado HurryCrane
     wall: "assets/musica/WallForgeMainTheme.mp3", // Fortaleza WallForge
+    camp: "assets/musica/CampfirePlanning.mp3", // Campamento de la Campaña (suena al tocar algo del campamento)
   },
   enabled: true,
   volume: 0.2,
   _els: {},
-  _gain: { menu: 0, match: 0, rock: 0, crane: 0, wall: 0 },
+  _gain: { menu: 0, match: 0, rock: 0, crane: 0, wall: 0, camp: 0 },
+  _camp: false, // el jugador ya ha tocado algo del campamento (la pista entra con fundido suave)
   _duck: 1,
   _duckGoal: 1,
   _duckTimer: null,
@@ -39,7 +41,7 @@ const Music = {
       const a = new Audio();
       a.src = this.TRACKS[k];
       a.loop = true;
-      a.preload = k === "rock" || k === "crane" || k === "wall" ? "metadata" : "auto";
+      a.preload = k === "rock" || k === "crane" || k === "wall" || k === "camp" ? "metadata" : "auto";
       a.volume = 0;
       this._els[k] = a;
     }
@@ -52,9 +54,14 @@ const Music = {
     ["pointerdown", "keydown", "touchstart"].forEach((ev) => document.addEventListener(ev, unlock, true));
     const board = document.getElementById("screen-board");
     if (board) new MutationObserver(() => this._refresh()).observe(board, { attributes: true, attributeFilter: ["class"] });
+    const cs = document.getElementById("screen-campaign");
+    if (cs) new MutationObserver(() => { if (!cs.classList.contains("screen--active")) this._camp = false; this._refresh(); }).observe(cs, { attributes: true, attributeFilter: ["class"] });
     this._bindBackground();
     this._refresh();
   },
+
+  // Campamento: true al tocar un elemento del campamento; vuelve a false al salir de la pestaña/pantalla.
+  setCamp(on) { this._camp = !!on; this._refresh(); },
 
   // Pedido explícito (APK): "la musica siga sonando cuando la apk esta en
   // segundo plano o dejo el smartphone en standby". Un <audio> en un WebView
@@ -107,7 +114,10 @@ const Music = {
   _wanted() {
     if (!this.enabled) return null;
     const board = document.getElementById("screen-board");
-    if (!(board && board.classList.contains("screen--active"))) return "menu";
+    if (!(board && board.classList.contains("screen--active"))) {
+      const cs = document.getElementById("screen-campaign");
+      return this._camp && cs && cs.classList.contains("screen--active") && document.getElementById("cc") ? "camp" : "menu";
+    }
     const lvl = typeof LevelAssets !== "undefined" ? LevelAssets.current : null;
     return lvl === "colinas_rockntroll" ? "rock" : lvl === "hurrycrane_village" ? "crane" : lvl === "wallforge" ? "wall" : "match";
   },

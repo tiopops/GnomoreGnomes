@@ -286,6 +286,14 @@ UNIT_TYPES.rastreador = {
   name: "Rastreador", raceId: "neutral", spriteUrl: "assets/campana/rastreador.png",
   aguante: 2, movimiento: 3, fuerza: 1, agilidad: 2, percepcion: 3, attackRange: 1, defaultFacing: "right",
 };
+UNIT_TYPES.jabato_lanudo = {
+  name: "Jabato lanudo", raceId: "neutral", spriteUrl: "assets/neutrales/jabato_lanudo.webp",
+  aguante: 6, movimiento: 2, fuerza: 3, agilidad: 1, percepcion: 2, attackRange: 1, defaultFacing: "right",
+};
+UNIT_TYPES.arana_tejetrampas = {
+  name: "Araña tejetrampas", raceId: "neutral", spriteUrl: "assets/neutrales/arana_tejetrampas.webp",
+  aguante: 2, movimiento: 3, fuerza: 1, agilidad: 3, percepcion: 3, attackRange: 1, defaultFacing: "right",
+};
 UNIT_TYPES.rompeobeliscos = {
   name: "Rompeobeliscos", raceId: "neutral", spriteUrl: "assets/campana/rompeobeliscos.png",
   aguante: 1, movimiento: 3, fuerza: 1, agilidad: 2, percepcion: 3, attackRange: 1, defaultFacing: "right",
@@ -303,6 +311,8 @@ UNIT_TYPES.rompeobeliscos = {
 const SPRITE_SCALES = {
   default: 1,
   rastreador: 1.05,
+  jabato_lanudo: 1.1,
+  arana_tejetrampas: 1.05,
   rompeobeliscos: 0.8,
   hombre_arbol: 1.5,
   surcabosques: 1,

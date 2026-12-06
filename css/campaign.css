@@ -839,3 +839,9 @@
   #screen-campaign .camp-top .camp-chip img { width: 22px; height: 22px; }
   #screen-campaign .camp-top .camp-chip b { font-size: 1.05rem; }
 }
+
+/* escritorio: barras de scroll de las pantallas grandes, invisibles (se sigue pudiendo hacer scroll) */
+@media (hover: hover) and (pointer: fine) {
+  #screen-campaign, #screen-campaign .camp-root, .screen { scrollbar-width: none; scrollbar-gutter: auto; -ms-overflow-style: none; }
+  #screen-campaign::-webkit-scrollbar, .screen::-webkit-scrollbar { display: none; }
+}
