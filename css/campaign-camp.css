@@ -140,3 +140,28 @@
 
 /* Resultado de fase: material de botín (icono en vez de imagen) */
 .res-tile > i { font-size: 2.2rem; height: 2.4rem; display: flex; align-items: center; }
+
+/* ===== esquinas rectas + ventanas irregulares (mismo lenguaje que .camp-detail / .p5-banner) =====
+   Escena: forma de banderín con clip-path; el contorno es un aro (polígono evenodd) pintado ENCIMA, la sombra dura es una
+   copia desplazada del mismo polígono detrás (nada de filter sobre contenido animado). */
+.cc { --ccs: 22px; --ccb: 4px; }
+.cc-hold { position: relative; margin-right: 5px; margin-bottom: 5px; }
+.cc-hold::before { content: ""; position: absolute; inset: 0; transform: translate(5px, 5px); background: rgba(0,0,0,.55); clip-path: polygon(var(--ccs) 0, 100% 0, calc(100% - var(--ccs)) 100%, 0 100%); pointer-events: none; }
+.cc-scene { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: polygon(var(--ccs) 0, 100% 0, calc(100% - var(--ccs)) 100%, 0 100%); }
+.cc-scene::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: #14121a;
+  clip-path: polygon(evenodd, var(--ccs) 0, 100% 0, calc(100% - var(--ccs)) 100%, 0 100%, var(--ccs) 0,
+    calc(var(--ccs) + var(--ccb) * 1.4) var(--ccb), calc(100% - var(--ccb)) var(--ccb), calc(100% - var(--ccs) - var(--ccb) * 1.4) calc(100% - var(--ccb)), var(--ccb) calc(100% - var(--ccb)), calc(var(--ccs) + var(--ccb) * 1.4) var(--ccb)); }
+/* panel: borde izquierdo en diagonal, sin esquinas redondeadas */
+.cc-panel { background: none !important; border: 0 !important; box-shadow: none !important; isolation: isolate; }
+.cc-panel::before, .cc-panel::after { content: ""; position: absolute; pointer-events: none; clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%); }
+.cc-panel::before { inset: 0; background: #14121a; z-index: -2; }
+.cc-panel::after { inset: 0 0 0 5px; background: var(--cpanel); z-index: -1; }
+.cc-scene[data-lay=port] .cc-panel::before, .cc-scene[data-lay=port] .cc-panel::after { clip-path: polygon(0 16px, 100% 0, 100% 100%, 0 100%); }
+.cc-scene[data-lay=port] .cc-panel::after { inset: 5px 0 0 0; }
+/* resto de piezas: esquinas rectas */
+.cc-tag, .cc-hint, .cc-lvb, .cc-drop, .cc-pc, .cc-sw button, .cc-slot, .cc-stat, .cc-pk { border-radius: 0 !important; }
+.cc-badge, .cc-pot { border-radius: 0 !important; transform: rotate(8deg); }
+.cc-imgw::after, .cc-ubody::after, .cc-light i { /* sombras/luz de suelo: óvalos, como la fogata */ }
+.cc { --ccs: 14px; }
+.cc-panel { padding-right: calc(var(--ccs) + 4px); box-sizing: border-box; }
+.cc-scene[data-lay=port] .cc-panel { padding-right: calc(var(--ccs) + 4px); }

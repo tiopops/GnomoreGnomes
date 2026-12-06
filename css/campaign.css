@@ -814,3 +814,19 @@
 .boss-intro-dim--out { opacity: 0; }
 .boss-intro { transition: opacity .3s, transform .3s; }
 .boss-intro--out { opacity: 0; transform: translateY(14px); }
+
+/* ===== Abandonar campaña: botón y aviso en rojo (acción destructiva) ===== */
+.camp-abandon { --p5-tone: #d8323c; }
+.camp-abandon .p5-banner__label { color: #fff; }
+.camp-ask__panel--danger { --edge: #ff5a4a; }
+.camp-ask__panel--danger .camp-ask__q { color: #ff5a4a; }
+.camp-ask__warn { align-self: center; display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px; background: #d8323c; color: #fff; font-family: "Russo One", sans-serif; font-size: .95rem; letter-spacing: .08em; transform: skewX(-8deg); }
+.camp-ask__lose { text-align: left; background: #231418; padding: 10px 14px; font-size: 1rem; }
+.camp-ask__lose b { font-family: "Russo One", sans-serif; color: #ff9a90; font-weight: 400; }
+.camp-ask__lose ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.camp-ask__lose li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.3; }
+.camp-ask__lose li i { color: #ff5a4a; font-size: 1.2rem; flex: none; }
+.camp-ask__panel--danger .camp-ask__btn--no { --tone: #d8323c; color: #fff; }
+/* capítulo superado: solo el check gris directamente sobre el cuadro amarillo (sin recuadro interior) */
+.cmp-badge--done { color: #5a5368; font-size: 1.35rem; }
+.cmp-badge--done i { background: none; border: 0; padding: 0; box-shadow: none; color: inherit; }

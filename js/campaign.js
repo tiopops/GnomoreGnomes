@@ -86,7 +86,7 @@ const CAMPAIGN_BASE_CARRY = 5;
 
 (function registerCampaignStrings() {
   const es = {
-    cmp_abandon: "Abandonar campaña", cmp_abandon_q: "¿ABANDONAR LA CAMPAÑA?", cmp_abandon_info: "Perderás TODO el progreso: capítulos superados, gnomos, recursos y mejoras. La campaña empezará de cero y no se puede deshacer.", cmp_abandon_yes: "SÍ, ABANDONAR", cmp_abandon_no: "CANCELAR",
+    cmp_abandon: "Abandonar campaña", cmp_abandon_q: "¿ABANDONAR LA CAMPAÑA?", cmp_abandon_info: "Esto es una locura y lo sabes. Si abandonas, la campaña vuelve a CERO. No hay copia de seguridad, ni papelera, ni segunda oportunidad: Nizak no devuelve nada.", cmp_abandon_lose: "Vas a perder para siempre:", cmp_abandon_l1: "Todos los capítulos superados y las hadas rescatadas", cmp_abandon_l2: "Todos los recursos y materiales", cmp_abandon_l3: "Todas las mejoras, talismanes y el campamento", cmp_abandon_l4: "Tu plantilla de unidades, con sus niveles", cmp_abandon_warn: "NO SE PUEDE DESHACER", cmp_abandon_yes: "SÍ, ABANDONAR", cmp_abandon_no: "CANCELAR",
     cmp_stat_stamped: "ESTAMPADOS", cmp_star_hint: "Completa el capítulo · estampa a todos los gnomos · elimina todos los campamentos en una misma partida", cmp_res_stars: "ESTRELLAS", cmp_depleted: "Ya no quedan gnomos aquí: solo puedes entrar a por el hada, y el nivel no da nada más.", cmp_depleted_btn: "AGOTADO", cmp_perfect: "¡Nivel perfecto! Ya no da nada más, pero puedes volver cuando quieras.", cmp_fairy_saved: "¡HADA RESCATADA! Su retrato ya es tuyo.", cmp_fairy_bonus: "¡NIVEL PERFECTO! +2 de cada recurso extra.", cmp_best: "MEJOR", cmp_res_fairy: "Hada rescatada",
     menu_campaign: "Campaña", cmp_title: "CAMPAÑA", cmp_gnomes: "GNOMOS", cmp_goal: "Estampa {n} gnomos contra el Obelisco.",
     cmp_play: "JUGAR", cmp_soon: "PRÓXIMAMENTE", cmp_locked: "BLOQUEADO", cmp_done: "COMPLETADO", cmp_chapter: "CAPÍTULO {n}",
@@ -123,7 +123,7 @@ const CAMPAIGN_BASE_CARRY = 5;
     cmp_tut6_t: "Extraer", cmp_tut6: "Con el Obelisco seleccionado, el icono de salida a la derecha de reclutar termina la partida, pero solo si todas tus unidades vivas están junto al obelisco. Te llevas los gnomos, los recursos y los puntos que te sobren; se invierten en mejoras desde el menú de campaña. Si caes, te quedas sin nada.",
   };
   const en = {
-    cmp_abandon: "Abandon campaign", cmp_abandon_q: "ABANDON THE CAMPAIGN?", cmp_abandon_info: "You will lose ALL progress: cleared chapters, gnomes, resources and upgrades. The campaign will start over and this cannot be undone.", cmp_abandon_yes: "YES, ABANDON", cmp_abandon_no: "CANCEL",
+    cmp_abandon: "Abandon campaign", cmp_abandon_q: "ABANDON THE CAMPAIGN?", cmp_abandon_info: "This is madness and you know it. If you abandon, the campaign goes back to ZERO. No backup, no recycle bin, no second chances: Nizak refunds nothing.", cmp_abandon_lose: "You will lose forever:", cmp_abandon_l1: "Every cleared chapter and rescued fairy", cmp_abandon_l2: "All resources and materials", cmp_abandon_l3: "All upgrades, talismans and the camp", cmp_abandon_l4: "Your unit roster, with their levels", cmp_abandon_warn: "THIS CANNOT BE UNDONE", cmp_abandon_yes: "YES, ABANDON", cmp_abandon_no: "CANCEL",
     cmp_stat_stamped: "SLAMMED", cmp_star_hint: "Finish the chapter · slam every gnome · wipe out every camp in a single match", cmp_res_stars: "STARS", cmp_depleted: "No gnomes left here: you can only go in for the fairy, and the level gives nothing more.", cmp_depleted_btn: "DEPLETED", cmp_perfect: "Perfect level! It gives nothing more, but you can return any time.", cmp_fairy_saved: "FAIRY RESCUED! Her portrait is yours.", cmp_fairy_bonus: "PERFECT LEVEL! +2 of every extra resource.", cmp_best: "BEST", cmp_res_fairy: "Fairy rescued",
     menu_campaign: "Campaign", cmp_title: "CAMPAIGN", cmp_gnomes: "GNOMES", cmp_goal: "Slam {n} gnomes into the Obelisk.",
     cmp_play: "PLAY", cmp_soon: "COMING SOON", cmp_locked: "LOCKED", cmp_done: "COMPLETED", cmp_chapter: "CHAPTER {n}",
@@ -237,9 +237,11 @@ const Campaign = {
     if (this._askEl) return;
     const ov = document.createElement("div");
     ov.className = "camp-ask";
-    ov.innerHTML = `<div class="camp-ask__panel">
+    ov.innerHTML = `<div class="camp-ask__panel camp-ask__panel--danger">
+      <div class="camp-ask__warn"><i class="ph-fill ph-warning"></i> ${this.t("cmp_abandon_warn")}</div>
       <div class="camp-ask__q">${this.t("cmp_abandon_q")}</div>
       <div class="camp-ask__info">${this.t("cmp_abandon_info")}</div>
+      <div class="camp-ask__lose"><b>${this.t("cmp_abandon_lose")}</b><ul>${[1,2,3,4].map(n => `<li><i class="ph-fill ph-x-circle"></i> ${this.t("cmp_abandon_l" + n)}</li>`).join("")}</ul></div>
       <div class="camp-ask__row"><button class="camp-ask__btn camp-ask__btn--yes camp-ask__btn--cancel">${this.t("cmp_abandon_no")}</button><button class="camp-ask__btn camp-ask__btn--no camp-ask__btn--danger">${this.t("cmp_abandon_yes")}</button></div></div>`;
     document.body.appendChild(ov);
     this._askEl = ov;
@@ -344,7 +346,7 @@ const Campaign = {
     const isles = CAMPAIGN_CHAPTERS.map((c, i) => {
       const p = CAMPAIGN_MAP_POS[c.n] || [50, 50, 50, 50], un = this.unlocked(c.n), done = !!this.s.done[c.n];
       const cls = ["cmp-isle", un ? "cmp-isle--open" : "cmp-isle--locked", c.boss ? "cmp-isle--boss" : "", c.n === sel.n ? "cmp-isle--sel" : "", pop ? "cmp-isle--pop" : ""].join(" ");
-      const badge = done ? `<span class="cmp-badge"><i class="ph-fill ph-check"></i></span>` : !un && !c.boss ? `<span class="cmp-badge"><i class="ph-fill ph-lock-simple"></i></span>` : "";
+      const badge = done ? `<span class="cmp-badge cmp-badge--done"><i class="ph-bold ph-check"></i></span>` : !un && !c.boss ? `<span class="cmp-badge"><i class="ph-fill ph-lock-simple"></i></span>` : "";
       const here = "";
       const stars = !c.boss && un ? this._starsHtml(c.n, "cmp-isle__stars") : "";
       const name = t("cmp_ch" + c.n).replace(/^[^·]*· /, "");

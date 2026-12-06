@@ -333,8 +333,8 @@ const CampaignCamp = {
   paneHtml() {
     const list = this.campUnits(), hurt = list.filter((r) => r.hurt > 0).length, pots = list.filter((r) => r.pot).length;
     const eq = typeof CampaignGear !== "undefined" ? CampaignGear.equippedList().length : 0;
-    return `<div class="cc" id="cc"><div class="cc-scene" id="cc-scene"><svg class="cc-bg" id="cc-bg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="cc-world" id="cc-world"></div>
-      <aside class="cc-panel" id="cc-panel" aria-label="${this.t("cmp_tab_camp")}"></aside></div>
+    return `<div class="cc" id="cc"><div class="cc-hold"><div class="cc-scene" id="cc-scene"><svg class="cc-bg" id="cc-bg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="cc-world" id="cc-world"></div>
+      <aside class="cc-panel" id="cc-panel" aria-label="${this.t("cmp_tab_camp")}"></aside></div></div>
       <div class="cc-bar"><div class="cc-sum" id="cc-sum">${this._sumHtml(eq, pots, hurt, list.length)}</div>
       <button type="button" class="p5-banner p5-banner--action cc-go" id="cc-go"><span class="p5-banner__label"><i class="ph-fill ph-sword"></i> ${this.t("cc_go")}</span></button></div></div>`;
   },
