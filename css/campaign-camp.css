@@ -191,3 +191,6 @@ body.perf-mode .cc-ff { display: none; }
 .backpack-slot__mat { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .backpack-slot__mat img { width: 78%; height: 78%; object-fit: contain; }
 .backpack-slot__mat i { font-size: 2.2rem !important; }
+
+/* Botón amarillo (o verde claro): texto oscuro siempre */
+.camp-up__buy:not([disabled]), .camp-up__buy:not([disabled]) i { color: #14121a !important; }
