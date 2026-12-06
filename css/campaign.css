@@ -62,6 +62,7 @@
 /* Marcador en partida */
 .camp-hud { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 850; display: none; gap: 10px; pointer-events: none; }
 .camp-hud__item { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; background: #14121a; color: #fff; border: 3px solid #ffcf3f; border-radius: 9px; font-family: "Russo One", sans-serif; font-size: 1rem; box-shadow: 3px 3px 0 rgba(0,0,0,.6); transform: skewX(-6deg); }
+.camp-hud__item { pointer-events: auto; } /* para que enseñen su descripción al pasar el ratón */
 .camp-hud__item i { color: #ffcf3f; font-size: 1.15rem; }
 .camp-hud--ok .camp-hud__item:first-child { border-color: #6fdc6f; } .camp-hud--ok .camp-hud__item:first-child i { color: #6fdc6f; }
 .camp-hud--bump { animation: campBump .45s cubic-bezier(.34,1.6,.64,1); }

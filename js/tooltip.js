@@ -235,6 +235,14 @@ Tooltip.auto = function () {
     if (queued.length && !busy) { busy = true; (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(flush, { timeout: 200 }); }
   }).observe(document.body, { childList: true, subtree: true });
   scan(document.body);
+  // Respaldo delegado: los HUD que se repintan con innerHTML crean elementos nuevos a cada rato;
+  // al pasar el ratón se engancha el elemento justo antes de enseñar la pista.
+  if (this._isDesktopHover) document.addEventListener("mouseover", (e) => {
+    const el = e.target.closest && e.target.closest(SEL);
+    if (!el || el._ggTip) return;
+    scan(el);
+    if (el._ggTip) this._onEnter(e, () => el.getAttribute("data-tip") || el.getAttribute("aria-label") || "");
+  });
 };
 document.addEventListener("DOMContentLoaded", () => Tooltip.auto());
 if (document.readyState !== "loading") Tooltip.auto();

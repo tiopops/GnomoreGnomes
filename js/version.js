@@ -16,6 +16,9 @@ const GG_VERSION = "v.001714";
 
 const GG_CHANGELOG = [
   { v: "v.001714", date: "06/12/2026", title: "Campaña: el Campamento", items: [
+      "Los indicadores de la partida (gnomos estampados y turnos restantes) y cualquier icono sin texto ahora dicen qué son al pasar el ratón por encima",
+      "Quitado el icono de botín del indicador de la partida (ya se ve en la mochila)",
+      "Campamento: quitado el contador de talismanes y pociones junto al botón de salir a la batalla",
       "Todos los iconos y botones de las interfaces que no dicen lo que son ahora lo muestran al dejar el ratón encima (o al mantener pulsado en móvil). Fondo del campamento: bosque más denso, árboles de un solo color (tronco incluido) y el óvalo del suelo respira más despacio",
       "Fondo del campamento renovado: árboles más irregulares e inclinados con el tronco a la vista, la luna asomando entre ellos, suelo exterior oscuro con un óvalo verde que crece y mengua con el crepitar del fuego, y luciérnagas (se apagan en modo rendimiento)",
       "Guardado de la Campaña compacto: todo el progreso viaja a la nube en unos 11 números en vez de ~45 claves (los guardados antiguos se leen igual). Un objeto gastado ya no vuelve al inventario al quitarlo: se tira",

@@ -47,7 +47,7 @@ const GEAR_SAVE_CAP = 75; // % máximo del botín que se salva al caer (Red de s
     cmp_g_locked: "Rescata el hada del nivel {n} (3 estrellas y sacarla con vida) para desbloquearlo.",
     cmp_g_fairy_tag: "EXCLUSIVO DE HADA", cmp_g_next: "Siguiente", cmp_g_twist: "Giro",
     cmp_g_goal: "Próxima meta", cmp_g_goal_now: "¡Ya puedes comprar!", cmp_g_hint: "Equipa los talismanes antes de entrar a una fase. Sube de nivel los que uses y compra ranuras para llevar más.",
-    cmp_g_chips: "Talismanes", cmp_g_none: "Sin talismanes", cmp_g_streak: "RACHA x{n}", cmp_g_streak_t: "¡RACHA x3! +1 turno", cmp_g_bag: "En juego",
+    cmp_g_chips: "Talismanes", cmp_g_none: "Sin talismanes", cmp_g_streak: "RACHA x{n}", cmp_g_streak_t: "¡RACHA x3! +1 turno", cmp_g_bag: "Botín en juego: lo que perderías al caer",
     cmp_g_kept: "El Paracaídas salva {n} gnomo(s).", cmp_g_unlock: "Talismán nuevo: {name}.",
     cmp_g_saqueador_n: "Colmillo saqueador", cmp_g_saqueador_d: "Los neutrales derrotados sueltan botín: 1 recurso cada {v} bajas. Los muertos no protestan.", cmp_g_saqueador_t: "Además, +1 punto por cada baja.",
     cmp_g_racha_n: "Racha de estampador", cmp_g_racha_d: "Si estampas un gnomo en turnos seguidos, cada estampado gana +{v} punto(s) extra por cada turno de la racha (máximo x4). Si fallas un turno, se acaba la racha.", cmp_g_racha_t: "A la tercera seguida ganas 1 turno extra (una vez por fase).",
@@ -66,7 +66,7 @@ const GEAR_SAVE_CAP = 75; // % máximo del botín que se salva al caer (Red de s
     cmp_g_locked: "Rescue the fairy of level {n} (3 stars and get her out alive) to unlock it.",
     cmp_g_fairy_tag: "FAIRY EXCLUSIVE", cmp_g_next: "Next", cmp_g_twist: "Twist",
     cmp_g_goal: "Next goal", cmp_g_goal_now: "You can buy it now!", cmp_g_hint: "Equip your talismans before entering a level. Level up the ones you use and buy slots to carry more.",
-    cmp_g_chips: "Talismans", cmp_g_none: "No talismans", cmp_g_streak: "STREAK x{n}", cmp_g_streak_t: "STREAK x3! +1 turn", cmp_g_bag: "At stake",
+    cmp_g_chips: "Talismans", cmp_g_none: "No talismans", cmp_g_streak: "STREAK x{n}", cmp_g_streak_t: "STREAK x3! +1 turn", cmp_g_bag: "Loot at stake: what you lose if you fall",
     cmp_g_kept: "The Parachute saves {n} gnome(s).", cmp_g_unlock: "New talisman: {name}.",
     cmp_g_saqueador_n: "Looter's Fang", cmp_g_saqueador_d: "Defeated neutrals drop loot: 1 resource every {v} kills. The dead don't complain.", cmp_g_saqueador_t: "Also, +1 point for every kill.",
     cmp_g_racha_n: "Stamper's Streak", cmp_g_racha_d: "Slam a gnome on back-to-back turns and each slam earns +{v} extra point(s) per turn of the streak (max x4). Miss a turn and the streak is over.", cmp_g_racha_t: "On the third in a row you gain 1 extra turn (once per level).",
@@ -312,10 +312,7 @@ const CampaignGear = {
     if (!r || r.tutorial || r.boss) return "";
     const g = r.gear, round = (typeof Turns !== "undefined" && Turns.roundNumber) || 1;
     let out = "";
-    if (g && this.eff("racha") && g.streak >= 2 && g.last >= round - 1) out += `<span class="camp-hud__item camp-hud__item--streak"><i class="ph-fill ph-lightning"></i> ${this.t("cmp_g_streak", { n: g.streak })}</span>`;
-    const c = (typeof Resources !== "undefined" && Resources.counts) || {};
-    const bag = CAMPAIGN_RES.reduce((a, k) => a + (c[k] || 0), 0) + Campaign.netPts();
-    out += `<span class="camp-hud__item camp-hud__item--bag" title="${this.t("cmp_g_bag")}"><i class="ph-fill ph-backpack"></i> ${bag}</span>`;
+    if (g && this.eff("racha") && g.streak >= 2 && g.last >= round - 1) out += `<span class="camp-hud__item camp-hud__item--streak" data-tip="${this.t("cmp_g_streak_t")}"><i class="ph-fill ph-lightning"></i> ${this.t("cmp_g_streak", { n: g.streak })}</span>`;
     return out;
   },
 };

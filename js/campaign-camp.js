@@ -394,7 +394,7 @@ const CampaignCamp = {
       <button type="button" class="p5-banner p5-banner--action cc-go" id="cc-go"><span class="p5-banner__label"><i class="ph-fill ph-sword"></i> ${this.t("cc_go")}</span></button></div></div>`;
   },
   _sumHtml(eq, pots, hurt, n) {
-    return `<span><i class="ph-fill ph-medal"></i> ${this.t("cc_sum_t", { a: eq, b: this.slots() })}</span><span><i class="ph-fill ph-flask"></i> ${this.t("cc_sum_p", { a: pots, b: n })}</span>${hurt ? `<span class="cc-sum__bad"><i class="ph-fill ph-heart"></i> ${this.t("cc_sum_h", { n: hurt })}</span>` : ""}`;
+    return `${hurt ? `<span class="cc-sum__bad"><i class="ph-fill ph-heart"></i> ${this.t("cc_sum_h", { n: hurt })}</span>` : ""}`;
   },
 
   // Montaje: se llama tras pintar paneHtml dentro de #camp-root.
