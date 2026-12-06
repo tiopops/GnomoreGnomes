@@ -12,10 +12,16 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001706";
+const GG_VERSION = "v.001708";
 
 const GG_CHANGELOG = [
   { v: "v.001706", date: "06/12/2026", title: "Campaña: el Campamento", items: [
+      "Nueva profesión JOYERÍA: ahora los talismanes y sus ranuras (2, 3 o 4) se gestionan desde ella, ya no desde la Fogata",
+      "Fogata: nueva sección RECLUTAR. Desbloquea unidades de las otras razas y contrátalas (caro). La plantilla admite como máximo 5 unidades",
+      "Los puestos del campamento son ahora 4 y se colocan en curva",
+      "Pasar un gnomo entre unidades con éxito en Campaña le carga +2 puntos (pegarle sigue dando +1)",
+      "Iconos nuevos para Retal de lana, Seda de araña, Colmillo y Fibraespora (antes Hierba de seta); ya no sale la explicación de drops al tocar un recurso",
+      "Los puestos del campamento se colocan en curva; Racha de estampador explicada con palabras claras",
       "Nuevo CAMPAMENTO: una fogata con tus unidades vivas alrededor y 3 profesiones en el suelo (Forja, Sastrería, Alquimia). Las pestañas de la campaña ahora son solo MAPA y CAMPAMENTO: todas las mejoras viven dentro de las profesiones",
       "Plantilla que persiste: las unidades que sacas con vida de una fase siguen contigo (con su nivel, experiencia, heridas y poción). Si caes o se acaba el tiempo, la plantilla se pierde",
       "Materiales nuevos (lana, seda, hierba, colmillo): los sueltan neutrales, campamentos y jefes con ratios de drop distintos según el enemigo",

@@ -12,14 +12,15 @@
    js/campaign.js, js/unitxp.js y el motor solo llaman a los ganchos de aquí, protegidos con `typeof CampaignCamp`. */
 
 const CAMP_IMG = {
-  fogata: "assets/campana/campamento/fogata.webp", forja: "assets/campana/campamento/forja.webp",
+  fogata: "assets/campana/campamento/fogata.webp", forja: "assets/campana/campamento/forja.webp", joyeria: "assets/campana/campamento/joyeria.webp",
   sastreria: "assets/campana/campamento/sastreria.webp", alquimia: "assets/campana/campamento/alquimia.webp",
 };
-const CAMP_ORDER = ["fogata", "forja", "sastreria", "alquimia"];
+const CAMP_ORDER = ["fogata", "forja", "joyeria", "sastreria", "alquimia"];
 const CAMP_STATIONS = {
   fogata: { icon: "ph-campfire", max: 3, build: null, up: [null, { madera: 12, roca: 6 }, { madera: 24, roca: 14, metal: 4 }] },
   forja: { icon: "ph-hammer", max: 3, build: { roca: 8, metal: 2 }, up: [null, { roca: 16, metal: 5, colmillo: 4 }, { roca: 28, metal: 10, colmillo: 10 }] },
   sastreria: { icon: "ph-scissors", max: 3, build: { madera: 10, lana: 6 }, up: [null, { madera: 18, lana: 12, seda: 2 }, { madera: 30, lana: 24, seda: 6 }] },
+  joyeria: { icon: "ph-diamond", max: 3, build: { roca: 10, metal: 4, colmillo: 3 }, up: [null, { roca: 18, metal: 8, colmillo: 6, seda: 2 }, { roca: 30, metal: 14, colmillo: 12, seda: 5 }] },
   alquimia: { icon: "ph-flask", max: 3, build: { madera: 8, roca: 6, hierba: 6 }, up: [null, { madera: 14, roca: 12, hierba: 12, seda: 2 }, { madera: 24, roca: 20, hierba: 20, seda: 5 }] },
 };
 // Qué mejoras (ids de CAMPAIGN_UPGRADES) vive en cada profesión.
@@ -28,9 +29,10 @@ const CAMP_ITEMS = {
   forja: ["arma", "armadura", "cazador"],
   sastreria: ["saco", "carga", "pop", "botin", "recolector"],
   alquimia: ["seguro"],
+  joyeria: [],
 };
 // Material de la profesión que piden sus mejoras a partir del nivel 2 (hace que el botín importe).
-const CAMP_ITEM_MAT = { forja: "colmillo", sastreria: "lana", alquimia: "hierba" };
+const CAMP_ITEM_MAT = { joyeria: "colmillo", forja: "colmillo", sastreria: "lana", alquimia: "hierba" };
 // Mejora nueva: el saco de dormir (las demás ya existían).
 if (typeof CAMPAIGN_UPGRADES !== "undefined" && !CAMPAIGN_UPGRADES.some((u) => u.id === "saco")) {
   CAMPAIGN_UPGRADES.push({ id: "saco", cat: "ejercito", icon: "ph-bed", max: 3, cost: [{ madera: 6, lana: 4, p: 2 }, { madera: 10, lana: 8, seda: 1, p: 4 }, { madera: 16, lana: 14, seda: 3, p: 6 }] });
@@ -58,18 +60,20 @@ const CAMP_POTIONS = [
   { id: "reflejos", icon: "ph-wind", stat: "agilidad", turns: 3, req: 2, cost: { hierba: 3, lana: 1 } },
   { id: "ojo", icon: "ph-eye", stat: "percepcion", turns: 4, req: 3, cost: { hierba: 4, seda: 1 } },
 ];
-const CAMP_ROSTER_MAX = 6;
+const CAMP_ROSTER_MAX = 5; // máximo de unidades en la plantilla
+// Razas y unidades que se pueden desbloquear y contratar desde la Fogata.
+const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmurallado", "equipo_surcanubes"];
 
 (function registerCampStrings() {
   const es = {
     cmp_tab_camp: "CAMPAMENTO", cc_back: "Volver", cc_go: "SALIR A LA BATALLA", cc_close: "Cerrar", cc_sum_t: "{a}/{b} talismanes", cc_sum_p: "{a}/{b} pociones", cc_sum_h: "{n} herida(s)",
     cc_fogata: "Fogata", cc_forja: "Forja", cc_sastreria: "Sastrería", cc_alquimia: "Alquimia",
-    cc_fogata_d: "El corazón del campamento: talismanes, tiempo y provisiones.", cc_forja_d: "Armas y armaduras: mejoras para siempre.", cc_sastreria_d: "Sacos de dormir, mochilas y estandartes.", cc_alquimia_d: "Pociones que duran unos turnos al empezar la fase.",
+    cc_fogata_d: "El corazón del campamento: tiempo, provisiones y nuevos reclutas.", cc_forja_d: "Armas y armaduras: mejoras para siempre.", cc_sastreria_d: "Sacos de dormir, mochilas y estandartes.", cc_alquimia_d: "Pociones que duran unos turnos al empezar la fase.",
     cc_unbuilt: "Sin construir", cc_build: "Construir", cc_build_t: "Construir {n}", cc_build_d: "Se levanta en un momento y siempre estará en tu campamento.", cc_build_p: "Construye este puesto con recursos para empezar a usarlo.",
-    cc_up_t: "Mejorar {n} a nivel {l}", cc_up_f: "Más ranuras de talismán y mejoras más potentes.", cc_up_o: "Desbloquea el siguiente nivel de todo lo de este puesto.", cc_up: "Mejorar", cc_get: "Conseguir", cc_max: "MÁX.",
+    cc_up_t: "Mejorar {n} a nivel {l}", cc_up_f: "Mejoras más potentes y más tiempo.", cc_up_o: "Desbloquea el siguiente nivel de todo lo de este puesto.", cc_up: "Mejorar", cc_get: "Conseguir", cc_max: "MÁX.",
     cc_need: "Sube {n} a nivel {l}", cc_next: "Siguiente",
     cc_h_tal: "TALISMANES", cc_h_ext: "EXTRACCIÓN", cc_h_com: "COMBATE", cc_h_army: "EJÉRCITO Y CARGA", cc_h_kit: "BOTIQUÍN", cc_h_pot: "POCIONES · las llevas a la fase", cc_h_fairy: "TALISMÁN DE HADA",
-    cc_slots: "Equipas hasta {n} talismanes. Sube la fogata para llevar más.", cc_free: "Libre", cc_slot_lock: "Fogata nivel {n}", cc_remove: "quitar",
+    cc_slots: "Equipas hasta {n} talismanes. Sube la joyería para llevar más.", cc_free: "Libre", cc_slot_lock: "Joyería nivel {n}", cc_remove: "quitar",
     cc_pot_hint: "Fabrica pociones y dáselas a tus unidades. Se beben solas al empezar la fase.", cc_have: "Tienes", cc_craft: "Fabricar", cc_pot_lock: "Alquimia nivel {n}",
     cc_unit: "Unidad", cc_lv: "Nv {n}", cc_hp: "Vida {a}/{b}", cc_heal_h: "Se cura junto a la fogata. Una madera por punto de vida.", cc_full: "En plena forma.", cc_heal: "Curar",
     cc_unit_pot: "POCIÓN PARA LA FASE", cc_unit_nopot: "Construye la Alquimia para fabricar pociones.", cc_unit_nostock: "No tienes pociones. Fabrícalas en la Alquimia.", cc_unit_pick: "Elige una poción: se bebe sola al empezar la fase.",
@@ -77,12 +81,13 @@ const CAMP_ROSTER_MAX = 6;
     cc_recruit: "Recluta", cc_recruit_d: "Aún no tienes plantilla: saldrás con un recluta. Los que extraigas con vida se quedan aquí.",
     cc_stats: "ESTADÍSTICAS", cc_xp: "EXPERIENCIA",
     cc_drop_boss: "Jefe", cc_drop_neutral: "Neutral del escenario", cc_drop_camp: "Campamento enemigo", cc_per: "por baja", cc_common: "Común", cc_unc: "Poco común", cc_rare: "Raro", cc_map_src: "Se recoge de las fuentes del mapa y se extrae al terminar la fase.",
-    cc_res_madera: "Madera", cc_res_roca: "Roca", cc_res_metal: "Metal", cc_res_lana: "Retal de lana", cc_res_seda: "Seda de araña", cc_res_hierba: "Hierba de seta", cc_res_colmillo: "Colmillo", cc_res_pts: "Puntos",
+    cc_res_madera: "Madera", cc_res_roca: "Roca", cc_res_metal: "Metal", cc_res_lana: "Retal de lana", cc_res_seda: "Seda de araña", cc_res_hierba: "Fibraespora", cc_res_colmillo: "Colmillo", cc_res_pts: "Puntos",
     cc_pot_vigor: "Poción de vigor", cc_pot_vigor_d: "+1 de movimiento durante 3 turnos.", cc_pot_cura: "Poción de curación", cc_pot_cura_d: "Cura 5 de vida al entrar en la fase.", cc_pot_furia: "Poción de furia", cc_pot_furia_d: "+1 de fuerza durante 3 turnos.",
     cc_pot_reflejos: "Poción de reflejos", cc_pot_reflejos_d: "+1 de agilidad durante 3 turnos.", cc_pot_ojo: "Elixir de visión", cc_pot_ojo_d: "+1 de percepción durante 4 turnos.",
     cc_stat_aguante: "Aguante", cc_stat_movimiento: "Movimiento", cc_stat_fuerza: "Fuerza", cc_stat_agilidad: "Agilidad", cc_stat_percepcion: "Percepción",
     cmp_up_saco: "Saco de dormir", cmp_up_saco_d: "Tras cada fase tus unidades descansan y recuperan un 25% de su vida por nivel.",
     cmp_up_carga: "Mochila reforzada", cmp_up_pop: "Estandarte", cmp_up_seguro: "Botiquín de campaña",
+    cc_joyeria: "Joyería", cc_joyeria_d: "Joyas y runas: los talismanes que llevas a la batalla.", cc_up_j: "Más ranuras de talismán y joyas más potentes.", cc_h_hire: "RECLUTAR", cc_hire_d: "Desbloquea unidades de otras razas y contrátalas. Como máximo, 5 en tu plantilla. Fichar gnomos de lujo sale caro.", cc_hire: "Contratar", cc_unlock: "Desbloquear", cc_race_mushboom_forest: "Bosque de Setas", cc_race_colinas_rockntroll: "Colinas Rock'n'Troll", cc_race_equipo_enmurallado: "Equipo Enmurallado", cc_race_equipo_surcanubes: "Equipo Surcanubes",
     cc_loot_mats: "Materiales", cc_roster_lost: "Tu plantilla se ha perdido con la caída.", cc_roster_kept: "Tu plantilla descansa en el campamento.",
   };
   const en = {
@@ -93,7 +98,7 @@ const CAMP_ROSTER_MAX = 6;
     cc_up_t: "Upgrade {n} to level {l}", cc_up_f: "More talisman slots and stronger upgrades.", cc_up_o: "Unlocks the next level of everything in this station.", cc_up: "Upgrade", cc_get: "Get", cc_max: "MAX",
     cc_need: "Raise {n} to level {l}", cc_next: "Next",
     cc_h_tal: "TALISMANS", cc_h_ext: "EXTRACTION", cc_h_com: "COMBAT", cc_h_army: "ARMY AND CARRY", cc_h_kit: "FIRST AID", cc_h_pot: "POTIONS · you take them into the level", cc_h_fairy: "FAIRY TALISMAN",
-    cc_slots: "You equip up to {n} talismans. Upgrade the campfire to carry more.", cc_free: "Free", cc_slot_lock: "Campfire level {n}", cc_remove: "remove",
+    cc_slots: "You equip up to {n} talismans. Upgrade the jewelry to carry more.", cc_free: "Free", cc_slot_lock: "Jewelry level {n}", cc_remove: "remove",
     cc_pot_hint: "Brew potions and hand them to your units. They drink them on their own when the level starts.", cc_have: "You have", cc_craft: "Brew", cc_pot_lock: "Alchemy level {n}",
     cc_unit: "Unit", cc_lv: "Lv {n}", cc_hp: "Health {a}/{b}", cc_heal_h: "Heals by the campfire. One wood per health point.", cc_full: "In top shape.", cc_heal: "Heal",
     cc_unit_pot: "POTION FOR THE LEVEL", cc_unit_nopot: "Build the Alchemy station to brew potions.", cc_unit_nostock: "You have no potions. Brew them at the Alchemy station.", cc_unit_pick: "Pick a potion: it is drunk on its own when the level starts.",
@@ -101,12 +106,13 @@ const CAMP_ROSTER_MAX = 6;
     cc_recruit: "Recruit", cc_recruit_d: "You have no roster yet: you will go in with a recruit. Units you extract alive stay here.",
     cc_stats: "STATS", cc_xp: "EXPERIENCE",
     cc_drop_boss: "Boss", cc_drop_neutral: "Scenery neutral", cc_drop_camp: "Enemy camp", cc_per: "per kill", cc_common: "Common", cc_unc: "Uncommon", cc_rare: "Rare", cc_map_src: "Collected from map sources and extracted when the level ends.",
-    cc_res_madera: "Wood", cc_res_roca: "Rock", cc_res_metal: "Metal", cc_res_lana: "Wool scrap", cc_res_seda: "Spider silk", cc_res_hierba: "Mushroom herb", cc_res_colmillo: "Fang", cc_res_pts: "Points",
+    cc_res_madera: "Wood", cc_res_roca: "Rock", cc_res_metal: "Metal", cc_res_lana: "Wool scrap", cc_res_seda: "Spider silk", cc_res_hierba: "Sporefiber", cc_res_colmillo: "Fang", cc_res_pts: "Points",
     cc_pot_vigor: "Vigor potion", cc_pot_vigor_d: "+1 movement for 3 turns.", cc_pot_cura: "Healing potion", cc_pot_cura_d: "Heals 5 health when the level starts.", cc_pot_furia: "Fury potion", cc_pot_furia_d: "+1 strength for 3 turns.",
     cc_pot_reflejos: "Reflex potion", cc_pot_reflejos_d: "+1 agility for 3 turns.", cc_pot_ojo: "Sight elixir", cc_pot_ojo_d: "+1 perception for 4 turns.",
     cc_stat_aguante: "Toughness", cc_stat_movimiento: "Movement", cc_stat_fuerza: "Strength", cc_stat_agilidad: "Agility", cc_stat_percepcion: "Perception",
     cmp_up_saco: "Sleeping bag", cmp_up_saco_d: "After every level your units rest and recover 25% of their health per level.",
     cmp_up_carga: "Reinforced backpack", cmp_up_pop: "Banner", cmp_up_seguro: "Field first aid kit",
+    cc_joyeria: "Jewelry", cc_joyeria_d: "Jewels and runes: the talismans you take into battle.", cc_up_j: "More talisman slots and stronger jewels.", cc_h_hire: "RECRUIT", cc_hire_d: "Unlock units from other races and hire them. 5 in your roster at most. Luxury gnomes are not cheap.", cc_hire: "Hire", cc_unlock: "Unlock", cc_race_mushboom_forest: "Mushboom Forest", cc_race_colinas_rockntroll: "Rock'n'Troll Hills", cc_race_equipo_enmurallado: "Walled Team", cc_race_equipo_surcanubes: "Skyclouds Team",
     cc_loot_mats: "Materials", cc_roster_lost: "Your roster was lost with the fall.", cc_roster_kept: "Your roster rests at the camp.",
   };
   Object.assign(STRINGS.es, es);
@@ -131,7 +137,7 @@ const CampaignCamp = {
     CAMP_ITEMS[st].forEach((id) => { const d = this.itemDef(id), il = u[id] || 0; if (d && il) l = Math.max(l, campReq(il, d.max)); });
     return Math.min(3, l);
   },
-  slots() { return 1 + this.lv("fogata"); }, // la Fogata decide cuántos talismanes llevas: 2, 3 o 4
+  slots() { return 1 + Math.max(1, this.lv("joyeria")); }, // la Joyería decide cuántos talismanes llevas: 2, 3 o 4
 
   // ---------- Pociones (1 dígito por poción) ----------
   potCount(id) { const i = CAMP_POTIONS.findIndex((p) => p.id === id); return Math.floor((this._up().pot || 0) / Math.pow(10, i)) % 10; },
@@ -144,16 +150,19 @@ const CampaignCamp = {
 
   // ---------- Plantilla que persiste ----------
   _types() { return Object.keys(UNIT_TYPES).filter((k) => UNIT_TYPES[k].raceId === "mushboom_forest"); },
+  _allTypes() { return Object.keys(UNIT_TYPES).filter((k) => CAMP_HIRE_RACES.includes(UNIT_TYPES[k].raceId)); },
   _basic() { const ts = this._types(); ts.sort((a, b) => Units.recruitPriceFor(a) - Units.recruitPriceFor(b)); return ts[0]; },
   _maxHp(typeId, xh) { return UNIT_TYPES[typeId].aguante + Campaign.upLevel("armadura") + (xh || 0); },
   // r<i> = 1 | tipo(1) | herido(2) | xp(2) | 5 stats (1 cada una) | vida extra por nivel(1) | poción(1)
   _enc(u) {
-    const d = [this._types().indexOf(u.t), Math.min(99, u.hurt), Math.min(99, u.xp)];
-    return Number("1" + String(d[0]) + String(d[1]).padStart(2, "0") + String(d[2]).padStart(2, "0") + u.st.map((n) => Math.min(9, n)).join("") + String(Math.min(9, u.xh)) + String(u.pot));
+    const d = [this._allTypes().indexOf(u.t), Math.min(99, u.hurt), Math.min(99, u.xp)];
+    return Number("1" + String(d[0]).padStart(2, "0") + String(d[1]).padStart(2, "0") + String(d[2]).padStart(2, "0") + u.st.map((n) => Math.min(9, n)).join("") + String(Math.min(9, u.xh)) + String(u.pot));
   },
   _dec(n) {
-    const s = String(n); if (s.length !== 13) return null;
-    const t = this._types()[+s[1]]; if (!t) return null;
+    let s = String(n); if (s.length === 13) s = s[0] + "0" + s.slice(1); // formato antiguo: tipo de 1 dígito (siempre de la primera raza)
+    if (s.length !== 14) return null;
+    const t = this._allTypes()[+s.slice(1, 3)]; if (!t) return null;
+    s = s[0] + s.slice(2);
     return { t, hurt: +s.slice(2, 4), xp: +s.slice(4, 6), st: s.slice(6, 11).split("").map(Number), xh: +s[11], pot: +s[12] };
   },
   roster() {
@@ -310,7 +319,7 @@ const CampaignCamp = {
   // ---------- Interfaz ----------
   _resIcon(k, big) {
     if (CAMPAIGN_RES_ICON[k]) return `<img src="${CAMPAIGN_RES_ICON[k]}" alt="">`;
-    const d = CAMPAIGN_MAT_ICON[k]; return d ? `<i class="ph-fill ${d.i}" style="color:${d.c};${big ? "font-size:1.4rem" : ""}"></i>` : "";
+    const d = CAMPAIGN_MAT_ICON[k]; if (d && d.img) return `<img src="${d.img}" alt="">`; return d ? `<i class="ph-fill ${d.i}" style="color:${d.c};${big ? "font-size:1.4rem" : ""}"></i>` : "";
   },
   resName(k) { return this.t("cc_res_" + k); },
   // Cabecera de recursos de la pestaña (los 7 materiales, tocar uno enseña dónde conseguirlo).
@@ -351,7 +360,6 @@ const CampaignCamp = {
     this._ro.observe(sc);
     this._layout(); this._draw();
     root.querySelector("#cc-go").addEventListener("click", () => { Campaign._click(); const n = Campaign.sel || 1; if (Campaign.unlocked(n)) { Campaign.play(n); } else { Campaign.tab = "map"; Campaign.render(); } });
-    root.querySelectorAll("[data-cc-res]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); Campaign._click(); const same = document.querySelector(".cc-drop") && document.querySelector(".cc-drop").dataset.for === b.dataset.ccRes; this._dropInfo(same ? null : b.dataset.ccRes, b); }));
     if (!this._docClick) { this._docClick = (e) => { if (!e.target.closest(".cc-drop") && !e.target.closest("[data-cc-res]")) this._dropInfo(null); }; document.addEventListener("click", this._docClick); }
     if (this.sel) { this._panelOpen(true); }
     if (!this._seen) { // al abrir la pestaña: sube hasta los recursos para que se vea todo el campamento a la vez
@@ -361,7 +369,7 @@ const CampaignCamp = {
   },
   refresh() { Campaign.render(); },
   // Imágenes que se precargan al abrir la campaña: nada aparece de golpe al entrar al campamento.
-  preloadList() { return Object.values(CAMP_IMG).concat(this._types().map((k) => UNIT_TYPES[k].spriteUrl)); },
+  preloadList() { return Object.values(CAMP_IMG).concat(Object.values(CAMPAIGN_MAT_ICON).map((d) => d.img), this._allTypes().map((k) => UNIT_TYPES[k].spriteUrl)); },
   _flash(st) { requestAnimationFrame(() => { const e = document.querySelector(`[data-cc-st="${st}"]`); if (e) { e.classList.add("cc-st--flash"); setTimeout(() => e.classList.remove("cc-st--flash"), 700); } }); },
 
   _layout() {
@@ -373,9 +381,9 @@ const CampaignCamp = {
   },
   _HZ: { land: .3, port: .26, short: .3 },
   _POS: {
-    land: { fogata: [50, 56, 8.5], units: [[27, 66, 9], [73, 66, 9], [36, 81, 9], [64, 81, 9], [14, 60, 9], [86, 60, 9]], forja: [16, 97, 10], sastreria: [50, 97, 10], alquimia: [84, 97, 10] },
-    port: { fogata: [50, 45, 22], units: [[22, 56, 21], [78, 56, 21], [50, 71, 21], [20, 74, 14], [80, 74, 14], [50, 60, 14]], forja: [18, 97, 22], sastreria: [50, 97, 22], alquimia: [82, 97, 22] },
-    short: { fogata: [50, 50, 6], units: [[22, 52, 7], [78, 52, 7], [34, 82, 7], [66, 82, 7], [8, 62, 7], [92, 62, 7]], forja: [16, 99, 8], sastreria: [50, 99, 8], alquimia: [84, 99, 8] },
+    land: { fogata: [50, 56, 8.5], units: [[27, 66, 9], [73, 66, 9], [38, 77, 9], [62, 77, 9], [14, 60, 9], [86, 60, 9]], forja: [11, 86, 9], joyeria: [37, 97, 9], sastreria: [63, 97, 9], alquimia: [89, 86, 9] },
+    port: { fogata: [50, 45, 22], units: [[22, 56, 21], [78, 56, 21], [50, 71, 21], [20, 74, 14], [80, 74, 14], [50, 60, 14]], forja: [14, 86, 21], joyeria: [38, 98, 21], sastreria: [62, 98, 21], alquimia: [86, 86, 21] },
+    short: { fogata: [50, 50, 6], units: [[22, 52, 7], [78, 52, 7], [34, 82, 7], [66, 82, 7], [8, 62, 7], [92, 62, 7]], forja: [11, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [89, 90, 7] },
   },
   _bgDraw() {
     const sc = this._sc, bg = sc.querySelector("#cc-bg"), W = sc.clientWidth || 1000, H = sc.clientHeight || 600;
@@ -452,11 +460,12 @@ const CampaignCamp = {
     if (lv === 0) {
       body = `<p class="cc-note">${t("cc_" + st + "_d")} ${t("cc_build_p")}</p>` + this._card({ icon: d.icon, acc: "#e08a3c", n: t("cc_build_t", { n: t("cc_" + st) }), d: t("cc_build_d"), foot: `<span class="camp-costs">${Campaign._costHtml(d.build)}</span>${this._btn(`<i class="ph-fill ph-hammer"></i> ${t("cc_build")}`, `data-cc-build="${st}"`, !Campaign.canPay(d.build))}` });
     } else {
-      if (lv < d.max) body += this._card({ icon: "ph-arrow-fat-up", acc: "#e08a3c", n: t("cc_up_t", { n: t("cc_" + st), l: lv + 1 }), d: st === "fogata" ? t("cc_up_f") : t("cc_up_o"), foot: `<span class="camp-costs">${Campaign._costHtml(d.up[lv])}</span>${this._btn(`<i class="ph-fill ph-arrow-fat-up"></i> ${t("cc_up")}`, `data-cc-up="${st}"`, !Campaign.canPay(d.up[lv]))}` });
-      if (st === "fogata") body += this._talHtml();
+      if (lv < d.max) body += this._card({ icon: "ph-arrow-fat-up", acc: "#e08a3c", n: t("cc_up_t", { n: t("cc_" + st), l: lv + 1 }), d: st === "fogata" ? t("cc_up_f") : st === "joyeria" ? t("cc_up_j") : t("cc_up_o"), foot: `<span class="camp-costs">${Campaign._costHtml(d.up[lv])}</span>${this._btn(`<i class="ph-fill ph-arrow-fat-up"></i> ${t("cc_up")}`, `data-cc-up="${st}"`, !Campaign.canPay(d.up[lv]))}` });
+      if (st === "fogata") body += this._recruitHtml();
+      if (st === "joyeria") body += this._talHtml();
       if (st === "alquimia") body += this._potHtml(lv);
-      const H = { fogata: ["ph-hourglass-high", "cc_h_ext"], forja: ["ph-sword", "cc_h_com"], sastreria: ["ph-backpack", "cc_h_army"], alquimia: ["ph-first-aid-kit", "cc_h_kit"] }[st];
-      body += `<h4 class="cc-h"><i class="ph-fill ${H[0]}"></i> ${t(H[1])}</h4>`;
+      const H = { fogata: ["ph-hourglass-high", "cc_h_ext"], forja: ["ph-sword", "cc_h_com"], sastreria: ["ph-backpack", "cc_h_army"], alquimia: ["ph-first-aid-kit", "cc_h_kit"], joyeria: ["ph-diamond", "cc_h_tal"] }[st];
+      if (CAMP_ITEMS[st].length) body += `<h4 class="cc-h"><i class="ph-fill ${H[0]}"></i> ${t(H[1])}</h4>`;
       body += CAMP_ITEMS[st].map((id) => {
         const u = this.itemDef(id); if (!u) return "";
         const l = Campaign.upLevel(id), max = l >= u.max, rq = campReq(l + 1, u.max), gated = !max && rq > lv;
@@ -465,6 +474,26 @@ const CampaignCamp = {
       }).join("");
     }
     return this._head(d.icon, CAMP_IMG[st], t("cc_" + st), lv ? this._pips(lv, d.max) : `<p class="cc-sub">${t("cc_unbuilt")}</p>`) + this._sw() + `<div class="cc-body" id="cc-body">${body}</div>`;
+  },
+  // ---------- Reclutar (Fogata): desbloquear unidades de otras razas y contratarlas ----------
+  _unl() { return this._up().unl || 0; },
+  _isUnl(t) { const i = this._allTypes().indexOf(t); return UNIT_TYPES[t].raceId === "mushboom_forest" || (Math.floor(this._unl() / Math.pow(2, i)) % 2) === 1; },
+  _unlCost(t) { const p = Units.recruitPriceFor(t); return { roca: p * 4, metal: p * 2, colmillo: p + 1, seda: Math.ceil(p / 2) }; },
+  _hireCost(t) { const p = Units.recruitPriceFor(t); return { madera: p * 6, metal: p * 2, colmillo: p, lana: p * 2 }; },
+  unlock(t) { if (this._isUnl(t) || !this._paid(this._unlCost(t))) return; const i = this._allTypes().indexOf(t); this._up().unl = this._unl() + Math.pow(2, i); this._done("buy"); },
+  hire(t) {
+    if (!this._isUnl(t) || this.campUnits().length >= CAMP_ROSTER_MAX || !this._paid(this._hireCost(t))) return;
+    const list = this.campUnits(); list.forEach((r) => delete r.virtual); list.push({ t, hurt: 0, xp: 0, st: [0, 0, 0, 0, 0], xh: 0, pot: 0 });
+    this._saveRoster(list); this._done("passSuccess");
+  },
+  _recruitHtml() {
+    const t = (k, v) => this.t(k, v), n = this.campUnits().length, full = n >= CAMP_ROSTER_MAX;
+    let h = `<h4 class="cc-h"><i class="ph-fill ph-users-three"></i> ${t("cc_h_hire")} · ${n}/${CAMP_ROSTER_MAX}</h4><p class="cc-note">${t("cc_hire_d")}</p>`;
+    return h + this._allTypes().map((ty) => {
+      const u = UNIT_TYPES[ty], unl = this._isUnl(ty), c = unl ? this._hireCost(ty) : this._unlCost(ty);
+      const foot = `<span class="camp-costs">${Campaign._costHtml(c)}</span>` + (unl ? this._btn(`<i class="ph-fill ph-user-plus"></i> ${t("cc_hire")}`, `data-cc-hire="${ty}"`, full || !Campaign.canPay(c)) : this._btn(`<i class="ph-fill ph-lock-key-open"></i> ${t("cc_unlock")}`, `data-cc-unl="${ty}"`, !Campaign.canPay(c)));
+      return this._card({ icon: "ph-user", img: u.spriteUrl, acc: unl ? "#6fdc6f" : "#6a5f80", n: u.name, d: t("cc_race_" + u.raceId), foot, lock: !unl });
+    }).join("");
   },
   _talHtml() {
     if (typeof CampaignGear === "undefined") return "";
@@ -517,6 +546,8 @@ const CampaignCamp = {
     on("[data-cc-up]", (b) => this.upgrade(b.dataset.ccUp));
     on("[data-cc-item]", (b) => this.buyItem(b.dataset.ccItem));
     on("[data-cc-craft]", (b) => this.craft(b.dataset.ccCraft));
+    on("[data-cc-hire]", (b) => this.hire(b.dataset.ccHire));
+    on("[data-cc-unl]", (b) => this.unlock(b.dataset.ccUnl));
     on("[data-cc-heal]", (b) => this.heal(+b.dataset.ccHeal));
     on("[data-cc-pot]", (b) => this.setPot(+this.sel.slice(1), b.dataset.ccPot));
     if (typeof CampaignGear !== "undefined") {

@@ -1099,7 +1099,8 @@ function createGnomeInstance() {
         this.row = target.row;
         this.col = target.col;
         this.attachTo(target);
-        const gained = this.computePassPoints(distance, holderType.movimiento);
+        let gained = this.computePassPoints(distance, holderType.movimiento);
+        if (typeof Campaign !== "undefined" && Campaign.active) gained = Math.max(gained, 2); // Campaña: un pase con éxito carga +2 (pegarle da +1)
         this._addPoints(gained);
         // Mismo feedback que un golpe (regla de oro: toda acción necesita
         // sonido Y texto/animación) — antes un pase con éxito no mostraba
@@ -1171,7 +1172,8 @@ function createGnomeInstance() {
       await this.animateThrowTo(holder.row, holder.col, end.row, end.col);
 
       if (success) {
-        const gained = this.computePassPoints(distance, holderType.movimiento);
+        let gained = this.computePassPoints(distance, holderType.movimiento);
+        if (typeof Campaign !== "undefined" && Campaign.active) gained = Math.max(gained, 2); // Campaña: un pase con éxito carga +2 (pegarle da +1)
         this._addPoints(gained);
         await this.landAt(end, { sound: () => SFX.gnomeLandSoft() });
         Units.spawnFloatingText(this, `+${gained}`, { className: "dmg-popup gnome-points-popup" });

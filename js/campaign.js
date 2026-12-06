@@ -68,7 +68,7 @@ CAMPAIGN_UPGRADES.forEach((u) => u.cost.forEach((c, i) => { c.p = (u.id === "vis
 const CAMPAIGN_RES = ["madera", "roca", "metal"];
 // Materiales de botín de enemigos (los consumen las profesiones del campamento, js/campaign-camp.js). Iconos Phosphor de relleno hasta tener las imágenes.
 const CAMPAIGN_MATS = ["lana", "seda", "hierba", "colmillo"];
-const CAMPAIGN_MAT_ICON = { lana: { i: "ph-t-shirt", c: "#e8d9b0" }, seda: { i: "ph-sparkle", c: "#c58bff" }, hierba: { i: "ph-plant", c: "#6fdc6f" }, colmillo: { i: "ph-tooth", c: "#f1ecdf" } };
+const CAMPAIGN_MAT_ICON = { lana: { i: "ph-t-shirt", c: "#e8d9b0", img: "assets/iconos/materiales/lana.webp" }, seda: { i: "ph-sparkle", c: "#c58bff", img: "assets/iconos/materiales/seda.webp" }, hierba: { i: "ph-plant", c: "#6fdc6f", img: "assets/iconos/materiales/hierba.webp" }, colmillo: { i: "ph-tooth", c: "#f1ecdf", img: "assets/iconos/materiales/colmillo.webp" } };
 const CAMPAIGN_PTS_ICON = "assets/iconos/gloria_mushboom_forest.png"; // los puntos sobrantes de la partida también se extraen
 // Gnomos que tiene cada capítulo en total: los de las jaulas de sus campamentos + 1 suelto. Los que ya estampaste NO vuelven a aparecer al rejugarlo.
 function campaignChapterGnomes(ch) { return ch.boss ? 0 : (ch.camps || 0) * (ch.cages || 0) + 1; }
@@ -319,7 +319,7 @@ const Campaign = {
   // ---------- Pantalla del mapa ----------
   _costHtml(cost) {
     const pts = cost.p ? `<span class="camp-cost camp-cost--pts${(this.s.pts || 0) >= cost.p ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_PTS_ICON}" alt="">${cost.p}</span>` : "";
-    const mats = CAMPAIGN_MATS.filter((r) => cost[r]).map((r) => `<span class="camp-cost${this._have(r) >= cost[r] ? "" : " camp-cost--no"}"><i class="ph-fill ${CAMPAIGN_MAT_ICON[r].i}" style="color:${CAMPAIGN_MAT_ICON[r].c}"></i>${cost[r]}</span>`).join("");
+    const mats = CAMPAIGN_MATS.filter((r) => cost[r]).map((r) => `<span class="camp-cost${this._have(r) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_MAT_ICON[r].img}" alt="">${cost[r]}</span>`).join("");
     return pts + CAMPAIGN_RES.filter((r) => cost[r]).map((r) => `<span class="camp-cost${(this.s.res[r] || 0) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_RES_ICON[r]}" alt="">${cost[r]}</span>`).join("") + mats;
   },
 

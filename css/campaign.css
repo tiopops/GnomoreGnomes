@@ -828,7 +828,7 @@
 .camp-ask__lose li i { color: #ff5a4a; font-size: 1.2rem; flex: none; }
 .camp-ask__panel--danger .camp-ask__btn--no { --tone: #d8323c; color: #fff; }
 /* capítulo superado: solo el check gris directamente sobre el cuadro amarillo (sin recuadro interior) */
-.cmp-badge--done { color: #5a5368; font-size: 1.35rem; }
+.cmp-badge--done { color: #14121a; font-size: 1.35rem; }
 .cmp-badge--done i { background: none; border: 0; padding: 0; box-shadow: none; color: inherit; }
 
 /* recursos: solo en CAMPAMENTO, bajo las pestañas; en móvil, cuadrícula ordenada de 4 columnas */
