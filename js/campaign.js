@@ -351,9 +351,9 @@ const Campaign = {
 
   // ---------- Pantalla del mapa ----------
   _costHtml(cost) {
-    const pts = cost.p ? `<span class="camp-cost camp-cost--pts${(this.s.pts || 0) >= cost.p ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_PTS_ICON}" alt="">${cost.p}</span>` : "";
-    const mats = CAMPAIGN_MATS.filter((r) => cost[r]).map((r) => `<span class="camp-cost${this._have(r) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_MAT_ICON[r].img}" alt="">${cost[r]}</span>`).join("");
-    return pts + CAMPAIGN_RES.filter((r) => cost[r]).map((r) => `<span class="camp-cost${(this.s.res[r] || 0) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_RES_ICON[r]}" alt="">${cost[r]}</span>`).join("") + mats;
+    const pts = cost.p ? `<span data-tip="${this._rn("pts")}" class="camp-cost camp-cost--pts${(this.s.pts || 0) >= cost.p ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_PTS_ICON}" alt="">${cost.p}</span>` : "";
+    const mats = CAMPAIGN_MATS.filter((r) => cost[r]).map((r) => `<span data-tip="${this._rn(r)}" class="camp-cost${this._have(r) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_MAT_ICON[r].img}" alt="">${cost[r]}</span>`).join("");
+    return pts + CAMPAIGN_RES.filter((r) => cost[r]).map((r) => `<span data-tip="${this._rn(r)}" class="camp-cost${(this.s.res[r] || 0) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_RES_ICON[r]}" alt="">${cost[r]}</span>`).join("") + mats;
   },
 
 
@@ -465,7 +465,7 @@ const Campaign = {
     const nodes = this._mapHtml(sel);
 
     const tab = this.tab === "camp" && typeof CampaignCamp !== "undefined" ? "camp" : "map"; // solo MAPA y CAMPAMENTO (las mejoras viven en las profesiones)
-    const res = tab === "camp" ? CampaignCamp.chipsHtml() : CAMPAIGN_RES.map((r) => `<span class="camp-chip"><img src="${CAMPAIGN_RES_ICON[r]}" alt=""><b>${this.s.res[r] || 0}</b></span>`).join("");
+    const res = tab === "camp" ? CampaignCamp.chipsHtml() : CAMPAIGN_RES.map((r) => `<span class="camp-chip" data-tip="${this._rn(r)}"><img src="${CAMPAIGN_RES_ICON[r]}" alt=""><b>${this.s.res[r] || 0}</b></span>`).join("");
     const tabs = [["map", "ph-map-trifold", t("cmp_tab_map"), ""]].concat(typeof CampaignCamp !== "undefined" ? [["camp", "ph-campfire", t("cmp_tab_camp"), ""]] : [])
       .map(([id, ic, lb, sm]) => `<button type="button" class="camp-tab${tab === id ? " camp-tab--on" : ""}" data-tab="${id}"><i class="ph-fill ${ic}"></i><span>${lb}</span>${sm ? `<small>${sm}</small>` : ""}</button>`).join("");
     const pane = tab === "map"
@@ -473,7 +473,7 @@ const Campaign = {
       : `<div class="camp-pane camp-pane--camp">${CampaignCamp.paneHtml()}</div>`;
     root.innerHTML = `
       <div class="camp-tabs">${tabs}</div>
-      ${tab === "camp" ? `<div class="camp-top"><span class="camp-chip"><i class="ph-fill ph-users-three"></i> <span class="camp-chip__lb">${t("cmp_gnomes")}</span> <b>${this.s.gnomes}</b></span><span class="camp-chip camp-chip--pts"><img src="${CAMPAIGN_PTS_ICON}" alt=""><b>${this.s.pts || 0}</b></span>${res}</div>` : ""}
+      ${tab === "camp" ? `<div class="camp-top"><span class="camp-chip"><i class="ph-fill ph-users-three"></i> <span class="camp-chip__lb">${t("cmp_gnomes")}</span> <b>${this.s.gnomes}</b></span><span class="camp-chip camp-chip--pts" data-tip="${this._rn("pts")}"><img src="${CAMPAIGN_PTS_ICON}" alt=""><b>${this.s.pts || 0}</b></span>${res}</div>` : ""}
       ${pane}
       ${this.hasProgress() ? `<div class="camp-foot"><button type="button" class="p5-banner p5-banner--action camp-abandon" data-abandon><span class="p5-banner__label"><i class="ph ph-arrow-counter-clockwise"></i> ${t("cmp_abandon")}</span></button></div>` : ""}`;
     const abBtn = root.querySelector("[data-abandon]");
@@ -869,6 +869,7 @@ const Campaign = {
   },
 
   // Puntos extraíbles = lo ganado por encima de los fondos de partida (entrar y salir sin hacer nada no da nada).
+  _rn(k) { return typeof CampaignCamp !== "undefined" && CampaignCamp.resName ? CampaignCamp.resName(k) : k; },
   netPts() {
     const r = this.run, cur = (typeof Glory !== "undefined" && Glory.points && Glory.points.player) || 0;
     return r && !r.tutorial ? Math.max(0, cur - (r.startPts || 0)) : cur;
@@ -889,7 +890,7 @@ const Campaign = {
     ov.innerHTML = `<div class="camp-ask__panel">
       <div class="camp-ask__q">${this.t("cmp_extract_q")}</div>
       <div class="camp-ask__info">${this.t("cmp_extract_info")}<br><b>${this.run.delivered}/${this.run.goal}</b> ${this.t("cmp_gnomes").toLowerCase()}
-        <span class="camp-costs"><span class="camp-cost camp-cost--pts"><img src="${CAMPAIGN_PTS_ICON}" alt="">${this.netPts()}</span>${CAMPAIGN_RES.map((r) => `<span class="camp-cost"><img src="${CAMPAIGN_RES_ICON[r]}" alt="">${c[r] || 0}</span>`).join("")}</span></div>
+        <span class="camp-costs"><span class="camp-cost camp-cost--pts" data-tip="${this._rn("pts")}"><img src="${CAMPAIGN_PTS_ICON}" alt="">${this.netPts()}</span>${CAMPAIGN_RES.map((r) => `<span class="camp-cost" data-tip="${this._rn(r)}"><img src="${CAMPAIGN_RES_ICON[r]}" alt="">${c[r] || 0}</span>`).join("")}</span></div>
       <div class="camp-ask__row"><button class="camp-ask__btn camp-ask__btn--yes">${this.t("cmp_yes")}</button><button class="camp-ask__btn camp-ask__btn--no">${this.t("cmp_no")}</button></div></div>`;
     document.body.appendChild(ov);
     this._askEl = ov;
@@ -991,14 +992,14 @@ const Campaign = {
       : timeout ? (this.upLevel("prorroga") ? this.t("cmp_res_tprc", { p: 10 * this.upLevel("prorroga") }) : this.t("cmp_res_timeup")) : "";
     const note = (note0 + (r.keptGnomes ? " " + this.t("cmp_g_kept", { n: r.keptGnomes }) : "")).trim();
     const row = (icon, label, val, small, i) => `<div class="res-row${bad ? " res-row--bad" : ""}" style="animation-delay:${0.1 + i * 0.12}s"><i class="ph-fill ${icon}"></i><span class="res-row__label">${label}</span><span class="res-row__val">${val}${small ? `<small> / ${small}</small>` : ""}</span></div>`;
-    const loot = [[CAMPAIGN_PTS_ICON, got.pts || 0]].concat(CAMPAIGN_RES.map((k) => [CAMPAIGN_RES_ICON[k], got[k] || 0]));
+    const loot = [[CAMPAIGN_PTS_ICON, got.pts || 0, "pts"]].concat(CAMPAIGN_RES.map((k) => [CAMPAIGN_RES_ICON[k], got[k] || 0, k]));
     const lost = loot.every((x) => !x[1]);
     ov.innerHTML = `<div class="p5-banner res-card"><div class="res-body">
       <h2 class="res-title${bad ? " res-title--bad" : ""}">${title}</h2>
       ${boss ? "" : `<div class="res-stars${this.perfect(r.n) ? " res-stars--fairy" : ""}">${this.starFlags(r.n).map((on) => `<i class="ph-fill ph-star res-star${on ? " res-star--on" : ""}"></i>`).join("")}</div>`}
       <div class="res-rows">${boss ? `${row("ph-skull", this.t("cmp_res_boss_k"), completed ? "✔" : "✘", 0, 0)}${row("ph-hourglass-medium", this.t("cmp_res_boss_t"), Math.min((typeof Turns !== "undefined" && Turns.roundNumber) || 1, r.maxTurns || 99), r.maxTurns || 0, 1)}` : `${row("ph-flag-banner", this.t("cmp_res_g"), r.delivered, r.goal, 0)}${row("ph-skull", this.t("cmp_res_k"), r.kills, 0, 1)}${row("ph-tent", this.t("cmp_stat_camps"), r.campsCleared || 0, maxCamps, 2)}`}</div>
       <div class="res-loot-h">${this.t(lost && bad ? "cmp_res_lost" : "cmp_res_loot")}</div>
-      <div class="res-loot">${loot.map((x, i) => `<div class="res-tile${x[1] ? "" : " res-tile--zero"}" style="animation-delay:${0.5 + i * 0.09}s"><img src="${x[0]}" alt=""><b>+${x[1]}</b></div>`).join("")}${CAMPAIGN_MATS.filter((k) => got.mats && got.mats[k]).map((k, i) => `<div class="res-tile" style="animation-delay:${0.9 + i * 0.09}s"><i class="ph-fill ${CAMPAIGN_MAT_ICON[k].i}" style="color:${CAMPAIGN_MAT_ICON[k].c}"></i><b>+${got.mats[k]}</b></div>`).join("")}</div>
+      <div class="res-loot">${loot.map((x, i) => `<div data-tip="${this._rn(x[2])}" class="res-tile${x[1] ? "" : " res-tile--zero"}" style="animation-delay:${0.5 + i * 0.09}s"><img src="${x[0]}" alt=""><b>+${x[1]}</b></div>`).join("")}${CAMPAIGN_MATS.filter((k) => got.mats && got.mats[k]).map((k, i) => `<div data-tip="${this._rn(k)}" class="res-tile" style="animation-delay:${0.9 + i * 0.09}s"><i class="ph-fill ${CAMPAIGN_MAT_ICON[k].i}" style="color:${CAMPAIGN_MAT_ICON[k].c}"></i><b>+${got.mats[k]}</b></div>`).join("")}</div>
       ${typeof CampaignGear !== "undefined" ? CampaignGear.goalHtml("res") : ""}
       ${note ? `<p class="res-note${fairyNote ? " res-note--fairy" : ""}">${note}</p>` : ""}
       <div class="res-foot"><button type="button" class="p5-banner p5-banner--action res-go"><span class="p5-banner__label"><i class="ph-fill ph-map-trifold"></i> ${this.t("cmp_back_map")}</span></button></div></div></div>`;

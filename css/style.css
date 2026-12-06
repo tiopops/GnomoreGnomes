@@ -1965,6 +1965,7 @@ body.team-markers--visible .unit__team-marker {
   transition: transform 0.18s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.18s ease;
 }
 
+.attack-marker:not(.shop-open-marker):not(.resource-node-attack-marker) { cursor: var(--cursor-enemy); } /* la mira de un enemigo atacable usa el cursor de ataque, igual que su sprite */
 .attack-marker--visible {
   opacity: 1;
   transform: scale(1);

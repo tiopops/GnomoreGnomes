@@ -186,3 +186,8 @@ body.perf-mode .cc-ff { display: none; }
 /* envenenado: la unidad se tiñe de verde un turno */
 .unit--poisoned .unit__sprite { filter: sepia(1) hue-rotate(60deg) saturate(2.4) brightness(.95); }
 .cc-item--game { margin: 8px 0; color: #fff; }
+
+/* Materiales de campaña dentro de los huecos de la mochila */
+.backpack-slot__mat { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.backpack-slot__mat img { width: 78%; height: 78%; object-fit: contain; }
+.backpack-slot__mat i { font-size: 2.2rem !important; }

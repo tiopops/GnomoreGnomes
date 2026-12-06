@@ -13,7 +13,7 @@
    el ratón está sobre un objetivo atacable — el efecto combinado (daga roja
    nativa + halo palpitante alrededor) SÍ se lee como "el cursor palpita". */
 (function () {
-  const SELECTOR = ".unit--enemy, .village--enemy, .obelisk--enemy";
+  const SELECTOR = ".unit--enemy, .village--enemy, .obelisk--enemy, .attack-marker--visible:not(.shop-open-marker):not(.resource-node-attack-marker)";
   let fxEl = null;
 
   function ensure() {

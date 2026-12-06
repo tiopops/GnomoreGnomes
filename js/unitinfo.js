@@ -56,8 +56,12 @@ const FACE_OFFSETS = {
   ala_fugaz: { x: 85, y: 30, zoom: 225 },
   nidobot: { x: 67, y: 20, zoom: 190 },
   magonifico: { x: 62, y: 100, zoom: 190 },
-  trazaflechas: { x: 61, y: 15, zoom: 230 },
+  trazaflechas: { x: 46, y: 19, zoom: 250 },
   portamuros: { x: 65, y: 24, zoom: 195 },
+  rastreador: { x: 60, y: 17, zoom: 225 },
+  jabato_lanudo: { x: 100, y: 55, zoom: 170 },
+  arana_tejetrampas: { x: 33, y: 77, zoom: 220 },
+  rompeobeliscos: { x: 55, y: 28, zoom: 210 },
   default: { x: 72, y: 14, zoom: 225 },
 };
 

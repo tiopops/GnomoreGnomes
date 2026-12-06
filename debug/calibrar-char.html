@@ -416,6 +416,13 @@
       opt.textContent = I18N && I18N.t ? I18N.t(race.nameKey) : race.id;
       teamSelect.appendChild(opt);
     });
+    // Los neutrales (jabato lanudo, araña tejetrampas, rastreador...) no son una raza jugable, pero sus caras también se calibran aquí.
+    if (Object.keys(UNIT_TYPES).some((k) => UNIT_TYPES[k].raceId === "neutral") && !RACES.some((r) => r.id === "neutral")) {
+      const optN = document.createElement("option");
+      optN.value = "neutral";
+      optN.textContent = "Neutrales";
+      teamSelect.appendChild(optN);
+    }
     function charsForTeam(raceId) {
       return Object.keys(UNIT_TYPES).filter((typeId) => UNIT_TYPES[typeId].raceId === raceId);
     }

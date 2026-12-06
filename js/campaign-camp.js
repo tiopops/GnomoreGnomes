@@ -247,9 +247,13 @@ const CampaignCamp = {
         if (typeof Resources === "undefined" || !Resources.counts) { delete g[k]; return; }
         if (!(Resources.counts[k] || 0) && typeof Backpack !== "undefined" && Backpack.hasFreeSlot && !Backpack.hasFreeSlot()) { delete g[k]; return; } // la mochila no tiene hueco para un tipo nuevo
         Resources.counts[k] = (Resources.counts[k] || 0) + g[k]; if (typeof Backpack !== "undefined" && Backpack.refreshResourceBadges) Backpack.refreshResourceBadges();
-      } else r.mats[k] = (r.mats[k] || 0) + g[k];
+      } else {
+        if (!(r.mats[k] || 0) && typeof Backpack !== "undefined" && Backpack.hasFreeSlot && !Backpack.hasFreeSlot()) { delete g[k]; return; } // sin hueco para un material nuevo
+        r.mats[k] = (r.mats[k] || 0) + g[k];
+      }
       if (g[k]) this._pop(unit && unit.el, k, g[k]);
     });
+    if (typeof Backpack !== "undefined" && Backpack.refreshResourceBadges) Backpack.refreshResourceBadges();
     if (Object.keys(g).length && typeof SFX !== "undefined" && SFX.itemEaten) SFX.itemEaten();
     Campaign._refreshHud();
   },

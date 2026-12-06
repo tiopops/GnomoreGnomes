@@ -17,6 +17,10 @@ const GG_VERSION = "v.001714";
 const GG_CHANGELOG = [
   { v: "v.001714", date: "06/12/2026", title: "Campaña: el Campamento", items: [
       "Los indicadores de la partida (gnomos estampados y turnos restantes) y cualquier icono sin texto ahora dicen qué son al pasar el ratón por encima",
+      "Caras de los neutrales (rastreador, jabato lanudo, araña tejetrampas y rompeobeliscos) centradas en el círculo de información; cara del trazaflechas reajustada",
+      "Los materiales que sueltan los neutrales (lana, seda, fibraespora, colmillos) ahora aparecen en la mochila con su cantidad y ocupan hueco",
+      "Al pasar el ratón por la mira de un enemigo atacable aparece el cursor de ataque (y su halo) igual que sobre el sprite",
+      "Puntos y recursos de todas las pestañas, costes y pantalla de resultados dicen qué son al pasar el ratón por encima",
       "Quitado el icono de botín del indicador de la partida (ya se ve en la mochila)",
       "Campamento: quitado el contador de talismanes y pociones junto al botón de salir a la batalla",
       "Todos los iconos y botones de las interfaces que no dicen lo que son ahora lo muestran al dejar el ratón encima (o al mantener pulsado en móvil). Fondo del campamento: bosque más denso, árboles de un solo color (tronco incluido) y el óvalo del suelo respira más despacio",

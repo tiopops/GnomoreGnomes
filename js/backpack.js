@@ -475,7 +475,12 @@ const Backpack = {
     const relics = typeof Relics !== "undefined"
       ? Relics.list("player").map((r) => ({ uid: `relic-${r.uid}`, kind: "relic", relic: r }))
       : [];
-    return [...relics, ...this._resourceSlotEntries(), ...this.inventory.map((it) => ({ ...it, kind: "item" }))];
+    // Materiales de campaña (lana, seda, fibraespora, colmillo): botín de la partida, ocupan hueco como los recursos
+    const run = typeof Campaign !== "undefined" ? Campaign.run : null;
+    const mats = run && run.mats && typeof CAMPAIGN_MATS !== "undefined"
+      ? CAMPAIGN_MATS.filter((k) => (run.mats[k] || 0) > 0).map((k) => ({ uid: `mat-${k}`, kind: "mat", matId: k, count: run.mats[k] }))
+      : [];
+    return [...relics, ...this._resourceSlotEntries(), ...mats, ...this.inventory.map((it) => ({ ...it, kind: "item" }))];
   },
 
   // Pinta los BACKPACK_SLOT_COUNT huecos — los primeros con recursos/objetos
@@ -497,6 +502,13 @@ const Backpack = {
           slotEl.innerHTML =
             `<img src="${def.iconUrl}" class="backpack-slot__icon" alt="${def.name}">` +
             `<span class="shop-slot__price"><span class="shop-slot__price__num">${entry.count}</span></span>`;
+        } else if (entry.kind === "mat") {
+          slotEl.className += " backpack-slot--resource";
+          const nm = typeof CampaignCamp !== "undefined" ? CampaignCamp.resName(entry.matId) : entry.matId;
+          slotEl.setAttribute("data-tip", nm);
+          slotEl.innerHTML = `<span class="backpack-slot__icon backpack-slot__mat">${CampaignCamp._resIcon(entry.matId, true)}</span><span class="shop-slot__price"><span class="shop-slot__price__num">${entry.count}</span></span>`;
+          this._slotsEl.appendChild(slotEl);
+          continue;
         } else if (entry.kind === "relic") {
           const def = RELIC_TYPES[entry.relic.relicId];
           slotEl.className += " backpack-slot--relic";
