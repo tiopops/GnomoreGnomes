@@ -423,7 +423,7 @@ const Glory = {
           <div class="glory-popup-sources">
             ${isCamp ? `
             ${this._sourceRow("ph-sparkle", "Puntos por turno", 0, { muted: true })}
-            ${this._sourceRow("ph-skull", "Puntos por baja enemiga", CAMPAIGN_KILL_POINTS + (Campaign.upLevel ? Campaign.upLevel("cazador") : 0))}
+            ${this._sourceRow("ph-skull", "Puntos por baja enemiga", CAMPAIGN_KILL_POINTS + (Campaign.upLevel ? Campaign.upLevel("cazador") + (Campaign._gb ? Campaign._gb("cazador") : 0) : 0))}
             ${this._sourceRow("ph-flag-banner", "Puntos por gnomo estampado", "sus puntos")}` : `
             ${this._sourceRow("ph-sparkle", "Base de cada turno", GLORY_PER_TURN_START)}
             ${this._sourceRow(

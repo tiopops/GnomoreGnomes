@@ -1,0 +1,68 @@
+/* Gnomore Gnomes — estilos de los TALISMANES de campaña (js/campaign-gear.js).
+   Colores planos, sombras duras, formas inclinadas, sin brillos. Mismo lenguaje que css/campaign.css. */
+
+/* Ranuras */
+.gear-slots { margin-bottom: 10px; }
+.gear-slots__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.gear-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 104px; min-height: 92px; padding: 8px 10px; background: #1c1826; border: 3px solid #14121a; border-radius: 12px; color: #fff; font-family: "Russo One", sans-serif; box-shadow: 4px 4px 0 rgba(0,0,0,.55); text-align: center; }
+.gear-slot i { font-size: 2rem; }
+.gear-slot small { font-size: .82rem; line-height: 1.1; max-width: 120px; }
+.gear-slot--on { cursor: var(--cursor-pointer, pointer); border-left: 10px solid var(--acc, #ffcf3f); background: #1d3322; transition: transform .12s; }
+.gear-slot--on i { color: var(--acc, #ffcf3f); }
+.gear-slot--on:hover, .gear-slot--on:focus-visible { transform: translate(-2px, -2px); }
+.gear-slot--empty { border-style: dashed; border-color: #5a5368; background: transparent; box-shadow: none; color: #9d96ad; }
+.gear-slot--buy { border-color: #6a5f80; min-width: 150px; }
+.gear-slot--buy > i { color: #ffcf3f; font-size: 1.5rem; }
+.gear-slot--buy .camp-costs { justify-content: center; }
+.gear-hint { margin: 8px 2px 12px; color: #c9c3d6; font-size: 1rem; line-height: 1.35; }
+
+/* Próxima meta */
+.gear-goal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 4px; padding: 8px 14px; background: #14121a; border: 3px solid #ffcf3f; border-radius: 10px; color: #fff; font-family: "Russo One", sans-serif; font-size: 1rem; box-shadow: 4px 4px 0 rgba(0,0,0,.55); transform: skewX(-4deg); }
+.gear-goal > * { transform: skewX(4deg); }
+.gear-goal i { color: #ffcf3f; font-size: 1.4rem; }
+.gear-goal b { color: #ffcf3f; }
+.gear-goal--now { border-color: #6fdc6f; } .gear-goal--now i, .gear-goal--now b { color: #6fdc6f; }
+.gear-goal--res { margin: 10px auto 0; max-width: 100%; justify-content: center; font-size: .95rem; }
+
+/* Tarjetas */
+.gear-card .camp-card__txt { gap: 3px; }
+.gear-card .camp-card__txt > span { font-size: .95rem; line-height: 1.3; }
+.gear-tag { align-self: flex-start; background: #4fe3d0; color: #14121a; font-family: "Russo One", sans-serif; font-size: .7rem; letter-spacing: .06em; padding: 1px 7px; border-radius: 5px; transform: skewX(-8deg); }
+.gear-twist { display: block; color: #9d96ad; }
+.gear-twist i { margin-right: 2px; }
+.gear-twist--on { color: #ffcf3f; }
+.gear-next { display: block; color: #8fb4ff; }
+.gear-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.gear-card--locked { opacity: .8; border-style: dashed; }
+.gear-card--locked .camp-card__icon { color: #9d96ad; }
+.gear-card .camp-card__foot { flex-wrap: wrap; gap: 8px; }
+
+/* Ficha de equipados en la franja del mapa */
+.gear-chips { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; background: #14121a; color: #fff; border: 3px solid #14121a; border-radius: 10px; font-family: "Russo One", sans-serif; cursor: var(--cursor-pointer, pointer); box-shadow: 3px 3px 0 rgba(0,0,0,.55); transition: transform .12s; }
+.gear-chips:hover, .gear-chips:focus-visible { transform: translate(-1px, -1px); }
+.gear-chips i { font-size: 1.5rem; }
+.gear-chips__lb { font-size: .8rem; color: #c9c3d6; margin-right: 2px; }
+.gear-chip__empty { color: #5a5368; }
+
+/* HUD de partida */
+.camp-hud__item--streak { --edge: #ff8a3c; border-color: #ff8a3c; } .camp-hud__item--streak i { color: #ff8a3c; }
+.camp-hud__item--bag { --edge: #5d93e0; border-color: #5d93e0; } .camp-hud__item--bag i { color: #5d93e0; }
+
+/* "+1" que vuela al soltar botín */
+.gear-pop { position: fixed; z-index: 900; display: flex; align-items: center; gap: 4px; pointer-events: none; transform: translate(-50%, 0); color: #fff; font-family: "Russo One", sans-serif; font-size: 1.3rem; text-shadow: 2px 2px 0 #14121a; opacity: 0; transition: transform .9s cubic-bezier(.2,.8,.3,1), opacity .9s; }
+.gear-pop img { width: 30px; height: 30px; object-fit: contain; }
+.gear-pop--go { opacity: 1; transform: translate(-50%, -64px); }
+
+@media (max-width: 640px) {
+  .camp-hud { flex-wrap: wrap; max-width: calc(100vw - 32px); }
+  .gear-slot { min-width: 88px; min-height: 80px; flex: 1 1 88px; }
+  .gear-slot--buy { flex-basis: 140px; }
+  .gear-goal { font-size: .9rem; padding: 7px 10px; }
+  .gear-chips { padding: 5px 9px; gap: 6px; }
+  .gear-chips i { font-size: 1.35rem; }
+  .gear-btns { width: 100%; justify-content: stretch; }
+  .gear-btns .camp-up__buy { flex: 1; min-height: 44px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .gear-slot { min-height: 66px; } .gear-slot i { font-size: 1.5rem; }
+}

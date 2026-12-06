@@ -589,7 +589,7 @@ const GamepadCtl = {
   // Pestañas de la ventana (las de Ajustes/Habilidades mandan sobre las de entrar/registrarse).
   _tabsIn(root) {
     const vis = (q) => [...root.querySelectorAll(q)].filter((t) => this._isVisible(t));
-    const main = vis(".skills-tab, .gnomo-tab");
+    const main = vis(".skills-tab, .gnomo-tab, .camp-tab");
     return main.length > 1 ? main : vis(".account-tab, .settings-tab");
   },
   _uiTab(mode, dir) {
@@ -597,7 +597,7 @@ const GamepadCtl = {
     if (!root) return;
     const tabs = this._tabsIn(root);
     if (tabs.length < 2) return;
-    let cur = tabs.findIndex((t) => /active/.test(t.className));
+    let cur = tabs.findIndex((t) => /active|--on\b/.test(t.className));
     if (cur < 0) cur = 0;
     const next = tabs[(cur + dir + tabs.length) % tabs.length];
     this._clickNow(next);

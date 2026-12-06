@@ -12,9 +12,19 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001704";
+const GG_VERSION = "v.001705";
 
 const GG_CHANGELOG = [
+  { v: "v.001705", date: "06/12/2026", title: "Campaña: Talismanes y ranuras", items: [
+      "Tutoriales: el texto, el nombre, la misión y el botón de la viñeta se ven más grandes en móvil (vertical y horizontal); revisados los 6 tutoriales en español e inglés, en escritorio y móvil, sin textos cortados ni solapes",
+      "Resultado de la fase: te dice cuál es tu próxima meta (lo siguiente que puedes comprar y lo que te falta) y, si rescatas un hada nueva, que se desbloquea su talismán",
+      "Barra de partida: nuevo contador «botín en juego» (lo que perderías si caes) y, si tienes la Racha, su contador",
+      "4 talismanes exclusivos de Hada (Alas de hada, Reserva estelar, Lluvia de estrellas, Arena del tiempo): cada uno se desbloquea al rescatar el hada de su nivel, así que rejugar para conseguir las hadas ahora da más",
+      "Talismanes: Colmillo saqueador, Racha de estampador, Paracaídas de emergencia, Ganzúa oxidada y Ojo de duende. Suben hasta 3 niveles y, al nivel 3, cambian cómo funcionan (giro especial)",
+      "Nueva pestaña TALISMANES en la campaña: empiezas con 2 ranuras y puedes comprar la 3ª y la 4ª. Lo equipado se ve en la ficha del capítulo",
+      "Fase del GnomOgro: para abrirla hacen falta las 4 hadas (una por nivel anterior), y las descripciones lo dicen así",
+      "LB/RB del mando cambian de pestaña también en la pantalla de la campaña",
+  ] },
   { v: "v.001704", date: "30/11/2026", title: "Campaña: la fase del GnomOgro", items: [
       "Fase del GnomOgro: capturar un tótem neutral da 5 puntos al instante (vuelan al marcador)",
       "Candado en el mapa: cuando consigues el hada de todos los niveles anteriores (estrellas turquesas) el candado de la fase del GnomOgro rebota, se abre y desaparece con un fundido. Mientras no, al seleccionar la fase te dice qué niveles te faltan",

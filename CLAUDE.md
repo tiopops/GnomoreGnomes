@@ -40,6 +40,11 @@ confirmar que algo está arreglado.
   mapa, historia de Nizak, 3 unidades con Hada, tótems de 5 cargas, IA del GnomOgro y flechas de tótems) vive
   aparte en `js/campaign-boss.js` (`CampaignBoss`) y `campaign.js` solo le llama con ganchos mínimos
   (`run.boss`). El GnomOgro en sí (vida, ataque, ser golpeado/machacado) sigue siendo `js/gnomogro.js`.
+- Los TALISMANES de campaña (equipo con ranuras: niveles con giro a nivel 3, 2 ranuras + 2 compradas, 4 exclusivos de
+  Hada, pestaña TALISMANES, chip de botín en el HUD y "próxima meta") viven aparte en `js/campaign-gear.js`
+  (`CampaignGear`) y `css/campaign-gear.css`. SIN campos nuevos en Firestore: se guardan dentro del mapa `up`
+  (`g_<id>` = nivel, `eq` = máscara de bits de equipados, `slots` = ranuras extra). `campaign.js` solo llama a sus
+  ganchos (`onKill`, `onCamp`, `onStamp`, `bonus`, `saveRate`, `keepGnomes`, `hudHtml`, `goalHtml`), todos con `typeof`.
 - Las funciones de posicionamiento sobre el tablero (`getTileTopLeft`, `getTileCenter`, en
   `js/mapgen.js`) son la única fuente de verdad para "dónde cae una loseta en pantalla" — cualquier
   archivo nuevo que necesite esa posición las reutiliza, nunca duplica la fórmula.

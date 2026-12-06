@@ -253,10 +253,12 @@ const Campaign = {
     if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
   },
   upLevel(id) { return (this.s && this.s.up[id]) || 0; },
-  bonus(id) { return this.active && this.s ? this.upLevel(id) : 0; },
+  bonus(id) { return this.active && this.s ? this.upLevel(id) + this._gb(id) : 0; },
+  // Bonos de los Talismanes equipados (js/campaign-gear.js); 0 si ese archivo no está o no hay partida.
+  _gb(id) { return typeof CampaignGear !== "undefined" ? CampaignGear.bonus(id) : 0; },
   // Veteranía de los neutrales del capítulo en juego (arma / armadura); 0 fuera de Campaña y en el tutorial.
   foeBonus(id) { if (!this.active || !this.run) return 0; const ch = this.ch(this.run.n); return (ch && ch.foe && ch.foe[id]) || 0; },
-  popLimit() { return CAMPAIGN_BASE_POP + this.upLevel("pop"); },
+  popLimit() { return CAMPAIGN_BASE_POP + this.upLevel("pop") + this._gb("pop"); },
   gnomeCap() { return CAMPAIGN_BASE_CARRY + this.upLevel("carga"); },
   canPay(cost) { return (this.s.pts || 0) >= (cost.p || 0) && CAMPAIGN_RES.every((r) => (this.s.res[r] || 0) >= (cost[r] || 0)); },
   // Campamentos eliminados en la MEJOR partida de ese capítulo (no se acumula entre intentos).
@@ -369,11 +371,13 @@ const Campaign = {
     const tile = (ic, val, lb, cls) => `<span class="cmp-tile${cls ? " " + cls : ""}"><i class="ph-fill ${ic}"></i><b>${val}</b><small>${lb}</small></span>`;
     const tiles = sel.boss ? (CampaignBoss.ready() ? `<div class="cmp-tiles">${tile("ph-skull", GNOMOGRO_MAX_HP, t("cmp_boss_t_hp"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-sparkle", CAMPAIGN_BOSS.fairyUnits, t("cmp_boss_t_fairy"))}</div>` : CampaignBoss.reqHtml()) : `<div class="cmp-tiles">${tile("ph-users-three", sel.goal, t("cmp_stat_gnomes"))}${tile("ph-hammer", campaignChapterGnomes(sel) - this.remaining(sel.n) + "/" + campaignChapterGnomes(sel), t("cmp_stat_stamped"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-tent", this.campsBest(sel.n) + "/" + sel.camps, t("cmp_stat_camps"))}${sel.foe && sel.foe.arma ? tile("ph-sword", "+" + sel.foe.arma, t("cmp_stat_foeatk"), "cmp-tile--foe") : ""}${sel.foe && sel.foe.armadura ? tile("ph-shield", "+" + sel.foe.armadura, t("cmp_stat_foedef"), "cmp-tile--foe") : ""}</div>`;
     const stars = sel.boss || !this.unlocked(sel.n) ? "" : this._starsHtml(sel.n, "cmp-strip__stars");
+    const gearChips = typeof CampaignGear !== "undefined" && (sel.boss ? CampaignBoss.ready() : this.unlocked(sel.n)) ? CampaignGear.stripHtml() : "";
     const nav = (d, ic) => `<button type="button" class="cmp-nav cmp-nav--${d < 0 ? "prev" : "next"}" data-nav="${d}" ${(d < 0 && sel.n <= 1) || (d > 0 && sel.n >= CAMPAIGN_CHAPTERS.length) ? "disabled" : ""} aria-label="${d < 0 ? "‹" : "›"}"><i class="ph-fill ${ic}"></i></button>`;
     return `<div class="cmp-strip__body">
       ${nav(-1, "ph-caret-left")}${nav(1, "ph-caret-right")}
       <div class="cmp-strip__id"><div class="cmp-strip__kicker">${t("cmp_chapter", { n: sel.n })}</div><div class="cmp-strip__name">${t("cmp_ch" + sel.n).replace(/^[^·]*· /, "")}</div>${stars}${this.bestScore(sel.n) > 0 && !sel.boss ? `<div class="cmp-strip__best"><i class="ph-fill ph-trophy"></i> ${t("cmp_best")} <b>${this.bestScore(sel.n)}</b></div>` : ""}</div>
       ${tiles}
+      ${gearChips}
       <div class="cmp-strip__act">${action}</div>
       ${status ? `<p class="cmp-strip__status">${status}</p>` : ""}${sel.boss || !this.unlocked(sel.n) ? "" : `<p class="cmp-strip__hint">${t("cmp_star_hint")}</p>`}
     </div>`;
@@ -391,6 +395,7 @@ const Campaign = {
     this._centerOnSel(true);
   },
   _bindStrip(strip) {
+    if (typeof CampaignGear !== "undefined") CampaignGear.bindStrip(strip);
     const pb = strip.querySelector("[data-play]");
     if (pb) pb.addEventListener("click", () => { this._click(); this.play(+pb.dataset.play); });
     strip.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => { this._click(); this._selectChapter(Math.max(1, Math.min(CAMPAIGN_CHAPTERS.length, (this.sel || 1) + (+b.dataset.nav)))); }));
@@ -429,13 +434,13 @@ const Campaign = {
       <h3 class="camp-sec__h"><i class="ph-fill ${c.icon}"></i><span>${t("cmp_cat_" + c.id)}</span></h3>
       <div class="camp-grid">${CAMPAIGN_UPGRADES.filter((u) => u.cat === c.id).map(upCard).join("")}</div></section>`).join("");
 
-    const tab = this.tab === "up" ? "up" : "map";
+    const tab = this.tab === "up" ? "up" : this.tab === "gear" && typeof CampaignGear !== "undefined" ? "gear" : "map";
     const res = CAMPAIGN_RES.map((r) => `<span class="camp-chip"><img src="${CAMPAIGN_RES_ICON[r]}" alt=""><b>${this.s.res[r] || 0}</b></span>`).join("");
-    const tabs = [["map", "ph-map-trifold", t("cmp_tab_map"), ""], ["up", "ph-hammer", t("cmp_tab_up"), ""]]
+    const tabs = [["map", "ph-map-trifold", t("cmp_tab_map"), ""], ["up", "ph-hammer", t("cmp_tab_up"), ""]].concat(typeof CampaignGear !== "undefined" ? [["gear", "ph-medal", t("cmp_tab_gear"), ""]] : [])
       .map(([id, ic, lb, sm]) => `<button type="button" class="camp-tab${tab === id ? " camp-tab--on" : ""}" data-tab="${id}"><i class="ph-fill ${ic}"></i><span>${lb}</span>${sm ? `<small>${sm}</small>` : ""}</button>`).join("");
     const pane = tab === "map"
       ? `<div class="camp-pane camp-pane--map">${nodes}<div class="p5-banner cmp-strip" id="cmp-strip">${this._stripHtml(sel)}</div></div>`
-      : `<div class="camp-pane camp-pane--up">${upCards}</div>`;
+      : tab === "gear" ? `<div class="camp-pane camp-pane--gear">${CampaignGear.paneHtml()}</div>` : `<div class="camp-pane camp-pane--up">${upCards}</div>`;
     root.innerHTML = `
       <div class="camp-top"><span class="camp-chip"><i class="ph-fill ph-users-three"></i> <span class="camp-chip__lb">${t("cmp_gnomes")}</span> <b>${this.s.gnomes}</b></span><span class="camp-chip camp-chip--pts"><img src="${CAMPAIGN_PTS_ICON}" alt=""><b>${this.s.pts || 0}</b></span>${res}</div>
       <div class="camp-tabs">${tabs}</div>
@@ -448,6 +453,7 @@ const Campaign = {
     const strip0 = root.querySelector("#cmp-strip");
     if (strip0) this._bindStrip(strip0);
     root.querySelectorAll("[data-buy]").forEach((b) => b.addEventListener("click", () => this.buy(b.dataset.buy)));
+    if (typeof CampaignGear !== "undefined") CampaignGear.bind(root);
     if (tab === "map") requestAnimationFrame(() => this._centerOnSel(false));
     if (!this._bossPre) this._bossPre = CampaignBoss.preload();
     if (tab === "map") CampaignBoss.maybeUnlock(); // candado del jefe: rebota, se abre y desaparece (una sola vez)
@@ -486,6 +492,7 @@ const Campaign = {
     const left = this.remaining(n), had = (this.s.got && this.s.got[n]) || 0;
     const goal = this.s.done[n] ? Math.min(ch.goal, left) : Math.max(1, Math.min(ch.goal - had, left));
     this.run = { n, goal, total: left, maxTurns: campaignTurnLimit(ch) + 2 * this.upLevel("turnos"), delivered: 0, kills: 0, over: false, warnedNone: false, warnedDone: false, spawned: 0, depleted: left <= 0 };
+    this.run.maxTurns += this._gb("turnos"); // Arena del tiempo (talismán de Hada)
     if (ch.boss) Object.assign(this.run, { goal: 1, boss: true, warnedNone: true, depleted: !!this.s.done[n] }); // jefe: se vence una sola vez con premio
     this._camps = [];
     if (typeof matchDraft !== "undefined") matchDraft.modeId = "campaign";
@@ -539,7 +546,7 @@ const Campaign = {
     this._setupObelisk(ob);
 
     // Puntos de partida (no se extraen) y una unidad básica junto al Obelisco.
-    if (typeof Glory !== "undefined") { Glory.points.player = 0; Glory.addNow("player", CAMPAIGN_START_GLORY + 2 * this.upLevel("prov")); }
+    if (typeof Glory !== "undefined") { Glory.points.player = 0; Glory.addNow("player", CAMPAIGN_START_GLORY + 2 * this.upLevel("prov") + this._gb("start")); }
     this.run.startPts = (typeof Glory !== "undefined" && Glory.points && Glory.points.player) || 0; // fondos de partida: se devuelven, no se extraen
     if (ch.boss) { // el jefe tiene su propia preparación (js/campaign-boss.js)
       CampaignBoss.setup(size, ob);
@@ -646,6 +653,8 @@ const Campaign = {
     if (!this._hud) { this._hud = document.createElement("div"); this._hud.className = "camp-hud"; document.body.appendChild(this._hud); }
     this._hud.style.display = "flex";
     this._refreshHud();
+    clearInterval(this._hudT); // el chip de botín en juego sigue lo que recoges
+    this._hudT = setInterval(() => { if (this.run && !this.run.over && this._hud && this._hud.style.display !== "none") this._refreshHud(); }, 700);
   },
   _refreshHud() {
     if (!this._hud || !this.run) return;
@@ -655,7 +664,7 @@ const Campaign = {
     const og = r.boss && typeof GnomOgro !== "undefined" ? GnomOgro.current : null;
     const first = r.boss ? `<span class="camp-hud__item${og ? "" : " camp-hud__item--dim"}"><i class="ph-fill ph-skull"></i> ${this.t("cmp_hud_boss", { a: og ? og.hp : (r.over ? 0 : GNOMOGRO_MAX_HP), b: GNOMOGRO_MAX_HP })}</span>` : `<span class="camp-hud__item"><i class="ph-fill ph-users-three"></i> ${this.t("cmp_hud", { a: r.delivered, b: r.goal })}</span>`;
     this._hud.innerHTML = first +
-      (r.maxTurns ? `<span class="camp-hud__item${left <= 3 && r.delivered < r.goal ? " camp-hud__item--warn" : ""}"><i class="ph-fill ph-hourglass-medium"></i> ${this.t("cmp_hud_turns", { a: left })}</span>` : "");
+      (r.maxTurns ? `<span class="camp-hud__item${left <= 3 && r.delivered < r.goal ? " camp-hud__item--warn" : ""}"><i class="ph-fill ph-hourglass-medium"></i> ${this.t("cmp_hud_turns", { a: left })}</span>` : "") + (typeof CampaignGear !== "undefined" ? CampaignGear.hudHtml() : "");
   },
   _bump() { if (!this._hud) return; this._hud.classList.remove("camp-hud--bump"); void this._hud.offsetWidth; this._hud.classList.add("camp-hud--bump"); },
   _bannerRed(txt) { if (typeof Banners !== "undefined") Banners.text(txt, 1, "red"); else this._banner(txt); },
@@ -668,11 +677,13 @@ const Campaign = {
     if (!run || run.over || unit.team !== "enemy") return;
     run.kills++;
     if (typeof UnitXP !== "undefined") UnitXP.onKill(unit.lastHitBy); // XP para quien dio el golpe final
-    if (typeof Glory !== "undefined") Glory.addNow("player", CAMPAIGN_KILL_POINTS + this.upLevel("cazador"));
+    if (typeof Glory !== "undefined") Glory.addNow("player", CAMPAIGN_KILL_POINTS + this.upLevel("cazador") + this._gb("cazador"));
+    if (typeof CampaignGear !== "undefined") CampaignGear.onKill(unit);
     this._camps.forEach((camp) => {
       if (camp.open) return;
       if (camp.guards.every((id) => !Units.list.some((u) => u.id === id))) {
         camp.open = true;
+        if (typeof CampaignGear !== "undefined") CampaignGear.onCamp(camp);
         camp.gnomes.forEach((g) => this._openCage(g));
         this._banner(this.t("cmp_free"));
         if (typeof SFX !== "undefined" && SFX.passSuccess) SFX.passSuccess();
@@ -688,6 +699,7 @@ const Campaign = {
     if (typeof UnitXP !== "undefined") UnitXP.addXp(unit, UNITXP_STAMP); // XP para quien llevó el gnomo
     if (typeof SFX !== "undefined" && SFX.stampScore) { try { SFX.stampScore(); } catch (e) {} }
     if (pts > 0 && typeof Glory !== "undefined") Glory.addFlying("player", pts, unit.el);
+    if (typeof CampaignGear !== "undefined") CampaignGear.onStamp(unit);
     if (run.boss) return;
     this._refreshHud(); this._bump();
     if (run.delivered >= run.goal && !run.warnedDone) { run.warnedDone = true; this._banner(this.t("cmp_done_banner")); }
@@ -876,13 +888,15 @@ const Campaign = {
     if (rescued) Fairy.lose(); // al extraer, el hada se va y la unidad pierde el bonus
     const got = {};
     const lvB = this.upLevel("botin"), lvP = this.upLevel("prorroga"), lvS = this.upLevel("seguro");
+    const saveR = Math.min(0.75, 0.2 * lvS + (typeof CampaignGear !== "undefined" ? CampaignGear.saveRate() : 0)); // Red de seguridad + Paracaídas, con tope
+    r.saveR = saveR;
     CAMPAIGN_RES.forEach((k) => {
       const n = (Resources.counts && Resources.counts[k]) || 0;
-      got[k] = fallen ? Math.floor(n * 0.2 * lvS) : timeout ? Math.floor(n * 0.1 * lvP) : (n > 0 ? n + lvB : 0);
+      got[k] = fallen ? Math.floor(n * saveR) : timeout ? Math.floor(n * 0.1 * lvP) : (n > 0 ? n + lvB : 0);
     });
     // Puntos sobrantes de la partida: también se extraen (con las mismas reglas de prórroga y red de seguridad que los recursos).
     const leftPts = this.netPts();
-    got.pts = fallen ? Math.floor(leftPts * 0.2 * lvS) : timeout ? Math.floor(leftPts * 0.1 * lvP) : leftPts;
+    got.pts = fallen ? Math.floor(leftPts * saveR) : timeout ? Math.floor(leftPts * 0.1 * lvP) : leftPts;
     if (killed && !r.depleted) CAMPAIGN_RES.forEach((k) => { got[k] += CAMPAIGN_BOSS.reward; }); // premio de la primera victoria sobre el jefe
     // Nivel agotado (ya no quedan gnomos): se puede jugar, pero no da botín.
     if (r.depleted) { got.pts = 0; CAMPAIGN_RES.forEach((k) => { got[k] = 0; }); }
@@ -902,6 +916,9 @@ const Campaign = {
       const n = Math.min(r.delivered, this.remaining(r.n));
       this.s.gnomes += n;
       this.s.got[r.n] = ((this.s.got && this.s.got[r.n]) || 0) + n; // los gnomos estampados no vuelven a aparecer en este capítulo
+    } else if (fallen && !boss && typeof CampaignGear !== "undefined" && CampaignGear.keepGnomes()) { // Paracaídas nivel 3: te quedas con la mitad de los estampados
+      const n = Math.min(Math.floor(r.delivered / 2), this.remaining(r.n));
+      if (n > 0) { this.s.gnomes += n; this.s.got[r.n] = ((this.s.got && this.s.got[r.n]) || 0) + n; r.keptGnomes = n; }
     }
     CAMPAIGN_RES.forEach((k) => { this.s.res[k] += got[k]; this.s.earnedRes += got[k]; });
     if (completed) this.s.done[r.n] = true;
@@ -933,9 +950,10 @@ const Campaign = {
     ov.className = "camp-result";
     const bad = fallen || timeout;
     const maxCamps = (this.ch(r.n) || {}).camps || 0;
-    const fairyNote = bonus ? this.t("cmp_fairy_bonus") : newFairy ? this.t("cmp_fairy_saved") : "";
-    const note = boss && completed ? this.t(again ? "cmp_res_boss_again" : "cmp_res_boss_note") : fairyNote ? fairyNote : fallen ? (this.upLevel("seguro") ? this.t("cmp_res_ins", { p: 20 * this.upLevel("seguro") }) : this.t("cmp_res_half"))
+    const fairyNote = bonus ? this.t("cmp_fairy_bonus") : newFairy ? this.t("cmp_fairy_saved") + (typeof CampaignGear !== "undefined" && CampaignGear.def("hada" + r.n) ? " " + this.t("cmp_g_unlock", { name: this.t("cmp_g_hada" + r.n + "_n") }) : "") : "";
+    const note0 = boss && completed ? this.t(again ? "cmp_res_boss_again" : "cmp_res_boss_note") : fairyNote ? fairyNote : fallen ? ((r.saveR || 0) > 0 ? this.t("cmp_res_ins", { p: Math.round(r.saveR * 100) }) : this.t("cmp_res_half"))
       : timeout ? (this.upLevel("prorroga") ? this.t("cmp_res_tprc", { p: 10 * this.upLevel("prorroga") }) : this.t("cmp_res_timeup")) : "";
+    const note = (note0 + (r.keptGnomes ? " " + this.t("cmp_g_kept", { n: r.keptGnomes }) : "")).trim();
     const row = (icon, label, val, small, i) => `<div class="res-row${bad ? " res-row--bad" : ""}" style="animation-delay:${0.1 + i * 0.12}s"><i class="ph-fill ${icon}"></i><span class="res-row__label">${label}</span><span class="res-row__val">${val}${small ? `<small> / ${small}</small>` : ""}</span></div>`;
     const loot = [[CAMPAIGN_PTS_ICON, got.pts || 0]].concat(CAMPAIGN_RES.map((k) => [CAMPAIGN_RES_ICON[k], got[k] || 0]));
     const lost = loot.every((x) => !x[1]);
@@ -945,6 +963,7 @@ const Campaign = {
       <div class="res-rows">${boss ? `${row("ph-skull", this.t("cmp_res_boss_k"), completed ? "✔" : "✘", 0, 0)}${row("ph-hourglass-medium", this.t("cmp_res_boss_t"), Math.min((typeof Turns !== "undefined" && Turns.roundNumber) || 1, r.maxTurns || 99), r.maxTurns || 0, 1)}` : `${row("ph-flag-banner", this.t("cmp_res_g"), r.delivered, r.goal, 0)}${row("ph-skull", this.t("cmp_res_k"), r.kills, 0, 1)}${row("ph-tent", this.t("cmp_stat_camps"), r.campsCleared || 0, maxCamps, 2)}`}</div>
       <div class="res-loot-h">${this.t(lost && bad ? "cmp_res_lost" : "cmp_res_loot")}</div>
       <div class="res-loot">${loot.map((x, i) => `<div class="res-tile${x[1] ? "" : " res-tile--zero"}" style="animation-delay:${0.5 + i * 0.09}s"><img src="${x[0]}" alt=""><b>+${x[1]}</b></div>`).join("")}</div>
+      ${typeof CampaignGear !== "undefined" ? CampaignGear.goalHtml("res") : ""}
       ${note ? `<p class="res-note${fairyNote ? " res-note--fairy" : ""}">${note}</p>` : ""}
       <div class="res-foot"><button type="button" class="p5-banner p5-banner--action res-go"><span class="p5-banner__label"><i class="ph-fill ph-map-trifold"></i> ${this.t("cmp_back_map")}</span></button></div></div></div>`;
     document.body.appendChild(ov);
@@ -969,6 +988,7 @@ const Campaign = {
     if (typeof Fairy !== "undefined") Fairy.resetAll();
     this._tempo(1);
     if (this._hud) this._hud.style.display = "none";
+    clearInterval(this._hudT);
     ["_askEl", "_resultEl"].forEach((k) => { if (this[k]) { this[k].remove(); this[k] = null; } });
     if (typeof Obelisks !== "undefined") Obelisks.gameOver = false;
     this._camps = [];
