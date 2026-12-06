@@ -78,7 +78,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
 
 (function registerCampStrings() {
   const es = {
-    cmp_tab_camp: "CAMPAMENTO", cc_back: "Volver", cc_go: "SALIR A LA BATALLA", cc_close: "Cerrar", cc_sum_t: "{a}/{b} talismanes", cc_sum_p: "{a}/{b} pociones", cc_sum_h: "{n} herida(s)",
+    cmp_tab_camp: "CAMPAMENTO", cc_back: "Volver", cc_go: "JUGAR", cc_close: "Cerrar", cc_sum_t: "{a}/{b} talismanes", cc_sum_p: "{a}/{b} pociones", cc_sum_h: "{n} herida(s)",
     cc_fogata: "Fogata", cc_forja: "Forja", cc_sastreria: "Sastrería", cc_alquimia: "Alquimia",
     cc_fogata_d: "El corazón del campamento: tiempo, provisiones y nuevos reclutas.", cc_forja_d: "Armas y armaduras: mejoras para siempre.", cc_sastreria_d: "Sacos de dormir, mochilas y estandartes.", cc_alquimia_d: "Pociones que duran unos turnos al empezar la fase.",
     cc_unbuilt: "Sin construir", cc_build: "Construir", cc_build_t: "Construir {n}", cc_build_d: "Se levanta en un momento y siempre estará en tu campamento.", cc_build_p: "Construye este puesto con recursos para empezar a usarlo.",
@@ -105,7 +105,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_loot_mats: "Materiales", cc_roster_lost: "Tu plantilla se ha perdido con la caída.", cc_roster_kept: "Tu plantilla descansa en el campamento.",
   };
   const en = {
-    cmp_tab_camp: "CAMP", cc_back: "Back", cc_go: "GO TO BATTLE", cc_close: "Close", cc_sum_t: "{a}/{b} talismans", cc_sum_p: "{a}/{b} potions", cc_sum_h: "{n} wounded",
+    cmp_tab_camp: "CAMP", cc_back: "Back", cc_go: "PLAY", cc_close: "Close", cc_sum_t: "{a}/{b} talismans", cc_sum_p: "{a}/{b} potions", cc_sum_h: "{n} wounded",
     cc_fogata: "Campfire", cc_forja: "Forge", cc_sastreria: "Tailor", cc_alquimia: "Alchemy",
     cc_fogata_d: "The heart of the camp: talismans, time and supplies.", cc_forja_d: "Weapons and armor: upgrades forever.", cc_sastreria_d: "Sleeping bags, backpacks and banners.", cc_alquimia_d: "Potions that last a few turns when a level starts.",
     cc_unbuilt: "Not built", cc_build: "Build", cc_build_t: "Build {n}", cc_build_d: "It goes up in a moment and will always be in your camp.", cc_build_p: "Build this station with resources to start using it.",

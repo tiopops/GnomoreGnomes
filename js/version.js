@@ -17,6 +17,7 @@ const GG_VERSION = "v.001714";
 const GG_CHANGELOG = [
   { v: "v.001714", date: "06/12/2026", title: "Campaña: el Campamento", items: [
       "Los indicadores de la partida (gnomos estampados y turnos restantes) y cualquier icono sin texto ahora dicen qué son al pasar el ratón por encima",
+      "El botón del campamento ahora se llama JUGAR",
       "Caras de los neutrales (rastreador, jabato lanudo, araña tejetrampas y rompeobeliscos) centradas en el círculo de información; cara del trazaflechas reajustada",
       "Los materiales que sueltan los neutrales (lana, seda, fibraespora, colmillos) ahora aparecen en la mochila con su cantidad y ocupan hueco",
       "Al pasar el ratón por la mira de un enemigo atacable aparece el cursor de ataque (y su halo) igual que sobre el sprite",
