@@ -230,10 +230,19 @@ const Campaign = {
     const s = this.s;
     return !!(s && (s.gnomes > 0 || s.pts > 0 || s.earnedRes > 0 || s.seenTut || Object.keys(s.done).length || Object.keys(s.up).length || CAMPAIGN_RES.some((k) => s.res[k] > 0)));
   },
+  // Herramienta de pruebas: abrir el juego con ?recursos99 sube a 99 (como mínimo) todos los recursos, materiales y puntos.
+  _cheat99() {
+    if (!/(?:^|[?&])recursos99(?:=|&|$)/.test(location.search) || !this.s) return;
+    CAMPAIGN_RES.forEach((k) => { this.s.res[k] = Math.max(99, this.s.res[k] || 0); });
+    CAMPAIGN_MATS.forEach((k) => { this.s.up["m_" + k] = Math.max(99, this.s.up["m_" + k] || 0); });
+    this.s.pts = Math.max(99, this.s.pts || 0);
+    this.persist();
+  },
   load() {
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(this._key()) || "null"); } catch (e) {}
     this.s = this._norm(raw);
+    this._cheat99();
     this._pull();
   },
   // Base de datos (Firestore): campaign/{uid}. Gana la copia más reciente (t); sin red o sin sesión sigue en este navegador.
@@ -247,6 +256,7 @@ const Campaign = {
         const r = this._norm(snap.data());
         if (r.t >= (this.s.t || 0)) {
           this.s = r;
+          this._cheat99();
           try { localStorage.setItem(this._key(), JSON.stringify(this.s)); } catch (e) {}
           this.render();
         } else this._push();
