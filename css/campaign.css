@@ -830,3 +830,12 @@
 /* capítulo superado: solo el check gris directamente sobre el cuadro amarillo (sin recuadro interior) */
 .cmp-badge--done { color: #5a5368; font-size: 1.35rem; }
 .cmp-badge--done i { background: none; border: 0; padding: 0; box-shadow: none; color: inherit; }
+
+/* recursos: solo en CAMPAMENTO, bajo las pestañas; en móvil, cuadrícula ordenada de 4 columnas */
+.camp-top { margin: 2px 0 4px; }
+@media (max-width: 640px) {
+  #screen-campaign .camp-top { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; }
+  #screen-campaign .camp-top .camp-chip { flex: 0 0 calc(25% - 5px); box-sizing: border-box; justify-content: center; padding: 6px 4px; gap: 6px; font-size: .85rem; min-width: 0; }
+  #screen-campaign .camp-top .camp-chip img { width: 22px; height: 22px; }
+  #screen-campaign .camp-top .camp-chip b { font-size: 1.05rem; }
+}

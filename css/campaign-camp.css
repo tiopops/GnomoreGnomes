@@ -66,7 +66,7 @@
 .cc-sum__bad, .cc-sum__bad i { color: #ff7a6a !important; }
 .cc-go { --p5-tone: #ffcf3d; padding: 12px 40px; font-size: 1.2rem; min-width: min(100%, 320px); border: none; font-family: inherit; }
 .cc-go .p5-banner__label { color: #111; text-shadow: none; display: inline-flex; align-items: center; gap: 10px; }
-#camp-root .camp-top { scroll-margin-top: 78px; }
+#camp-root .camp-tabs { scroll-margin-top: 78px; }
 
 /* Chips de recursos */
 .cc-chip { cursor: var(--cursor-pointer, pointer); font-family: "Russo One", sans-serif; }
@@ -165,3 +165,4 @@
 .cc { --ccs: 14px; }
 .cc-panel { padding-right: calc(var(--ccs) + 4px); box-sizing: border-box; }
 .cc-scene[data-lay=port] .cc-panel { padding-right: calc(var(--ccs) + 4px); }
+.cc-scene[data-lay=port] .cc-hint { font-size: .7rem; padding: 2px 6px; gap: 3px; border-width: 2px; }

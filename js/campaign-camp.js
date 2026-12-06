@@ -356,7 +356,7 @@ const CampaignCamp = {
     if (this.sel) { this._panelOpen(true); }
     if (!this._seen) { // al abrir la pestaña: sube hasta los recursos para que se vea todo el campamento a la vez
       this._seen = true;
-      requestAnimationFrame(() => { if (!sc.isConnected) return; if (window.matchMedia("(max-height: 520px)").matches) sc.scrollIntoView({ block: "center" }); else { const top = root.querySelector(".camp-top"); if (top) top.scrollIntoView({ block: "start" }); } });
+      requestAnimationFrame(() => { if (!sc.isConnected) return; if (window.matchMedia("(max-height: 520px)").matches) sc.scrollIntoView({ block: "center" }); else { const top = root.querySelector(".camp-tabs"); if (top) top.scrollIntoView({ block: "start" }); } });
     }
   },
   refresh() { Campaign.render(); },
