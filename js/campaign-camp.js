@@ -125,13 +125,13 @@ const CampaignCamp = {
   // Fila "objeto equipado" para la ficha de unidad durante la partida (js/unitinfo.js).
   itemRow(u) {
     if (!u || u.team !== "player" || !Campaign.active) return "";
-    const t = (k, v) => this.t(k, v), C = CampaignCraft, row = (ic, n, d) => `<div class="cc-item cc-item--game"><span class="cc-item__ic"><i class="ph-fill ${ic}"></i></span><div class="cc-item__tx"><b>${n}</b><small>${d}</small></div></div>`;
+    const t = (k, v) => this.t(k, v), C = CampaignCraft, row = (ic, n, d) => `<div class="cc-item cc-item--game"><span class="cc-item__ic${ic.startsWith("<") ? " cc-item__ic--img" : ""}">${ic.startsWith("<") ? ic : `<i class="ph-fill ${ic}"></i>`}</span><div class="cc-item__tx"><b>${n}</b><small>${d}</small></div></div>`;
     let h = "";
     const g = u.gearCode && C.byCode(u.gearCode);
-    if (g) h += row(g.icon, C.name(g), C.desc(g, u.gearLv || 1) + " · " + t("cr_dur_left", { n: u.gearDur || 1 }));
-    if (u.antidote > 0) { const d = C.def("antidoto"); h += row(d.icon, C.name(d), C.desc(d, u.antidote)); }
+    if (g) h += row(C.ic(g), C.name(g), C.desc(g, u.gearLv || 1) + " · " + t("cr_dur_left", { n: u.gearDur || 1 }));
+    if (u.antidote > 0) { const d = C.def("antidoto"); h += row(C.ic(d), C.name(d), C.desc(d, u.antidote)); }
     const round = (typeof Turns !== "undefined" && Turns.roundNumber) || 1;
-    (u.pots || []).filter((p) => round <= p.until).forEach((p) => { const d = C.def({ fuerza: "furia", movimiento: "vigor", agilidad: "reflejos", percepcion: "ojo" }[p.stat]); if (d) h += row(d.icon, C.name(d), C.desc(d, p.mag)); });
+    (u.pots || []).filter((p) => round <= p.until).forEach((p) => { const d = C.def({ fuerza: "furia", movimiento: "vigor", agilidad: "reflejos", percepcion: "ojo" }[p.stat]); if (d) h += row(C.ic(d), C.name(d), C.desc(d, p.mag)); });
     return h;
   },
   gearBonus(unit, stat) { return CampaignCraft.gearBonus(unit, stat); },
@@ -353,7 +353,7 @@ const CampaignCamp = {
   },
   refresh() { Campaign.render(); },
   // Imágenes que se precargan al abrir la campaña: nada aparece de golpe al entrar al campamento.
-  preloadList() { return Object.values(CAMP_IMG).concat(Object.values(CAMPAIGN_MAT_ICON).map((d) => d.img), this._allTypes().map((k) => UNIT_TYPES[k].spriteUrl)); },
+  preloadList() { return (typeof CampaignCraft !== "undefined" ? CampaignCraft.preloadList() : []).concat(Object.values(CAMP_IMG).concat(Object.values(CAMPAIGN_MAT_ICON).map((d) => d.img), this._allTypes().map((k) => UNIT_TYPES[k].spriteUrl))); },
   // Subir de nivel un puesto: el sprite rebota (se agacha, salta y asienta), el número romano da un saltito y sale un chorro de partículas planas hacia arriba.
   _flash(st) {
     // dos fotogramas: el ResizeObserver de bind() repinta el mundo en el primero y dejaría el rebote en un elemento ya tirado
@@ -501,8 +501,8 @@ const CampaignCamp = {
   },
   _sw() { return `<div class="cc-sw">${CAMP_ORDER.map((k) => `<button type="button" data-cc-sw="${k}" class="${this.sel === k ? "on" : ""}${this.lv(k) ? "" : " dim"}" aria-label="${this.t("cc_" + k)}"><i class="ph-fill ${CAMP_STATIONS[k].icon}"></i><span>${this.t("cc_" + k)}</span></button>`).join("")}</div>`; },
   _pips(l, m) { return `<span class="camp-pips">${Array.from({ length: m }, (_, i) => `<i class="camp-pip${i < l ? " camp-pip--on" : ""}"></i>`).join("")}</span>`; },
-  _card({ icon, acc, n, d, nx, foot, lock, on, img }) {
-    return `<div class="camp-card camp-card--rel cc-card${on ? " camp-card--on" : ""}${lock ? " cc-card--lock" : ""}" style="--acc:${acc || "#ffcf3f"}"><div class="camp-card__head"><span class="camp-card__badge"><i class="ph-fill ${icon} camp-card__icon"></i></span><div class="camp-card__txt"><b>${n}</b><span>${d}</span>${nx ? `<span class="gear-next"><b>${this.t("cc_next")}:</b> ${nx}</span>` : ""}</div></div>${foot ? `<div class="camp-card__foot">${foot}</div>` : ""}</div>`;
+  _card({ icon, ic, acc, n, d, nx, foot, lock, on, img }) {
+    return `<div class="camp-card camp-card--rel cc-card${on ? " camp-card--on" : ""}${lock ? " cc-card--lock" : ""}" style="--acc:${acc || "#ffcf3f"}"><div class="camp-card__head"><span class="camp-card__badge${ic ? " camp-card__badge--img" : ""}">${ic || `<i class="ph-fill ${icon} camp-card__icon"></i>`}</span><div class="camp-card__txt"><b>${n}</b><span>${d}</span>${nx ? `<span class="gear-next"><b>${this.t("cc_next")}:</b> ${nx}</span>` : ""}</div></div>${foot ? `<div class="camp-card__foot">${foot}</div>` : ""}</div>`;
   },
   _btn(label, attrs, dis, cls) { return `<button type="button" class="camp-up__buy ${cls || ""}" ${attrs} ${dis ? "disabled" : ""}>${label}</button>`; },
   _panel() {
@@ -556,7 +556,7 @@ const CampaignCamp = {
   },
   _rowFor(e, extra) {
     const C = CampaignCraft, d = C.byCode(e.c), t = (k, v) => this.t(k, v);
-    return `<div class="cc-item"><span class="cc-item__ic"><i class="ph-fill ${d.icon}"></i></span><div class="cc-item__tx"><b>${C.name(d)} <small class="cc-lvt">${t("cr_lvl", { n: e.l })}</small></b><small>${C.desc(d, e.l)}${d.kind === "gear" ? " · " + t("cr_dur_left", { n: e.u }) : ""}</small></div>${extra || ""}</div>`;
+    return `<div class="cc-item"><span class="cc-item__ic${d.img ? " cc-item__ic--img" : ""}">${C.ic(d)}</span><div class="cc-item__tx"><b>${C.name(d)} <small class="cc-lvt">${t("cr_lvl", { n: e.l })}</small></b><small>${C.desc(d, e.l)}${d.kind === "gear" ? " · " + t("cr_dur_left", { n: e.u }) : ""}</small></div>${extra || ""}</div>`;
   },
   // Reserva: lo fabricado espera aquí hasta que se equipa a una unidad.
   _reserveHtml() {
@@ -568,7 +568,7 @@ const CampaignCamp = {
     const full = C.reserveFull();
     return this._reserveHtml() + `<h4 class="cc-h"><i class="ph-fill ${st === "alquimia" ? "ph-flask" : st === "forja" ? "ph-sword" : "ph-scarf"}"></i> ${t("cc_h_" + st)} · ${t("cr_lvl", { n: lv })}</h4>` + C.DEFS.filter((d) => d.st === st).map((d) => {
       const cost = C.cost(d, lv);
-      return this._card({ icon: d.icon, acc: d.kind === "pot" ? "#c58bff" : "#e08a3c", n: C.name(d), d: C.desc(d, lv) + (d.kind === "gear" ? `<br><small>${t("cr_dur", { n: C.uses(lv) })}</small>` : ""),
+      return this._card({ icon: d.icon, ic: d.img ? C.ic(d) : "", acc: d.kind === "pot" ? "#c58bff" : "#e08a3c", n: C.name(d), d: C.desc(d, lv) + (d.kind === "gear" ? `<br><small>${t("cr_dur", { n: C.uses(lv) })}</small>` : ""),
         foot: `<span class="camp-costs">${Campaign._costHtml(cost)}</span>${this._btn(`<i class="ph-fill ph-hammer"></i> ${t("cr_craft")}`, `data-cr-craft="${d.id}"`, !Campaign.canPay(cost))}` });
     }).join("");
   },
@@ -577,8 +577,8 @@ const CampaignCamp = {
     const C = CampaignCraft, t = (k, v) => this.t(k, v), y = C.gemYield(lv);
     const owned = (g) => { let n = 0; C.PERPETUAL.forEach((id) => { if (C.TAL[id].gems.includes(g) && Campaign.upLevel(id) > 0) n++; }); if (typeof GEAR_DEFS !== "undefined") GEAR_DEFS.forEach((d) => { if (C.TAL[d.id] && C.TAL[d.id].gems.includes(g) && CampaignGear.level(d.id) > 0) n++; }); return n; };
     return `<h4 class="cc-h"><i class="ph-fill ph-diamond"></i> ${t("cr_gems")}</h4><p class="cc-note">${t("cr_gems_d")} ${t("cr_gem_yield", { n: y })}</p>`
-      + `<div class="cc-gems">${C.GEMS.map((g) => `<span class="cc-gem" style="--gc:${g.c}" data-tip="${t("cr_gem_" + g.id)}"><i class="ph-fill ph-diamond"></i><b>${C.gem(g.id)}</b><small>${owned(g.id)}</small></span>`).join("")}</div>`
-      + C.GEMS.map((g) => this._card({ icon: "ph-diamond", acc: g.c, n: t("cr_gem_" + g.id), d: t("cr_have", { n: C.gem(g.id) }), foot: `<span class="camp-costs">${Campaign._costHtml(g.cost)}</span>${this._btn(`<i class="ph-fill ph-fire"></i> ${t("cr_melt")} ×${y}`, `data-cr-melt="${g.id}"`, !Campaign.canPay(g.cost) || C.gem(g.id) >= 99)}` })).join("");
+      + `<div class="cc-gems">${C.GEMS.map((g) => `<span class="cc-gem" style="--gc:${g.c}" data-tip="${t("cr_gem_" + g.id)}">${C.ic(g, "cr-ic--sm")}<b>${C.gem(g.id)}</b><small>${owned(g.id)}</small></span>`).join("")}</div>`
+      + C.GEMS.map((g) => this._card({ icon: "ph-diamond", ic: C.ic(g), acc: g.c, n: t("cr_gem_" + g.id), d: t("cr_have", { n: C.gem(g.id) }), foot: `<span class="camp-costs">${Campaign._costHtml(g.cost)}</span>${this._btn(`<i class="ph-fill ph-fire"></i> ${t("cr_melt")} ×${y}`, `data-cr-melt="${g.id}"`, !Campaign.canPay(g.cost) || C.gem(g.id) >= 99)}` })).join("");
   },
   _talHtml() {
     if (typeof CampaignGear === "undefined") return "";
@@ -611,7 +611,7 @@ const CampaignCamp = {
     const C = CampaignCraft, res = C.reserve();
     const cur = r.item ? this._rowFor(r.item, this._btn(`<i class="ph-fill ph-package"></i> ${t("cr_unequip")}`, "data-cr-unequip=\"1\"", false))
       : `<div class="cc-item cc-item--empty"><span class="cc-item__ic"><i class="ph ph-plus"></i></span><div class="cc-item__tx"><b>${t("cc_item_none")}</b></div></div>`;
-    const picks = res.map((e, k) => { const d = C.byCode(e.c); return `<button type="button" class="cc-pk" data-cr-equip="${k}"><i class="ph-fill ${d.icon}"></i><span>${C.name(d)} · ${t("cr_lvl", { n: e.l })}</span></button>`; });
+    const picks = res.map((e, k) => { const d = C.byCode(e.c); return `<button type="button" class="cc-pk" data-cr-equip="${k}">${C.ic(d)}<span>${C.name(d)} · ${t("cr_lvl", { n: e.l })}</span></button>`; });
     const pick = picks.length ? `<p class="cc-note">${r.item ? t("cc_item_swap") : t("cc_unit_pick")}</p><div class="cc-picks">${picks.join("")}</div>` : (r.item ? "" : `<p class="cc-note">${t("cc_item_empty")}</p>`);
     const pot = cur + pick;
     const body = (r.virtual ? `<p class="cc-note">${t("cc_recruit_d")}</p>` : "") + `<div class="cc-stats">${stats}</div>${xp}${heal}<h4 class="cc-h"><i class="ph-fill ph-backpack"></i> ${t("cc_unit_item")}</h4>${pot}`;

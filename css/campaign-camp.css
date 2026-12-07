@@ -313,3 +313,16 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 .cc-scene[data-lay=short] .cc-ph .camp-pips { display: none; }
 .cc-scene[data-lay=short] .cc-sw { padding: 4px 8px; } .cc-scene[data-lay=short] .cc-sw button { min-height: 36px; }
 .cc-scene[data-lay=short] .cc-body { padding: 8px 12px 14px 16px; gap: 8px; }
+
+/* ---- Iconos propios (gemas, objetos, pociones): sprites a color, sin marco de color detrás ---- */
+.cr-ic { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
+.cc-card .camp-card__badge--img { background: transparent !important; box-shadow: none; padding: 0; width: 60px; height: 60px; flex: none; }
+.cc-card .camp-card__badge--img .cr-ic { width: 60px; height: 60px; transform: rotate(-4deg); }
+.cc-item__ic--img { background: transparent; width: 52px; height: 52px; transform: none; }
+.cc-item__ic--img .cr-ic { width: 52px; height: 52px; }
+.cc-gem .cr-ic--sm { width: 26px; height: 26px; transform: skewX(8deg); }
+.camp-cost .cr-ic--cost { width: 22px; height: 22px; display: inline-block; }
+.cc-pk .cr-ic { width: 32px; height: 32px; flex: none; }
+.cc-modal__new .cr-ic { width: 36px; height: 36px; flex: none; }
+.backpack-slot__pot .cr-ic { width: 84%; height: 84%; }
+.cc-card .camp-card__badge--img { border: 0 !important; }

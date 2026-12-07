@@ -368,7 +368,7 @@ const Campaign = {
   _costHtml(cost) {
     const pts = cost.p ? `<span data-tip="${this._rn("pts")}" class="camp-cost camp-cost--pts${(this.s.pts || 0) >= cost.p ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_PTS_ICON}" alt="">${cost.p}</span>` : "";
     const mats = CAMPAIGN_MATS.filter((r) => cost[r]).map((r) => `<span data-tip="${this._rn(r)}" class="camp-cost${this._have(r) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_MAT_ICON[r].img}" alt="">${cost[r]}</span>`).join("");
-    const gems = this._gems().filter((g) => cost[g]).map((g) => { const d = CampaignCraft.GEMS.find((x) => x.id === g); return `<span data-tip="${CampaignCraft.t("cr_gem_" + g)}" class="camp-cost${this._have(g) >= cost[g] ? "" : " camp-cost--no"}"><i class="ph-fill ph-diamond" style="color:${d.c}"></i>${cost[g]}</span>`; }).join("");
+    const gems = this._gems().filter((g) => cost[g]).map((g) => { const d = CampaignCraft.GEMS.find((x) => x.id === g); return `<span data-tip="${CampaignCraft.t("cr_gem_" + g)}" class="camp-cost${this._have(g) >= cost[g] ? "" : " camp-cost--no"}">${CampaignCraft.ic(d, "cr-ic--cost")}${cost[g]}</span>`; }).join("");
     return pts + gems + CAMPAIGN_RES.filter((r) => cost[r]).map((r) => `<span data-tip="${this._rn(r)}" class="camp-cost${(this.s.res[r] || 0) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_RES_ICON[r]}" alt="">${cost[r]}</span>`).join("") + mats;
   },
 

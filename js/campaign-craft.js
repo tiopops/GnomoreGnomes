@@ -18,30 +18,30 @@ const CRAFT_BASE_SLOTS = 3, CRAFT_BAG_MAX = 3;
 
 // kind: gear (se equipa y se gasta por niveles jugados) · pot (viaja en la mochila del nivel y se bebe)
 const CRAFT_DEFS = [
-  { id: "garrote", code: 1, st: "forja", kind: "gear", icon: "ph-knife", stat: "fuerza", cost: { metal: 2, colmillo: 2 } },
-  { id: "coraza", code: 2, st: "forja", kind: "gear", icon: "ph-shield-chevron", stat: "aguante", cost: { metal: 2, roca: 3 } },
-  { id: "afilador", code: 8, st: "forja", kind: "gear", all: true, icon: "ph-sword", stat: "fuerza", cost: { metal: 3, roca: 3, colmillo: 1 } },
-  { id: "capa", code: 3, st: "sastreria", kind: "gear", icon: "ph-scarf", stat: "movimiento", cost: { lana: 4, madera: 2 } },
-  { id: "fajin", code: 4, st: "sastreria", kind: "gear", icon: "ph-sparkle", stat: "agilidad", cost: { lana: 3, seda: 1 } },
-  { id: "gorro", code: 5, st: "sastreria", kind: "gear", icon: "ph-hard-hat", stat: "percepcion", cost: { lana: 3, hierba: 2 } },
-  { id: "acolchada", code: 6, st: "sastreria", kind: "gear", all: true, icon: "ph-t-shirt", stat: "gnomo", cost: { lana: 5, seda: 1 } },
-  { id: "saco", code: 7, st: "sastreria", kind: "gear", all: true, icon: "ph-bed", stat: "descanso", cost: { lana: 4, madera: 4 } },
-  { id: "vigor", code: 11, st: "alquimia", kind: "pot", icon: "ph-sneaker", stat: "movimiento", cost: { hierba: 2, madera: 1 } },
-  { id: "furia", code: 12, st: "alquimia", kind: "pot", icon: "ph-fire", stat: "fuerza", cost: { hierba: 3, colmillo: 1 } },
-  { id: "reflejos", code: 13, st: "alquimia", kind: "pot", icon: "ph-wind", stat: "agilidad", cost: { hierba: 3, lana: 1 } },
-  { id: "ojo", code: 14, st: "alquimia", kind: "pot", icon: "ph-eye", stat: "percepcion", cost: { hierba: 4, seda: 1 } },
-  { id: "cura", code: 15, st: "alquimia", kind: "pot", icon: "ph-first-aid-kit", stat: "cura", cost: { hierba: 3 } },
-  { id: "antidoto", code: 16, st: "alquimia", kind: "pot", icon: "ph-shield-plus", stat: "antidoto", cost: { hierba: 3, seda: 1 } },
+  { id: "garrote", code: 1, img: "assets/iconos/campamento/it_garrote.webp", st: "forja", kind: "gear", icon: "ph-knife", stat: "fuerza", cost: { metal: 2, colmillo: 2 } },
+  { id: "coraza", code: 2, img: "assets/iconos/campamento/it_coraza.webp", st: "forja", kind: "gear", icon: "ph-shield-chevron", stat: "aguante", cost: { metal: 2, roca: 3 } },
+  { id: "afilador", code: 8, img: "assets/iconos/campamento/it_afilador.webp", st: "forja", kind: "gear", all: true, icon: "ph-sword", stat: "fuerza", cost: { metal: 3, roca: 3, colmillo: 1 } },
+  { id: "capa", code: 3, img: "assets/iconos/campamento/it_capa.webp", st: "sastreria", kind: "gear", icon: "ph-scarf", stat: "movimiento", cost: { lana: 4, madera: 2 } },
+  { id: "fajin", code: 4, img: "assets/iconos/campamento/it_fajin.webp", st: "sastreria", kind: "gear", icon: "ph-sparkle", stat: "agilidad", cost: { lana: 3, seda: 1 } },
+  { id: "gorro", code: 5, img: "assets/iconos/campamento/it_gorro.webp", st: "sastreria", kind: "gear", icon: "ph-hard-hat", stat: "percepcion", cost: { lana: 3, hierba: 2 } },
+  { id: "acolchada", code: 6, img: "assets/iconos/campamento/it_acolchada.webp", st: "sastreria", kind: "gear", all: true, icon: "ph-t-shirt", stat: "gnomo", cost: { lana: 5, seda: 1 } },
+  { id: "saco", code: 7, img: "assets/iconos/campamento/it_saco.webp", st: "sastreria", kind: "gear", all: true, icon: "ph-bed", stat: "descanso", cost: { lana: 4, madera: 4 } },
+  { id: "vigor", code: 11, img: "assets/iconos/campamento/pot_vigor.webp", st: "alquimia", kind: "pot", icon: "ph-sneaker", stat: "movimiento", cost: { hierba: 2, madera: 1 } },
+  { id: "furia", code: 12, img: "assets/iconos/campamento/pot_furia.webp", st: "alquimia", kind: "pot", icon: "ph-fire", stat: "fuerza", cost: { hierba: 3, colmillo: 1 } },
+  { id: "reflejos", code: 13, img: "assets/iconos/campamento/pot_reflejos.webp", st: "alquimia", kind: "pot", icon: "ph-wind", stat: "agilidad", cost: { hierba: 3, lana: 1 } },
+  { id: "ojo", code: 14, img: "assets/iconos/campamento/pot_ojo.webp", st: "alquimia", kind: "pot", icon: "ph-eye", stat: "percepcion", cost: { hierba: 4, seda: 1 } },
+  { id: "cura", code: 15, img: "assets/iconos/campamento/pot_cura.webp", st: "alquimia", kind: "pot", icon: "ph-first-aid-kit", stat: "cura", cost: { hierba: 3 } },
+  { id: "antidoto", code: 16, img: "assets/iconos/campamento/pot_antidoto.webp", st: "alquimia", kind: "pot", icon: "ph-shield-plus", stat: "antidoto", cost: { hierba: 3, seda: 1 } },
 ];
 CRAFT_DEFS.forEach((d) => { d.cost = d.cost || {}; });
 
 // Gemas de la Joyería: cada una se funde con recursos. A más nivel de Joyería, más gemas salen de cada fundición.
 const CRAFT_GEMS = [
-  { id: "rubi", c: "#e0566b", cost: { roca: 3, colmillo: 1 } },
-  { id: "zafiro", c: "#5d93e0", cost: { metal: 2, roca: 1 } },
-  { id: "esmeralda", c: "#5fa84a", cost: { hierba: 3, madera: 1 } },
-  { id: "amatista", c: "#a45be0", cost: { seda: 1, lana: 2 } },
-  { id: "topacio", c: "#ffcf3f", cost: { madera: 3, metal: 1 } },
+  { id: "rubi", c: "#e0566b", img: "assets/iconos/campamento/gem_rubi.webp", cost: { roca: 3, colmillo: 1 } },
+  { id: "zafiro", c: "#5d93e0", img: "assets/iconos/campamento/gem_zafiro.webp", cost: { metal: 2, roca: 1 } },
+  { id: "esmeralda", c: "#5fa84a", img: "assets/iconos/campamento/gem_esmeralda.webp", cost: { hierba: 3, madera: 1 } },
+  { id: "amatista", c: "#a45be0", img: "assets/iconos/campamento/gem_amatista.webp", cost: { seda: 1, lana: 2 } },
+  { id: "topacio", c: "#ffcf3f", img: "assets/iconos/campamento/gem_topacio.webp", cost: { madera: 3, metal: 1 } },
 ];
 const CRAFT_GEM_IDS = CRAFT_GEMS.map((g) => g.id);
 // Qué colores pide cada talismán (los perpetuos son mejoras globales; los de ranura se equipan antes de jugar) y qué material extra.
@@ -137,7 +137,7 @@ function craftTalCost(id, l, max) {
 
 // Un icono para que el objeto "poción" no rompa ningún sitio que lea ITEM_TYPES (tienda, habilidades). En la mochila se pinta con Phosphor.
 if (typeof ITEM_TYPES !== "undefined" && !ITEM_TYPES.cpot) {
-  ITEM_TYPES.cpot = { name: "Poción", iconUrl: "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M26 6h12v4h-2v12l14 24c3 6-1 12-8 12H22c-7 0-11-6-8-12l14-24V10h-2z' fill='#c58bff' stroke='#14121a' stroke-width='4' stroke-linejoin='miter'/><path d='M24 36h16l8 14c1 3-1 6-4 6H20c-3 0-5-3-4-6z' fill='#6fdc6f'/></svg>") };
+  ITEM_TYPES.cpot = { name: "Poción", iconUrl: "assets/iconos/campamento/pot_cura.webp" };
   if (typeof ITEM_DESCRIPTIONS !== "undefined") ITEM_DESCRIPTIONS.cpot = "Una poción de Alquimia. Dásela a una unidad.";
 }
 
@@ -145,6 +145,9 @@ const CampaignCraft = {
   DEFS: CRAFT_DEFS, GEMS: CRAFT_GEMS, GEM_IDS: CRAFT_GEM_IDS, TAL: CRAFT_TAL, PERPETUAL: CRAFT_PERPETUAL,
   t(k, v) { return I18N.t(k, v); },
   _up() { return (Campaign.s && Campaign.s.up) || {}; },
+  // Icono de un objeto/poción/gema: sprite propio si lo tiene; si no, el glifo de Phosphor.
+  ic(d, cls) { return d.img ? `<img class="cr-ic${cls ? " " + cls : ""}" src="${d.img}" alt="" draggable="false">` : `<i class="ph-fill ${d.icon || "ph-diamond"}"></i>`; },
+  preloadList() { return CRAFT_DEFS.map((d) => d.img).concat(CRAFT_GEMS.map((g) => g.img)).filter(Boolean); },
   def(id) { return CRAFT_DEFS.find((d) => d.id === id) || null; },
   byCode(c) { return CRAFT_DEFS.find((d) => d.code === c) || null; },
   name(d) { return this.t("cr_" + d.id); },
@@ -212,11 +215,11 @@ const CampaignCraft = {
   // Pequeño diálogo propio: reserva llena.
   _askFull(entry, cb, opt) {
     document.querySelectorAll(".cc-modal").forEach((e) => e.remove());
-    const list = this.reserve(), t = (k, v) => this.t(k, v), row = (e, i) => { const d = this.byCode(e.c); return `<button type="button" class="cc-pk" data-ix="${i}"><i class="ph-fill ${d.icon}"></i><span>${this.name(d)} · ${t("cr_lvl", { n: e.l })}${d.kind === "gear" ? " · " + t("cr_dur_left", { n: e.u }) : ""}</span></button>`; };
+    const list = this.reserve(), t = (k, v) => this.t(k, v), row = (e, i) => { const d = this.byCode(e.c); return `<button type="button" class="cc-pk" data-ix="${i}">${this.ic(d)}<span>${this.name(d)} · ${t("cr_lvl", { n: e.l })}${d.kind === "gear" ? " · " + t("cr_dur_left", { n: e.u }) : ""}</span></button>`; };
     const nd = this.byCode(entry.c), m = document.createElement("div");
     m.className = "cc-modal";
     m.innerHTML = `<div class="cc-modal__box"><h4 class="cc-h"><i class="ph-fill ph-warning"></i> ${t("cr_full_t")}</h4><p class="cc-note">${t("cr_full_d")}</p><div class="cc-picks cc-picks--col">${list.map(row).join("")}</div>`
-      + `<div class="cc-modal__new"><i class="ph-fill ${nd.icon}"></i><span>${this.name(nd)} · ${t("cr_lvl", { n: entry.l })}</span></div>`
+      + `<div class="cc-modal__new">${this.ic(nd)}<span>${this.name(nd)} · ${t("cr_lvl", { n: entry.l })}</span></div>`
       + `<div class="cc-modal__btns"><button type="button" class="camp-up__buy" data-ix="-1"><i class="ph-fill ph-trash"></i> ${t("cr_full_new")}</button>${opt.noMake ? `<button type="button" class="camp-up__buy" data-ix="-2"><i class="ph-fill ph-x"></i> ${t("cr_full_nomake")}</button>` : ""}</div></div>`;
     document.body.appendChild(m);
     const fin = (ix) => { m.remove(); if (typeof SFX !== "undefined" && SFX.click) SFX.click(); cb(ix); };
@@ -291,7 +294,7 @@ const CampaignCraft = {
     this._saveReserve(list); Backpack.inventory = Backpack.inventory.filter((it) => it.itemId !== "cpot");
   },
   // Mochila: icono y descripción de una poción.
-  slotHtml(it) { const d = this.def(it.potId); return d ? `<span class="backpack-slot__icon backpack-slot__pot"><i class="ph-fill ${d.icon}"></i></span><span class="shop-slot__price"><span class="shop-slot__price__num">${it.lvl}</span></span>` : ""; },
+  slotHtml(it) { const d = this.def(it.potId); return d ? `<span class="backpack-slot__icon backpack-slot__pot">${this.ic(d)}</span><span class="shop-slot__price"><span class="shop-slot__price__num">${it.lvl}</span></span>` : ""; },
   slotName(it) { const d = this.def(it.potId); return d ? this.name(d) : "Poción"; },
   slotDesc(it) { const d = this.def(it.potId); return d ? this.desc(d, it.lvl || 1) : ""; },
   // Al cargar el progreso: lo antiguo (pociones y objetos sueltos del sistema anterior) se descarta.

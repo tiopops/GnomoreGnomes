@@ -16,6 +16,7 @@ const GG_VERSION = "v.001715";
 
 const GG_CHANGELOG = [
   { v: "v.001715", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Iconos propios para las 5 gemas, los 8 objetos de unidad y las 6 pociones: se ven en la Joyería, la Forja, la Sastrería, la Alquimia, la reserva, el panel de cada unidad, los costes y la mochila del nivel",
       "Botones de golpear y pasar gnomo más pequeños (51) y talismanes perpetuos con nombre de talismán: Amuleto del reloj de arena y Talismán de provisiones",
       "Leyenda de recursos: botón «?» junto a los recursos del campamento (o tocar cualquier recurso) con una chuleta de dónde conseguir cada uno: del mapa, o de qué enemigos cae (jabatos, arañas, jefes, poblados enemigos y bichos sueltos) con su probabilidad y rareza. Se maneja con mando, teclado (Esc) y táctil",
       "Campamento en móvil rehecho: una sola pantalla sin scroll, escena de borde a borde, recursos en dos filas compactas (1,2k en vez de 1234), panel de profesión como hoja inferior casi a pantalla completa, costes ordenados dentro de las tarjetas sin salirse, y JUGAR siempre a mano. En horizontal la escena ocupa toda la pantalla y JUGAR flota sobre el cielo",
