@@ -16,6 +16,11 @@ const GG_VERSION = "v.001715";
 
 const GG_CHANGELOG = [
   { v: "v.001715", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Fundir gemas, construir o mejorar profesiones ya no cierra ni reconstruye la interfaz: el panel se queda abierto con su scroll y solo cambian los números",
+      "Objeto equipado de la unidad rehecho: icono y nombre arriba, descripción a todo el ancho y botones debajo (antes el texto quedaba aplastado)",
+      "Todos los pulsables del campamento y la leyenda reaccionan al pasar el ratón; quitada la aclaración del pie de la leyenda",
+      "Sprites de las profesiones del escritorio más juntos, sin solaparse con las unidades",
+      "Joyería: quitado el contador de estrella junto a cada gema (solo queda la cantidad de gemas)",
       "Iconos propios para las 5 gemas, los 8 objetos de unidad y las 6 pociones: se ven en la Joyería, la Forja, la Sastrería, la Alquimia, la reserva, el panel de cada unidad, los costes y la mochila del nivel",
       "Botones de golpear y pasar gnomo más pequeños (51) y talismanes perpetuos con nombre de talismán: Amuleto del reloj de arena y Talismán de provisiones",
       "Leyenda de recursos: botón «?» junto a los recursos del campamento (o tocar cualquier recurso) con una chuleta de dónde conseguir cada uno: del mapa, o de qué enemigos cae (jabatos, arañas, jefes, poblados enemigos y bichos sueltos) con su probabilidad y rareza. Se maneja con mando, teclado (Esc) y táctil",

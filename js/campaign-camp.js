@@ -351,7 +351,20 @@ const CampaignCamp = {
       requestAnimationFrame(() => { if (!sc.isConnected) return; if (window.matchMedia("(max-height: 520px)").matches) sc.scrollIntoView({ block: "center" }); else { const top = root.querySelector(".camp-tabs"); if (top) top.scrollIntoView({ block: "start" }); } });
     }
   },
-  refresh() { Campaign.render(); },
+  // Actualiza en el sitio (sin reconstruir la pantalla): números de los chips, escena y panel abierto con su scroll.
+  refresh() {
+    const sc = this._sc, root = this._root;
+    if (!sc || !sc.isConnected || !root || Campaign.tab !== "camp") { Campaign.render(); return; }
+    const keys = CAMPAIGN_RES.concat(CAMPAIGN_MATS);
+    keys.forEach((k) => { const b = root.querySelector(`.camp-top [data-cc-res="${k}"] b`); if (b) b.textContent = this.fmt(CAMPAIGN_MATS.includes(k) ? this.mat(k) : (Campaign.s.res[k] || 0)); });
+    const top = root.querySelectorAll(".camp-top > .camp-chip:not(.cc-chip)");
+    if (top[0]) { const b = top[0].querySelector("b"); if (b) b.textContent = this.fmt(Campaign.s.gnomes); }
+    if (top[1]) { const b = top[1].querySelector("b"); if (b) b.textContent = this.fmt(Campaign.s.pts || 0); }
+    this._draw();
+    if (this.sel) this._panel();
+    const list = this.campUnits(), sum = root.querySelector("#cc-sum");
+    if (sum) sum.innerHTML = this._sumHtml(typeof CampaignGear !== "undefined" ? CampaignGear.equippedList().length : 0, list.filter((r) => r.item).length, list.filter((r) => r.hurt > 0).length, list.length);
+  },
   // Imágenes que se precargan al abrir la campaña: nada aparece de golpe al entrar al campamento.
   preloadList() { return (typeof CampaignCraft !== "undefined" ? CampaignCraft.preloadList() : []).concat(Object.values(CAMP_IMG).concat(Object.values(CAMPAIGN_MAT_ICON).map((d) => d.img), this._allTypes().map((k) => UNIT_TYPES[k].spriteUrl))); },
   // Subir de nivel un puesto: el sprite rebota (se agacha, salta y asienta), el número romano da un saltito y sale un chorro de partículas planas hacia arriba.
@@ -403,7 +416,7 @@ const CampaignCamp = {
   },
   _HZ: { land: .3, port: .26, short: .3 },
   _POS: {
-    land: { fogata: [50, 56, 8.5], units: [[27, 64, 9], [73, 64, 9], [38, 69, 9], [62, 69, 9], [14, 58, 9], [86, 58, 9]], forja: [11, 86, 9], joyeria: [37, 97, 9], sastreria: [63, 97, 9], alquimia: [89, 86, 9] },
+    land: { fogata: [50, 56, 8.5], units: [[27, 64, 9], [73, 64, 9], [38, 69, 9], [62, 69, 9], [14, 58, 9], [86, 58, 9]], forja: [19, 87, 9], joyeria: [41, 97, 9], sastreria: [59, 97, 9], alquimia: [81, 87, 9] },
     port: { fogata: [50, 45, 22], units: [[22, 52, 21], [78, 52, 21], [50, 70, 21], [22, 69, 14], [78, 69, 14], [50, 58, 14]], forja: [14, 90, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [86, 90, 21] },
     short: { fogata: [50, 50, 6], units: [[22, 46, 7], [78, 46, 7], [30, 70, 7], [70, 70, 7], [8, 58, 7], [92, 58, 7]], forja: [11, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [89, 90, 7] },
   },
@@ -492,7 +505,7 @@ const CampaignCamp = {
   },
 
   // ---------- Panel ----------
-  _bgClose(e) { if (this.sel && !e.target.closest(".cc-sprite, .cc-panel")) { if (typeof SFX !== "undefined" && SFX.back) SFX.back(); this.close(); } },
+  _bgClose(e) { if (this.sel && e.target.isConnected && !e.target.closest(".cc-sprite, .cc-panel")) { if (typeof SFX !== "undefined" && SFX.back) SFX.back(); this.close(); } },
   open(id) { if (typeof Music !== "undefined" && Music.setCamp) Music.setCamp(true); this.sel = id; this._draw(); this._panelOpen(); },
   close() { this.sel = null; if (this._sc) { this._sc.classList.remove("cc-open"); this._sc.querySelector("#cc-panel").classList.remove("cc-panel--on"); } this._draw(); },
   _panelOpen(instant) { this._panel(); const sc = this._sc; sc.classList.add("cc-open"); const p = sc.querySelector("#cc-panel"); if (instant) { p.style.transition = "none"; p.classList.add("cc-panel--on"); void p.offsetWidth; p.style.transition = ""; } else requestAnimationFrame(() => p.classList.add("cc-panel--on")); },
@@ -556,7 +569,7 @@ const CampaignCamp = {
   },
   _rowFor(e, extra) {
     const C = CampaignCraft, d = C.byCode(e.c), t = (k, v) => this.t(k, v);
-    return `<div class="cc-item"><span class="cc-item__ic${d.img ? " cc-item__ic--img" : ""}">${C.ic(d)}</span><div class="cc-item__tx"><b>${C.name(d)} <small class="cc-lvt">${t("cr_lvl", { n: e.l })}</small></b><small>${C.desc(d, e.l)}${d.kind === "gear" ? " · " + t("cr_dur_left", { n: e.u }) : ""}</small></div>${extra || ""}</div>`;
+    return `<div class="cc-item cc-item--eq"><div class="cc-item__hd"><span class="cc-item__ic${d.img ? " cc-item__ic--img" : ""}">${C.ic(d)}</span><div class="cc-item__nm"><b>${C.name(d)}</b><small class="cc-lvt">${t("cr_lvl", { n: e.l })}</small></div></div><p class="cc-item__ds">${C.desc(d, e.l)}${d.kind === "gear" ? `<span class="cc-item__du">${t("cr_dur_left", { n: e.u })}</span>` : ""}</p>${extra ? `<div class="cc-item__ac">${extra}</div>` : ""}</div>`;
   },
   // Reserva: lo fabricado espera aquí hasta que se equipa a una unidad.
   _reserveHtml() {
@@ -575,9 +588,8 @@ const CampaignCamp = {
   // Joyería: gemas de colores (se funden con recursos) y cuántos talismanes tienes de cada color.
   _gemHtml(lv) {
     const C = CampaignCraft, t = (k, v) => this.t(k, v), y = C.gemYield(lv);
-    const owned = (g) => { let n = 0; C.PERPETUAL.forEach((id) => { if (C.TAL[id].gems.includes(g) && Campaign.upLevel(id) > 0) n++; }); if (typeof GEAR_DEFS !== "undefined") GEAR_DEFS.forEach((d) => { if (C.TAL[d.id] && C.TAL[d.id].gems.includes(g) && CampaignGear.level(d.id) > 0) n++; }); return n; };
     return `<h4 class="cc-h"><i class="ph-fill ph-diamond"></i> ${t("cr_gems")}</h4><p class="cc-note">${t("cr_gems_d")} ${t("cr_gem_yield", { n: y })}</p>`
-      + `<div class="cc-gems">${C.GEMS.map((g) => `<span class="cc-gem" style="--gc:${g.c}" data-tip="${t("cr_gem_" + g.id)}">${C.ic(g, "cr-ic--sm")}<b>${C.gem(g.id)}</b><small>${owned(g.id)}</small></span>`).join("")}</div>`
+      + `<div class="cc-gems">${C.GEMS.map((g) => `<span class="cc-gem" style="--gc:${g.c}" data-tip="${t("cr_gem_" + g.id)}">${C.ic(g, "cr-ic--sm")}<b>${C.gem(g.id)}</b></span>`).join("")}</div>`
       + C.GEMS.map((g) => this._card({ icon: "ph-diamond", ic: C.ic(g), acc: g.c, n: t("cr_gem_" + g.id), d: t("cr_have", { n: C.gem(g.id) }), foot: `<span class="camp-costs">${Campaign._costHtml(g.cost)}</span>${this._btn(`<i class="ph-fill ph-fire"></i> ${t("cr_melt")} ×${y}`, `data-cr-melt="${g.id}"`, !Campaign.canPay(g.cost) || C.gem(g.id) >= 99)}` })).join("");
   },
   _talHtml() {

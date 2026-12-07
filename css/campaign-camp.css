@@ -220,8 +220,6 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 .cc-gem > * { transform: skewX(8deg); }
 .cc-gem i { color: var(--gc); font-size: 1.2rem; }
 .cc-gem b { font-size: 1.05rem; }
-.cc-gem small { color: #b8aed0; font-size: .8rem; }
-.cc-gem small::before { content: "\2605 "; color: var(--gc); }
 .cc-picks--col { flex-direction: column; align-items: stretch; }
 .cc-modal { --cbg:#14121a; --cpanel2:#2b2438; --cyel:#ffcf3f; --cmut:#c9c3d6; font-family: "Russo One", sans-serif; color: #fff; position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(10,8,16,.72); padding: 16px; }
 .cc-modal__box { width: min(440px, 100%); max-height: 100%; overflow: auto; background: var(--cbg); border: 4px solid #14121a; box-shadow: 6px 6px 0 rgba(0,0,0,.65); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -326,3 +324,25 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 .cc-modal__new .cr-ic { width: 36px; height: 36px; flex: none; }
 .backpack-slot__pot .cr-ic { width: 84%; height: 84%; }
 .cc-card .camp-card__badge--img { border: 0 !important; }
+
+/* Objeto equipado en el panel de unidad: cabecera (icono + nombre), descripción a todo el ancho y acciones debajo */
+.cc-item--eq { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
+.cc-item__hd { display: flex; align-items: center; gap: 12px; }
+.cc-item__nm { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.cc-item__nm b { font-size: 1.15rem; line-height: 1.15; }
+.cc-item__ds { margin: 0; font-size: .95rem; line-height: 1.35; font-family: system-ui, Arial, sans-serif; font-weight: 600; opacity: .92; }
+.cc-item__du { display: block; margin-top: 4px; color: #ffcf3f; font-family: inherit; }
+.cc-item__ac { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-item__ac > * { flex: 1 1 auto; justify-content: center; }
+.cc-item--eq .camp-up__buy { flex: 1 1 auto; }
+
+/* Reacción al pasar el ratón en TODOS los pulsables del campamento (transición pura, sin filtros) */
+.cc-sw button, .cc-slot--full, .cc-pk, .cc-x { transition: transform .12s ease, background-color .12s ease, border-color .12s ease; }
+@media (hover: hover) {
+  .cc-sw button:not(.on):hover, .cc-sw button:not(.on):focus-visible { background: #3a3150; transform: translateY(-2px); }
+  .cc-sw button.on:hover { transform: translateY(-2px); }
+  .cc-slot--full:hover, .cc-slot--full:focus-visible { background: #27452d; transform: translate(-1px, -2px); }
+  .cc-pk:hover, .cc-pk:focus-visible { transform: translate(-2px, -2px); }
+  .cc-x:hover, .cc-x:focus-visible { transform: scale(1.08) rotate(3deg); }
+}
+.cc-sw button:active, .cc-slot--full:active, .cc-pk:active, .cc-x:active { transform: translate(1px, 1px) scale(.97); }

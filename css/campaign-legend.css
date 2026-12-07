@@ -33,3 +33,11 @@
 /* botón "?" de la cabecera de recursos: amarillo con texto oscuro, como el resto de botones principales */
 .camp-chip.cc-chip--q { --tone: #ffcf3f; --edge: #14121a; justify-content: center; }
 .camp-chip.cc-chip--q b { color: #14121a !important; font-size: 1.35rem; line-height: 1; }
+
+/* Hover en las filas y el botón de cerrar de la leyenda */
+.lg-row, .lg-x { transition: transform .12s ease, background-color .12s ease; }
+@media (hover: hover) {
+  .lg-row:hover, .lg-row:focus-visible { background: #3a3150; transform: translateX(3px); }
+  .lg-x:hover, .lg-x:focus-visible { transform: scale(1.08) rotate(3deg); }
+}
+.lg-row:active, .lg-x:active { transform: translate(1px, 1px) scale(.98); }

@@ -5,7 +5,6 @@
   const es = {
     cc_drop_jabato: "Jabato", cc_drop_arana: "Araña",
     lg_open: "¿De dónde sale cada cosa?", lg_title: "¿De dónde sale cada cosa?", lg_sub: "Chuleta para gnomos con mala memoria. Toca una fila y te cuento quién la suelta y con qué suerte.",
-    lg_foot: "Poblado enemigo: donde tienen gnomos en jaulas. El porcentaje es la suerte de que cada enemigo suelte el recurso al caer; el 1–3 es cuántos suelta. Sin trampa (de momento).",
     lg_map_madera: "Árboles del mapa", lg_map_roca: "Rocas del mapa", lg_map_metal: "Minas del mapa (escaso)",
     lg_d_madera: "Se tala en los árboles del mapa y se cobra al terminar el nivel. Los árboles no se quejan, de momento.",
     lg_d_roca: "Se pica en las rocas del mapa. También la sueltan los poblados enemigos, que las guardan para tirártelas.",
@@ -18,7 +17,6 @@
   const en = {
     cc_drop_jabato: "Boarling", cc_drop_arana: "Spider",
     lg_open: "Where does everything come from?", lg_title: "Where does everything come from?", lg_sub: "Cheat sheet for gnomes with bad memory. Tap a row and I'll tell you who drops it and how lucky you need to be.",
-    lg_foot: "Enemy village: where they keep gnomes in cages. The percentage is the chance each enemy drops the resource when it falls; the 1–3 is how many. No cheating (yet).",
     lg_map_madera: "Trees on the map", lg_map_roca: "Rocks on the map", lg_map_metal: "Mines on the map (scarce)",
     lg_d_madera: "Chopped from trees on the map and collected when the level ends. Trees don't complain, so far.",
     lg_d_roca: "Mined from rocks on the map. Enemy villages drop it too: they keep it to throw at you.",
@@ -63,7 +61,7 @@ const CampaignLegend = {
     if (typeof SFX !== "undefined" && SFX.click) SFX.click();
     this._prevFocus = document.activeElement;
     const el = document.createElement("div"); el.className = "lg lg-on";
-    el.innerHTML = `<div class="lg-box" role="dialog" aria-modal="true" aria-labelledby="lg-t"><div class="lg-hd"><h3 id="lg-t">${this.t("lg_title")}</h3><button type="button" class="backpack-close-btn lg-x" aria-label="${this.t("cc_close")}"><i class="ph ph-x backpack-close-btn__icon"></i></button></div><p class="lg-sub">${this.t("lg_sub")}</p><div class="lg-ls">${this._keys().map((x) => this._row(x)).join("")}</div><p class="lg-ft">${this.t("lg_foot")}</p></div>`;
+    el.innerHTML = `<div class="lg-box" role="dialog" aria-modal="true" aria-labelledby="lg-t"><div class="lg-hd"><h3 id="lg-t">${this.t("lg_title")}</h3><button type="button" class="backpack-close-btn lg-x" aria-label="${this.t("cc_close")}"><i class="ph ph-x backpack-close-btn__icon"></i></button></div><p class="lg-sub">${this.t("lg_sub")}</p><div class="lg-ls">${this._keys().map((x) => this._row(x)).join("")}</div></div>`;
     document.body.appendChild(el); this._el = el;
     const rows = [...el.querySelectorAll(".lg-row")];
     const expand = (b, on) => { rows.forEach((r) => r.setAttribute("aria-expanded", "false")); b.setAttribute("aria-expanded", on ? "true" : "false"); };
