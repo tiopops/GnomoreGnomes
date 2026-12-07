@@ -55,7 +55,7 @@ const CampaignWild = {
     return true;
   },
   poison(t) {
-    if (t.antidote) { t.antidote = false; this._txt(t, "cc_antidote_used"); if (typeof SFX !== "undefined" && SFX.passSuccess) SFX.passSuccess(); return; }
+    if (t.antidote > 0) { t.antidote--; this._txt(t, "cc_antidote_used"); if (typeof SFX !== "undefined" && SFX.passSuccess) SFX.passSuccess(); return; }
     t.poisoned = true; if (t.el) t.el.classList.add("unit--poisoned");
     this._txt(t, "cc_poisoned"); if (typeof SFX !== "undefined" && SFX.hit) SFX.hit();
   },

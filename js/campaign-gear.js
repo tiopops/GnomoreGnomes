@@ -3,7 +3,7 @@
      - El catálogo de talismanes (GEAR_DEFS): cada uno sube de nivel con recursos (profundidad) y a nivel alto
        cambia cómo funciona (giro), no solo los números.
      - Las ranuras de equipo: se empieza con 2 y se compran la 3ª y la 4ª (cada una más cara).
-     - Un talismán exclusivo por cada Hada rescatada (rejugabilidad: sin el hada del nivel N no se ve).
+     - (Sin talismanes de Hada: la Joyería de campaign-craft.js decide su coste en gemas.)
      - La pestaña TALISMANES de la pantalla de campaña, las fichas equipadas de la franja del mapa, el chip de
        "botín en juego" del HUD y la "próxima meta" (se ve lo cerca que estás de lo siguiente que puedes comprar).
    Guardado: SIN campos nuevos en la base de datos (las reglas de Firebase no cambian). Todo vive dentro del mapa
@@ -27,15 +27,6 @@ const GEAR_DEFS = [
     cost: [{ madera: 4, roca: 3, p: 3 }, { madera: 8, roca: 6, p: 6 }, { madera: 12, roca: 9, p: 9 }] },
   { id: "ojo", icon: "ph-eye", acc: "#5fa84a", max: 3, twist: 0, val: [1, 2, 3],
     cost: [{ madera: 4, roca: 3, p: 3 }, { madera: 8, roca: 6, p: 6 }, { madera: 12, roca: 9, p: 9 }] },
-  // Exclusivos de Hada: solo aparecen cuando rescatas el hada de ese nivel (estrella turquesa).
-  { id: "hada1", fairy: 1, icon: "ph-butterfly", acc: "#4fe3d0", max: 2, twist: 0, val: [1, 2],
-    cost: [{ madera: 8, roca: 8, metal: 2, p: 4 }, { madera: 16, roca: 16, metal: 6, p: 8 }] },
-  { id: "hada2", fairy: 2, icon: "ph-sparkle", acc: "#4fe3d0", max: 2, twist: 0, val: [2, 4],
-    cost: [{ madera: 8, roca: 8, metal: 2, p: 4 }, { madera: 16, roca: 16, metal: 6, p: 8 }] },
-  { id: "hada3", fairy: 3, icon: "ph-star-four", acc: "#4fe3d0", max: 2, twist: 0, val: [1, 2],
-    cost: [{ madera: 8, roca: 8, metal: 2, p: 4 }, { madera: 16, roca: 16, metal: 6, p: 8 }] },
-  { id: "hada4", fairy: 4, icon: "ph-hourglass-high", acc: "#4fe3d0", max: 2, twist: 0, val: [1, 2],
-    cost: [{ madera: 8, roca: 8, metal: 2, p: 4 }, { madera: 16, roca: 16, metal: 6, p: 8 }] },
 ];
 const GEAR_SAVE_CAP = 75; // % máximo del botín que se salva al caer (Red de seguridad + Paracaídas)
 
@@ -43,21 +34,17 @@ const GEAR_SAVE_CAP = 75; // % máximo del botín que se salva al caer (Red de s
   const es = {
     cmp_tab_gear: "TALISMANES", cmp_g_title: "TALISMANES", cmp_g_slots: "RANURAS", cmp_g_empty: "Vacía",
     cmp_g_equip: "Equipar", cmp_g_unequip: "Quitar", cmp_g_full: "Sin ranuras", cmp_g_get: "Conseguir", cmp_g_up: "Mejorar", cmp_g_max: "MÁX.",
-    cmp_g_slot_buy: "Ranura {n}", cmp_g_slot_d: "Una ranura más para llevar otro talismán a la fase.",
+    cmp_g_slot_buy: "Ranura {n}", cmp_g_slot_d: "Una ranura más para llevar otro talismán al nivel.",
     cmp_g_locked: "Rescata el hada del nivel {n} (3 estrellas y sacarla con vida) para desbloquearlo.",
     cmp_g_fairy_tag: "EXCLUSIVO DE HADA", cmp_g_next: "Siguiente", cmp_g_twist: "Giro",
-    cmp_g_goal: "Próxima meta", cmp_g_goal_now: "¡Ya puedes comprar!", cmp_g_hint: "Equipa los talismanes antes de entrar a una fase. Sube de nivel los que uses y compra ranuras para llevar más.",
+    cmp_g_goal: "Próxima meta", cmp_g_goal_now: "¡Ya puedes comprar!", cmp_g_hint: "Equipa los talismanes antes de entrar a un nivel. Sube de nivel los que uses y compra ranuras para llevar más.",
     cmp_g_chips: "Talismanes", cmp_g_none: "Sin talismanes", cmp_g_streak: "RACHA x{n}", cmp_g_streak_t: "¡RACHA x3! +1 turno", cmp_g_bag: "Botín en juego: lo que perderías al caer",
     cmp_g_kept: "El Paracaídas salva {n} gnomo(s).", cmp_g_unlock: "Talismán nuevo: {name}.",
     cmp_g_saqueador_n: "Colmillo saqueador", cmp_g_saqueador_d: "Los neutrales derrotados sueltan botín: 1 recurso cada {v} bajas. Los muertos no protestan.", cmp_g_saqueador_t: "Además, +1 punto por cada baja.",
-    cmp_g_racha_n: "Racha de estampador", cmp_g_racha_d: "Si estampas un gnomo en turnos seguidos, cada estampado gana +{v} punto(s) extra por cada turno de la racha (máximo x4). Si fallas un turno, se acaba la racha.", cmp_g_racha_t: "A la tercera seguida ganas 1 turno extra (una vez por fase).",
-    cmp_g_paracaidas_n: "Paracaídas de emergencia", cmp_g_paracaidas_d: "Si caes, te salvas un {v}% más del botín (se suma a la Red de seguridad, máx. 75%). Caer con estilo, pero con los bolsillos llenos.", cmp_g_paracaidas_t: "Y conservas la mitad de los gnomos que habías estampado.",
+    cmp_g_racha_n: "Pulsera de racha", cmp_g_racha_d: "Si estampas un gnomo en turnos seguidos, cada estampado gana +{v} punto(s) extra por cada turno de la racha (máximo x4). Si fallas un turno, se acaba la racha.", cmp_g_racha_t: "A la tercera seguida ganas 1 turno extra (una vez por nivel).",
+    cmp_g_paracaidas_n: "Colgante de paracaídas", cmp_g_paracaidas_d: "Si caes, te salvas un {v}% más del botín (se suma a la Red de seguridad, máx. 75%). Caer con estilo, pero con los bolsillos llenos.", cmp_g_paracaidas_t: "Y conservas la mitad de los gnomos que habías estampado.",
     cmp_g_ganzua_n: "Ganzúa oxidada", cmp_g_ganzua_d: "Abrir un campamento da +{v} puntos al instante. Las cerraduras nunca fueron su fuerte.", cmp_g_ganzua_t: "Y 1 recurso al azar de regalo.",
     cmp_g_ojo_n: "Ojo de duende", cmp_g_ojo_d: "Ves más lejos: +{v} de visión. Y lo que ves no te gusta.", cmp_g_ojo_t: "",
-    cmp_g_hada1_n: "Alas de hada", cmp_g_hada1_d: "+{v} de población máxima. El hada te presta amigos.", cmp_g_hada1_t: "",
-    cmp_g_hada2_n: "Reserva estelar", cmp_g_hada2_d: "Empiezas con +{v} puntos de partida (no se extraen). Un regalito de polvo de hada.", cmp_g_hada2_t: "",
-    cmp_g_hada3_n: "Lluvia de estrellas", cmp_g_hada3_d: "+{v} punto(s) extra por cada baja enemiga. Hasta las estrellas quieren verlos caer.", cmp_g_hada3_t: "",
-    cmp_g_hada4_n: "Arena del tiempo", cmp_g_hada4_d: "+{v} turno(s) en todas las fases. El hada le hace trampas al reloj.", cmp_g_hada4_t: "",
   };
   const en = {
     cmp_tab_gear: "TALISMANS", cmp_g_title: "TALISMANS", cmp_g_slots: "SLOTS", cmp_g_empty: "Empty",
@@ -69,14 +56,10 @@ const GEAR_SAVE_CAP = 75; // % máximo del botín que se salva al caer (Red de s
     cmp_g_chips: "Talismans", cmp_g_none: "No talismans", cmp_g_streak: "STREAK x{n}", cmp_g_streak_t: "STREAK x3! +1 turn", cmp_g_bag: "Loot at stake: what you lose if you fall",
     cmp_g_kept: "The Parachute saves {n} gnome(s).", cmp_g_unlock: "New talisman: {name}.",
     cmp_g_saqueador_n: "Looter's Fang", cmp_g_saqueador_d: "Defeated neutrals drop loot: 1 resource every {v} kills. The dead don't complain.", cmp_g_saqueador_t: "Also, +1 point for every kill.",
-    cmp_g_racha_n: "Stamper's Streak", cmp_g_racha_d: "Slam a gnome on back-to-back turns and each slam earns +{v} extra point(s) per turn of the streak (max x4). Miss a turn and the streak is over.", cmp_g_racha_t: "On the third in a row you gain 1 extra turn (once per level).",
-    cmp_g_paracaidas_n: "Emergency Parachute", cmp_g_paracaidas_d: "If you fall, you save {v}% more of the loot (adds to the Safety net, max 75%). Falling in style, but with full pockets.", cmp_g_paracaidas_t: "And you keep half of the gnomes you had slammed.",
+    cmp_g_racha_n: "Streak Bracelet", cmp_g_racha_d: "Slam a gnome on back-to-back turns and each slam earns +{v} extra point(s) per turn of the streak (max x4). Miss a turn and the streak is over.", cmp_g_racha_t: "On the third in a row you gain 1 extra turn (once per level).",
+    cmp_g_paracaidas_n: "Parachute Pendant", cmp_g_paracaidas_d: "If you fall, you save {v}% more of the loot (adds to the Safety net, max 75%). Falling in style, but with full pockets.", cmp_g_paracaidas_t: "And you keep half of the gnomes you had slammed.",
     cmp_g_ganzua_n: "Rusty Lockpick", cmp_g_ganzua_d: "Opening a camp gives +{v} points instantly. Locks were never their strong suit.", cmp_g_ganzua_t: "And 1 random resource as a gift.",
     cmp_g_ojo_n: "Goblin Eye", cmp_g_ojo_d: "You see further: +{v} vision. And you don't like what you see.", cmp_g_ojo_t: "",
-    cmp_g_hada1_n: "Fairy Wings", cmp_g_hada1_d: "+{v} max population. The fairy lends you friends.", cmp_g_hada1_t: "",
-    cmp_g_hada2_n: "Starry Reserve", cmp_g_hada2_d: "You start with +{v} match points (not extracted). A little gift of fairy dust.", cmp_g_hada2_t: "",
-    cmp_g_hada3_n: "Star Shower", cmp_g_hada3_d: "+{v} extra point(s) for every enemy kill. Even the stars want to watch them fall.", cmp_g_hada3_t: "",
-    cmp_g_hada4_n: "Hourglass Sand", cmp_g_hada4_d: "+{v} turn(s) in every level. The fairy cheats the clock.", cmp_g_hada4_t: "",
   };
   Object.assign(STRINGS.es, es);
   Object.assign(STRINGS.en, en);
@@ -105,10 +88,6 @@ const CampaignGear = {
   // Bonos numéricos que se suman a las mejoras de campaña (los lee js/campaign.js y el motor vía Campaign.bonus).
   bonus(name) {
     switch (name) {
-      case "pop": return this._val("hada1");
-      case "start": return this._val("hada2");
-      case "cazador": return this._val("hada3");
-      case "turnos": return this._val("hada4");
       case "vision": return this._val("ojo");
       default: return 0;
     }
@@ -124,6 +103,7 @@ const CampaignGear = {
     if (!d || !this.available(d)) return;
     const lv = this.level(id);
     if (lv >= d.max || !Campaign.canPay(d.cost[lv])) return;
+    if (typeof CampaignCamp !== "undefined" && lv + 1 > CampaignCamp.lv("joyeria")) return; // el nivel N del talismán pide Joyería de nivel N
     Campaign.pay(d.cost[lv]);
     Campaign.s.up["g_" + id] = lv + 1;
     if (lv === 0 && this.freeSlots() > 0) Campaign.s.up.eq = (Campaign.s.up.eq || 0) | this._bit(id); // el primero que consigues se equipa solo si hay hueco

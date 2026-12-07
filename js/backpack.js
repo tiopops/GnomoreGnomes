@@ -515,6 +515,9 @@ const Backpack = {
           slotEl.innerHTML =
             `<img src="${def.iconUrl}" class="backpack-slot__icon" alt="${def.name}">` +
             `<span class="skills-node__rank"><span class="skills-node__rank-num">${entry.relic.durability}/${entry.relic.max}</span></span>`;
+        } else if (entry.itemId === "cpot" && typeof CampaignCraft !== "undefined") {
+          slotEl.setAttribute("data-tip", CampaignCraft.slotName(entry));
+          slotEl.innerHTML = CampaignCraft.slotHtml(entry); // poción de Alquimia: icono Phosphor + su nivel
         } else {
           const def = ITEM_TYPES[entry.itemId];
           slotEl.innerHTML = `<img src="${def.iconUrl}" class="backpack-slot__icon" alt="${def.name}">`;
@@ -568,6 +571,9 @@ const Backpack = {
     } else if (entry.kind === "resource") {
       nameEl.textContent = RESOURCE_TYPES[entry.resourceId].name;
       textEl.textContent = (typeof RESOURCE_DESCRIPTIONS !== "undefined" && RESOURCE_DESCRIPTIONS[entry.resourceId]) || "";
+    } else if (entry.itemId === "cpot" && typeof CampaignCraft !== "undefined") {
+      nameEl.textContent = CampaignCraft.slotName(entry);
+      textEl.textContent = CampaignCraft.slotDesc(entry);
     } else {
       nameEl.textContent = ITEM_TYPES[entry.itemId].name;
       textEl.textContent = ITEM_DESCRIPTIONS[entry.itemId] || "";
@@ -637,7 +643,7 @@ const Backpack = {
     }
     this.closePopup();
     if (entry.itemId === "setarcoiris") this._startPlacingSetarcoiris(uid);
-    else if (entry.itemId === "bevida") this._startGivingBevida(uid);
+    else if (entry.itemId === "bevida" || entry.itemId === "cpot") this._startGivingBevida(uid); // las pociones de campaña se dan igual que la BeVida: eliges unidad
     else if (entry.itemId === "atrapapinreles") this._startPlacingAtrapaPinreles(uid);
     else if (entry.itemId === "katapum") this._startTargetingKatapum(uid);
     else if (entry.itemId === "totemvision") this._startPlacingTotemVision(uid);
@@ -693,7 +699,7 @@ const Backpack = {
     this._cancelGivingBevida();
     if (isFixedUi || !unitEl) return; // cancela sin gastar, se puede reintentar
     if (totem) {
-      if (totem.owner === "player") this._repairTotemWith(uid, totem);
+      if (totem.owner === "player" && !this.inventory.some((it) => it.uid === uid && it.itemId === "cpot")) this._repairTotemWith(uid, totem);
       return;
     }
 
@@ -711,7 +717,9 @@ const Backpack = {
   },
 
   _giveBevidaTo(uid, target) {
+    const pot = this.inventory.find((it) => it.uid === uid && it.itemId === "cpot");
     this.inventory = this.inventory.filter((it) => it.uid !== uid);
+    if (pot) { if (typeof CampaignCraft !== "undefined") CampaignCraft.drink(target, pot); this._renderSlots && this._renderSlots(); return; }
     const type = UNIT_TYPES[target.typeId];
     const bonus = typeof Armory !== "undefined" ? Armory.defenseBonus(target.team) : 0;
     target.hp = type.aguante + bonus + (target.cohesionBonus || 0) + (target.xpHp || 0);

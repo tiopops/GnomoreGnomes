@@ -12,11 +12,26 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001714";
+const GG_VERSION = "v.001715";
 
 const GG_CHANGELOG = [
+  { v: "v.001715", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Campamento: los dos círculos de luz de la fogata se centran en la zona baja del sprite (troncos y brasas) y siguen al zoom en móvil y PC",
+      "Campamento: zoom dinámico. Con más unidades la escena se aleja y todos los sprites se hacen más pequeños para que no se apelotonen; con pocas se acerca. Las luces de la fogata se adaptan en móvil y PC",
+      "Los niveles de las profesiones se muestran en números romanos (I a V)",
+      "Campamento: costes recalculados. Las profesiones suben hasta nivel V con una curva suave (los dos primeros niveles salen baratos y el último es una meta); fabricar sale más caro cuanto mayor es el nivel del puesto",
+      "La Fogata decide cuántas unidades caben en la plantilla (de 3 a 5) y lo barato que sale curarlas",
+      "Joyería: se acabaron los talismanes de hada. Ahora funde gemas de 5 colores con recursos (más gemas por fundición cuanto mayor es su nivel) y los talismanes piden gemas de cada color más material. Solo los talismanes de la Joyería dan ventajas globales: los perpetuos (reloj de arena, prórroga, provisiones, catalejo, manos largas, colgante sin fondo, red de seguridad, estandarte y medalla de cazador) y los de ranura. Se ve cuántas gemas y talismanes tienes de cada color",
+      "Forja y Sastrería fabrican objetos para la unidad que los lleva (garrote, coraza, capa, fajín, gorro, ropa acolchada talla Gnomo, saco de dormir) cuya potencia es ceil(0,6 x nivel) y duran tantos niveles jugados como el nivel del puesto",
+      "Alquimia: la potencia de las pociones sube con su nivel (+nivel durante nivel turnos). Las pociones viajan en la mochila del nivel y se dan a una unidad como la BeVida; las que no bebes vuelven a la reserva al extraer",
+      "Reserva de campamento: todo lo fabricado cae ahí (3 huecos más hasta 3 de la Bolsa de campamento de la Sastrería). Quitar un objeto a una unidad no lo pierde: vuelve a la reserva con los usos que le quedan. Si está llena, preguntas qué tirar",
+      "Talismanes de ranura con nombre de talismán: pulsera de racha y colgante de paracaídas",
+      "Objetos que afectan a toda la escuadra (con caducidad por niveles jugados): saco de dormir (cura a todos), piedra de afilar (+fuerza a todos) y ropa acolchada. Solo la Joyería tiene talismanes perpetuos",
+      "Animaciones del campamento: al subir de nivel un puesto, el sprite rebota y sale un chorro de partículas; en reposo cada puesto respira, la sastrería se mece y salen chispas, destellos y burbujas",
+  ] },
   { v: "v.001714", date: "06/12/2026", title: "Campaña: el Campamento", items: [
       "Los indicadores de la partida (gnomos estampados y turnos restantes) y cualquier icono sin texto ahora dicen qué son al pasar el ratón por encima",
+      "Campamento: la luz de la hoguera ya no asoma por encima del horizonte, el botón JUGAR es el mismo que el del mapa y los textos hablan de niveles y usos en vez de fases",
       "Los botones amarillos de mejorar/conseguir llevan el texto oscuro",
       "El botón del campamento ahora se llama JUGAR",
       "Caras de los neutrales (rastreador, jabato lanudo, araña tejetrampas y rompeobeliscos) centradas en el círculo de información; cara del trazaflechas reajustada",

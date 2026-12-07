@@ -45,12 +45,23 @@ confirmar que algo está arreglado.
   (`CampaignGear`) y `css/campaign-gear.css`. SIN campos nuevos en Firestore: se guardan dentro del mapa `up`
   (`g_<id>` = nivel, `eq` = máscara de bits de equipados, `slots` = ranuras extra). `campaign.js` solo llama a sus
   ganchos (`onKill`, `onCamp`, `onStamp`, `bonus`, `saveRate`, `keepGnomes`, `hudHtml`, `goalHtml`), todos con `typeof`.
-- El CAMPAMENTO (pestaña CAMPAMENTO: fogata + Forja/Sastrería/Alquimia, mejoras de campaña, plantilla persistente de
-  unidades, pociones, materiales lana/seda/hierba/colmillo y sus ratios de drop) vive en `js/campaign-camp.js`
-  (`CampaignCamp`) y `css/campaign-camp.css`. Solo hay pestañas MAPA y CAMPAMENTO. SIN campos nuevos en Firestore: todo va en `up`
-  (`st_<profesión>` nivel, `m_<material>`, `pot` pociones empaquetadas, `r0..r5` plantilla de 13 dígitos; máx. 40 claves).
-  Si la partida cae o se agota el tiempo la plantilla se pierde; jefe/tutorial no la tocan. `campaign.js` solo llama
-  a sus ganchos (`spawnRoster`, `onKill`, `finish`, `settleRoster`, `chipsHtml`, `paneHtml`, `bind`), con `typeof`.
+- El CAMPAMENTO (pestaña CAMPAMENTO: fogata + Forja/Joyería/Sastrería/Alquimia, de 5 niveles cada una, plantilla persistente de
+  unidades, materiales lana/seda/hierba/colmillo y sus ratios de drop) vive en `js/campaign-camp.js` (`CampaignCamp`: escena, paneles,
+  plantilla, partida) y `css/campaign-camp.css`. Solo hay pestañas MAPA y CAMPAMENTO. Lo que se FABRICA vive aparte en
+  `js/campaign-craft.js` (`CampaignCraft`, se carga entre campaign.js y campaign-camp.js): objetos de unidad de Forja y Sastrería
+  (potencia ceil(0.6·L), duran L niveles jugados), pociones de Alquimia (+L durante L turnos, viajan en la MOCHILA del nivel como `itemId:"cpot"`
+  y se dan a una unidad como la BeVida), la RESERVA (3 huecos + Bolsa de campamento hasta 6; reserva llena = diálogo) y las GEMAS de Joyería
+  (5 colores). REGLA DE DISEÑO: solo los talismanes de la Joyería (perpetuos: turnos, prorroga, prov, vision, recolector, botin, seguro,
+  pop, cazador; y de ranura: saqueador, racha, paracaidas, ganzua, ojo) dan ventajas globales; lo demás afecta a la unidad que lo lleva
+  (`arma/armadura/carga/saco` ya no son globales: `Campaign._UNIT_ONLY`). Sin talismanes de Hada ni objetos exclusivos de nivel.
+  Costes: puestos `campUp()` (x1, 2.2, 3.8, 6), objetos `CRAFT_SCALE`, talismanes `craftTalCost()` (gemas de CADA color + material + puntos).
+  SIN campos nuevos en Firestore: todo va en `up` (`st_<profesión>` nivel, `m_<material>`, `gm` gemas (2 dígitos/color), `rv0/rv1` reserva y
+  `ui0/ui1` objeto de cada unidad (objeto = código·nivel·usos, 4 dígitos, hasta 3 por número), `bolsa`, `r0..r4` plantilla con prefijo "2" y
+  13 dígitos (los formatos antiguos con poción dentro se leen sin objeto); máx. 40 claves, números < 2^53). `pot`/`gi` antiguos se descartan
+  al cargar (`CampaignCraft.migrate`). Si la partida cae o se agota el tiempo la plantilla se pierde; jefe/tutorial no la tocan.
+  `campaign.js` solo llama a sus ganchos (`spawnRoster`, `onKill`, `finish`, `settleRoster`, `chipsHtml`, `paneHtml`, `bind`), con `typeof`.
+  Animaciones del campamento: reposo en la `<img>` y rebote de subir nivel en `.cc-imgw` (elementos distintos); partículas con Web Animations.
+  Para probar: abrir con `?recursos99` (99 de cada recurso, material y punto).
 - Las funciones de posicionamiento sobre el tablero (`getTileTopLeft`, `getTileCenter`, en
   `js/mapgen.js`) son la única fuente de verdad para "dónde cae una loseta en pantalla" — cualquier
   archivo nuevo que necesite esa posición las reutiliza, nunca duplica la fórmula.

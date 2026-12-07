@@ -395,6 +395,7 @@ const GNOMOTECA_DESC = {
 "o:atrapapinreles": "Un cepo goblin oxidado de los de toda la vida. Quien pisa su casilla pierde el turno y suelta lo que lleve. Se vende solo, porque nadie puede jurar que no lo pisará.",
 "o:katapum": "Un cohete goblin casero y teledirigido, hasta cierto punto. Elige a un rival a la vista y vuela hacia él. Al explotar tira un dado, y el resultado depende de tu suerte, que ya conocemos.",
 "o:totemvision": "Un tótem tallado con un ojo en la punta que ve más que tú. Colócalo en una casilla libre y da visión permanente alrededor. Lo único que no ve es que le estés dando órdenes.",
+"o:cpot": "Una poción de la Alquimia del campamento: sale de la mochila y se la das a la unidad que elijas. Cuanto mejor la alquimia, más fuerte el efecto y más turnos dura. Sabe a bosque y a mala decisión.",
 "o:senuelo": "Un muñeco de madera con forma de gnomo, cargado de pólvora. Tú lo ves como lo que es; el rival, como un gnomo suelto de lo más tentador. Quien se acerca, vuela.",
 "o:oraculo_renacido": "Carta del Oráculo. Cuando una de tus unidades muere, ganas tantos puntos de Gloria como costó reclutarla. Beneficio pasivo, siempre activo. Morir sale rentable, al fin.",
 "o:oraculo_afortunado": "Carta del Oráculo. Recibes 1 punto de Gloria por turno por cada tótem que controlen tus rivales. Cuanto peor te vaya, mejor te va.",

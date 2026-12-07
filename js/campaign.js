@@ -191,6 +191,7 @@ const Campaign = {
     d.t = n(raw.t); d.gnomes = n(raw.gnomes); d.pts = n(raw.pts); d.earnedRes = n(raw.earnedRes); d.got = map(raw.got, false); d.camps = map(raw.camps, false);
     CAMPAIGN_RES.forEach((k) => { d.res[k] = n(raw.res && raw.res[k]); });
     d.done = map(raw.done, true); d.up = this._unpackUp(map(raw.up, false)); d.seenTut = !!raw.seenTut;
+    if (typeof CampaignCraft !== "undefined") CampaignCraft.migrate(d.up);
     return d;
   },
   // ---------- Empaquetado compacto de `up` para Firestore ----------
@@ -199,7 +200,7 @@ const Campaign = {
   //   ci = pociones (6 dígitos) + objetos de Forja/Sastrería (6) · x = desbloqueos de unidades (4) + talismanes equipados (4) + ranuras (1)
   //   r0..r4 = plantilla (ya compacta). Cada número lleva un "1" delante para no perder ceros. Lo que no esté en el orden viaja suelto.
   _UP_ORDER: ["st_fogata", "st_forja", "st_joyeria", "st_sastreria", "st_alquimia", "arma", "armadura", "cazador", "prov", "pop", "carga", "turnos", "vision", "recolector", "botin", "prorroga", "seguro", "saco",
-    "g_saqueador", "g_racha", "g_paracaidas", "g_ganzua", "g_ojo", "g_hada1", "g_hada2", "g_hada3", "g_hada4"],
+    "g_saqueador", "g_racha", "g_paracaidas", "g_ganzua", "g_ojo", "g_hada1", "g_hada2", "g_hada3", "g_hada4", "bolsa"],
   _UP_MATS: ["lana", "seda", "hierba", "colmillo"],
   _packUp(up) {
     const out = {}, used = {}, ord = this._UP_ORDER, c9 = (v) => Math.max(0, Math.min(9, v | 0));
@@ -301,15 +302,18 @@ const Campaign = {
     if (typeof SFX !== "undefined" && SFX.defeat) SFX.defeat();
   },
   upLevel(id) { return (this.s && this.s.up[id]) || 0; },
-  bonus(id) { return this.active && this.s ? this.upLevel(id) + this._gb(id) : 0; },
+  // arma / armadura / carga / saco eran mejoras globales: ahora son objetos de unidad (Forja y Sastrería), solo los talismanes de la Joyería son globales.
+  _UNIT_ONLY: ["arma", "armadura", "carga", "saco"],
+  bonus(id) { return this.active && this.s && !this._UNIT_ONLY.includes(id) ? this.upLevel(id) + this._gb(id) : 0; },
   // Bonos de los Talismanes equipados (js/campaign-gear.js); 0 si ese archivo no está o no hay partida.
   _gb(id) { return typeof CampaignGear !== "undefined" ? CampaignGear.bonus(id) : 0; },
   // Veteranía de los neutrales del capítulo en juego (arma / armadura); 0 fuera de Campaña y en el tutorial.
   foeBonus(id) { if (!this.active || !this.run) return 0; const ch = this.ch(this.run.n); return (ch && ch.foe && ch.foe[id]) || 0; },
   popLimit() { return CAMPAIGN_BASE_POP + this.upLevel("pop") + this._gb("pop"); },
-  gnomeCap() { return CAMPAIGN_BASE_CARRY + this.upLevel("carga"); },
-  _have(k) { return CAMPAIGN_MATS.includes(k) ? (this.s.up["m_" + k] || 0) : (this.s.res[k] || 0); },
-  canPay(cost) { return (this.s.pts || 0) >= (cost.p || 0) && CAMPAIGN_RES.concat(CAMPAIGN_MATS).every((r) => this._have(r) >= (cost[r] || 0)); },
+  gnomeCap() { return CAMPAIGN_BASE_CARRY + (typeof CampaignCraft !== "undefined" ? CampaignCraft.paddedBonus() : 0); },
+  _gems() { return typeof CampaignCraft !== "undefined" ? CampaignCraft.GEM_IDS : []; },
+  _have(k) { return CAMPAIGN_MATS.includes(k) ? (this.s.up["m_" + k] || 0) : this._gems().includes(k) ? CampaignCraft.gem(k) : (this.s.res[k] || 0); },
+  canPay(cost) { return (this.s.pts || 0) >= (cost.p || 0) && CAMPAIGN_RES.concat(CAMPAIGN_MATS, this._gems()).every((r) => this._have(r) >= (cost[r] || 0)); },
   // Campamentos eliminados en la MEJOR partida de ese capítulo (no se acumula entre intentos).
   campsBest(n) { const ch = this.ch(n); return ch ? Math.min(ch.camps || 0, (this.s.camps && this.s.camps[n]) || 0) : 0; },
   // Estrellas: 1 = capítulo completado, 2 = todos los gnomos estampados, 3 = todos los campamentos eliminados en una misma partida.
@@ -330,6 +334,7 @@ const Campaign = {
   pay(cost) {
     CAMPAIGN_RES.forEach((r) => { this.s.res[r] -= cost[r] || 0; });
     CAMPAIGN_MATS.forEach((r) => { if (cost[r]) { this.s.up["m_" + r] = Math.max(0, (this.s.up["m_" + r] || 0) - cost[r]); if (!this.s.up["m_" + r]) delete this.s.up["m_" + r]; } });
+    this._gems().forEach((g) => { if (cost[g]) CampaignCraft.addGem(g, -cost[g]); });
     this.s.pts -= cost.p || 0;
   },
   totalRes() { return CAMPAIGN_RES.reduce((a, r) => a + (this.s.res[r] || 0), 0); },
@@ -363,7 +368,8 @@ const Campaign = {
   _costHtml(cost) {
     const pts = cost.p ? `<span data-tip="${this._rn("pts")}" class="camp-cost camp-cost--pts${(this.s.pts || 0) >= cost.p ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_PTS_ICON}" alt="">${cost.p}</span>` : "";
     const mats = CAMPAIGN_MATS.filter((r) => cost[r]).map((r) => `<span data-tip="${this._rn(r)}" class="camp-cost${this._have(r) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_MAT_ICON[r].img}" alt="">${cost[r]}</span>`).join("");
-    return pts + CAMPAIGN_RES.filter((r) => cost[r]).map((r) => `<span data-tip="${this._rn(r)}" class="camp-cost${(this.s.res[r] || 0) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_RES_ICON[r]}" alt="">${cost[r]}</span>`).join("") + mats;
+    const gems = this._gems().filter((g) => cost[g]).map((g) => { const d = CampaignCraft.GEMS.find((x) => x.id === g); return `<span data-tip="${CampaignCraft.t("cr_gem_" + g)}" class="camp-cost${this._have(g) >= cost[g] ? "" : " camp-cost--no"}"><i class="ph-fill ph-diamond" style="color:${d.c}"></i>${cost[g]}</span>`; }).join("");
+    return pts + gems + CAMPAIGN_RES.filter((r) => cost[r]).map((r) => `<span data-tip="${this._rn(r)}" class="camp-cost${(this.s.res[r] || 0) >= cost[r] ? "" : " camp-cost--no"}"><img src="${CAMPAIGN_RES_ICON[r]}" alt="">${cost[r]}</span>`).join("") + mats;
   },
 
 
