@@ -21,6 +21,9 @@ const CRAFT_DEFS = [
   { id: "garrote", code: 1, img: "assets/iconos/campamento/it_garrote.webp", st: "forja", kind: "gear", icon: "ph-knife", stat: "fuerza", cost: { metal: 2, colmillo: 2 } },
   { id: "coraza", code: 2, img: "assets/iconos/campamento/it_coraza.webp", st: "forja", kind: "gear", icon: "ph-shield-chevron", stat: "aguante", cost: { metal: 2, roca: 3 } },
   { id: "afilador", code: 8, img: "assets/iconos/campamento/it_afilador.webp", st: "forja", kind: "gear", all: true, icon: "ph-sword", stat: "fuerza", cost: { metal: 3, roca: 3, colmillo: 1 } },
+  { id: "esnorquel", code: 9, st: "forja", kind: "gear", icon: "ph-waves", stat: "esnorquel", cost: { metal: 2, madera: 2, seda: 1 } },
+  { id: "plomo", code: 10, st: "forja", kind: "gear", icon: "ph-boot", stat: "plomo", cost: { metal: 3, roca: 2 } },
+  { id: "pinchos", code: 17, st: "forja", kind: "gear", icon: "ph-asterisk-simple", stat: "pinchos", cost: { metal: 2, colmillo: 3 } },
   { id: "capa", code: 3, img: "assets/iconos/campamento/it_capa.webp", st: "sastreria", kind: "gear", icon: "ph-scarf", stat: "movimiento", cost: { lana: 4, madera: 2 } },
   { id: "fajin", code: 4, img: "assets/iconos/campamento/it_fajin.webp", st: "sastreria", kind: "gear", icon: "ph-sparkle", stat: "agilidad", cost: { lana: 3, seda: 1 } },
   { id: "gorro", code: 5, img: "assets/iconos/campamento/it_gorro.webp", st: "sastreria", kind: "gear", icon: "ph-hard-hat", stat: "percepcion", cost: { lana: 3, hierba: 2 } },
@@ -76,25 +79,28 @@ function craftTalCost(id, l, max) {
   const es = {
     cr_garrote: "Garrote afilado", cr_garrote_d: "+{m} de fuerza a quien lo lleve. Cuanto más pesa, menos preguntas.",
     cr_coraza: "Coraza de corteza", cr_coraza_d: "+{m} de aguante. Es fea, pero duele menos.",
+    cr_esnorquel: "Casco esnórquel", cr_esnorquel_d: "Si la unidad acaba en el agua, se salva de ahogarse (hasta {m} veces). Sale mojada, pero sale.",
+    cr_plomo: "Botas de plomo", cr_plomo_d: "Los empujones la mueven {m} casilla(s) menos. Con {m} de peso ya nadie la mueve de su sitio.",
+    cr_pinchos: "Armadura de pinchos", cr_pinchos_d: "Quien la golpea recibe {m} de daño de vuelta. Abrazar al gnomo sale caro.",
     cr_afilador: "Piedra de afilar", cr_afilador_d: "Toda tu escuadra gana +{m} de fuerza mientras dure. Hay que afilar a todos, no solo al valiente.",
     cr_capa: "Capa de retal", cr_capa_d: "+{m} de movimiento. Corre más quien huele peor.",
     cr_fajin: "Fajín de seda", cr_fajin_d: "+{m} de agilidad. Seda de araña: el lujo de quien ya no teme a nada.",
     cr_gorro: "Gorro de fibraespora", cr_gorro_d: "+{m} de percepción. Ves más lejos y alucinas un poco.",
     cr_acolchada: "Ropa acolchada talla Gnomo", cr_acolchada_d: "Mientras dure, los gnomos de tu escuadra aguantan {m} golpe(s) más antes de estamparlos. Más relleno, más rebote.",
-    cr_saco: "Saco de dormir", cr_saco_d: "Tras cada nivel, TODA tu escuadra recupera un {p}% de vida. Dormir también es una estrategia.",
+    cr_saco: "Saco de dormir", cr_saco_d: "Tras cada capítulo, TODA tu escuadra recupera un {p}% de vida. Dormir también es una estrategia.",
     cr_vigor: "Poción de vigor", cr_vigor_d: "+{l} de movimiento durante {l} turno(s). Cafeína de bosque.",
     cr_furia: "Poción de furia", cr_furia_d: "+{l} de fuerza durante {l} turno(s). Efectos secundarios: todos.",
     cr_reflejos: "Poción de reflejos", cr_reflejos_d: "+{l} de agilidad durante {l} turno(s). Esquivar es de cobardes inteligentes.",
     cr_ojo: "Elixir de visión", cr_ojo_d: "+{l} de percepción durante {l} turno(s). Ver para creer, creer para sufrir.",
     cr_cura: "Poción de curación", cr_cura_d: "Cura {h} de vida al instante. Sabe a bosque y a mala decisión.",
     cr_antidoto: "Antídoto", cr_antidoto_d: "Anula los próximos {l} veneno(s). Las arañas se lo toman a mal.",
-    cr_dur: "Dura {n} nivel(es) jugado(s)", cr_dur_left: "Le quedan {n} nivel(es)", cr_lvl: "Nivel {n}",
+    cr_dur: "Durabilidad: puedes usarlo en {n} capítulos", cr_dur1: "Durabilidad: puedes usarlo en 1 capítulo", cr_dur_left: "Durabilidad: puedes usarlo en {n} capítulos", cr_dur_left1: "Durabilidad: puedes usarlo en 1 capítulo", cr_lvl: "Nivel {n}",
     cr_reserve: "RESERVA", cr_reserve_d: "Lo que fabricas cae aquí. Equípalo a una unidad desde su ficha.", cr_reserve_empty: "Reserva vacía.",
     cr_craft: "Fabricar", cr_toss: "Tirar", cr_equip: "Equipar", cr_unequip: "Guardar en la reserva",
     cr_full_t: "Reserva llena", cr_full_d: "No cabe nada más. ¿Qué tiras?", cr_full_new: "Tirar lo nuevo", cr_full_nomake: "No fabricar (no gastas nada)",
     cr_gems: "GEMAS", cr_gems_d: "Fúndelas con recursos. Los talismanes piden gemas de cada color.", cr_gem_yield: "Salen {n} gema(s) por fundición.", cr_melt: "Fundir", cr_have: "Tienes {n}",
     cr_gem_rubi: "Rubí", cr_gem_zafiro: "Zafiro", cr_gem_esmeralda: "Esmeralda", cr_gem_amatista: "Amatista", cr_gem_topacio: "Topacio",
-    cr_h_perp: "TALISMANES PERPETUOS", cr_h_perp_d: "Funcionan siempre, en todos los niveles. Son lo único del campamento que da ventajas globales.", cr_h_slot: "TALISMANES DE RANURA", cr_h_slot_d: "Equípalos antes de jugar. Duran para siempre.",
+    cr_h_perp: "TALISMANES PERPETUOS", cr_h_perp_d: "Funcionan siempre, en todos los capítulos. Son lo único del campamento que da ventajas globales.", cr_h_slot: "TALISMANES DE RANURA", cr_h_slot_d: "Equípalos antes de jugar. Duran para siempre.",
     cr_bolsa: "Bolsa de campamento", cr_bolsa_d: "Un hueco más en la reserva por nivel (hasta 3). Más sitio para la chatarra.",
     cr_pot_get: "Poción en la mochila", cr_pot_drunk: "+{l} {s}",
     cr_wk: "Equipo", cr_stat_gnomo: "Gnomos", cr_stat_descanso: "Descanso", cr_stat_cura: "Curación", cr_stat_antidoto: "Antídoto",
@@ -105,25 +111,28 @@ function craftTalCost(id, l, max) {
   const en = {
     cr_garrote: "Sharpened club", cr_garrote_d: "+{m} strength to whoever carries it. The heavier, the fewer questions.",
     cr_coraza: "Bark cuirass", cr_coraza_d: "+{m} toughness. It's ugly, but it hurts less.",
+    cr_esnorquel: "Snorkel helmet", cr_esnorquel_d: "If the unit ends up in the water, it avoids drowning (up to {m} times). It comes out soaked, but it comes out.",
+    cr_plomo: "Lead boots", cr_plomo_d: "Pushes move it {m} tile(s) less. Weighed down by {m}, nobody budges it.",
+    cr_pinchos: "Spiked armour", cr_pinchos_d: "Whoever hits it takes {m} damage back. Hugging the gnome comes at a price.",
     cr_afilador: "Whetstone", cr_afilador_d: "Your whole squad gains +{m} strength while it lasts. Everyone needs sharpening, not just the brave one.",
     cr_capa: "Scrap cape", cr_capa_d: "+{m} movement. The smellier runs faster.",
     cr_fajin: "Silk sash", cr_fajin_d: "+{m} agility. Spider silk: luxury for those who fear nothing.",
     cr_gorro: "Sporefiber cap", cr_gorro_d: "+{m} perception. You see further and hallucinate a little.",
     cr_acolchada: "Padded gnome-size clothes", cr_acolchada_d: "While it lasts, the gnomes of your squad take {m} more hit(s) before the slam. More stuffing, more bounce.",
-    cr_saco: "Sleeping bag", cr_saco_d: "After every level, your WHOLE squad recovers {p}% of its health. Sleeping is a strategy too.",
+    cr_saco: "Sleeping bag", cr_saco_d: "After every chapter, your WHOLE squad recovers {p}% of its health. Sleeping is a strategy too.",
     cr_vigor: "Vigor potion", cr_vigor_d: "+{l} movement for {l} turn(s). Forest caffeine.",
     cr_furia: "Fury potion", cr_furia_d: "+{l} strength for {l} turn(s). Side effects: all of them.",
     cr_reflejos: "Reflex potion", cr_reflejos_d: "+{l} agility for {l} turn(s). Dodging is for smart cowards.",
     cr_ojo: "Sight elixir", cr_ojo_d: "+{l} perception for {l} turn(s). Seeing is believing, believing is suffering.",
     cr_cura: "Healing potion", cr_cura_d: "Heals {h} health at once. Tastes of forest and bad decisions.",
     cr_antidoto: "Antidote", cr_antidoto_d: "Cancels the next {l} poison(s). Spiders take it personally.",
-    cr_dur: "Lasts {n} level(s) played", cr_dur_left: "{n} level(s) left", cr_lvl: "Level {n}",
+    cr_dur: "Durability: usable in {n} chapters", cr_dur1: "Durability: usable in 1 chapter", cr_dur_left: "Durability: usable in {n} more chapters", cr_dur_left1: "Durability: usable in 1 more chapter", cr_lvl: "Level {n}",
     cr_reserve: "RESERVE", cr_reserve_d: "Whatever you craft lands here. Equip it to a unit from its card.", cr_reserve_empty: "Reserve is empty.",
     cr_craft: "Craft", cr_toss: "Discard", cr_equip: "Equip", cr_unequip: "Back to the reserve",
     cr_full_t: "Reserve full", cr_full_d: "Nothing else fits. What do you discard?", cr_full_new: "Discard the new one", cr_full_nomake: "Don't craft (costs nothing)",
     cr_gems: "GEMS", cr_gems_d: "Smelt them from resources. Talismans ask for gems of each colour.", cr_gem_yield: "Each smelt gives {n} gem(s).", cr_melt: "Smelt", cr_have: "You have {n}",
     cr_gem_rubi: "Ruby", cr_gem_zafiro: "Sapphire", cr_gem_esmeralda: "Emerald", cr_gem_amatista: "Amethyst", cr_gem_topacio: "Topaz",
-    cr_h_perp: "PERPETUAL TALISMANS", cr_h_perp_d: "They always work, on every level. The only thing in camp that gives global perks.", cr_h_slot: "SLOT TALISMANS", cr_h_slot_d: "Equip them before playing. They last forever.",
+    cr_h_perp: "PERPETUAL TALISMANS", cr_h_perp_d: "They always work, on every chapter. The only thing in camp that gives global perks.", cr_h_slot: "SLOT TALISMANS", cr_h_slot_d: "Equip them before playing. They last forever.",
     cr_bolsa: "Camp bag", cr_bolsa_d: "One more reserve slot per level (up to 3). More room for the junk.",
     cr_pot_get: "Potion in the backpack", cr_pot_drunk: "+{l} {s}",
     cr_wk: "Gear", cr_stat_gnomo: "Gnomes", cr_stat_descanso: "Rest", cr_stat_cura: "Healing", cr_stat_antidoto: "Antidote",
@@ -152,6 +161,7 @@ const CampaignCraft = {
   byCode(c) { return CRAFT_DEFS.find((d) => d.code === c) || null; },
   name(d) { return this.t("cr_" + d.id); },
   mag(l) { return CRAFT_MAG(l); },
+  durTxt(n, left) { return this.t("cr_dur" + (left ? "_left" : "") + (n === 1 ? "1" : ""), { n }); },
   uses(l) { return Math.max(1, l); },
   // Coste de fabricar `d` con el taller en nivel `l`.
   cost(d, l) { const k = CRAFT_SCALE[Math.max(1, Math.min(5, l)) - 1], o = {}; Object.keys(d.cost).forEach((r) => { o[r] = Math.max(1, Math.ceil(d.cost[r] * k)); }); return o; },
@@ -215,7 +225,7 @@ const CampaignCraft = {
   // Pequeño diálogo propio: reserva llena.
   _askFull(entry, cb, opt) {
     document.querySelectorAll(".cc-modal").forEach((e) => e.remove());
-    const list = this.reserve(), t = (k, v) => this.t(k, v), row = (e, i) => { const d = this.byCode(e.c); return `<button type="button" class="cc-pk" data-ix="${i}">${this.ic(d)}<span>${this.name(d)} · ${t("cr_lvl", { n: e.l })}${d.kind === "gear" ? " · " + t("cr_dur_left", { n: e.u }) : ""}</span></button>`; };
+    const list = this.reserve(), t = (k, v) => this.t(k, v), row = (e, i) => { const d = this.byCode(e.c); return `<button type="button" class="cc-pk" data-ix="${i}">${this.ic(d)}<span>${this.name(d)} · ${t("cr_lvl", { n: e.l })}${d.kind === "gear" ? " · " + this.durTxt(e.u, true) : ""}</span></button>`; };
     const nd = this.byCode(entry.c), m = document.createElement("div");
     m.className = "cc-modal";
     m.innerHTML = `<div class="cc-modal__box"><h4 class="cc-h"><i class="ph-fill ph-warning"></i> ${t("cr_full_t")}</h4><p class="cc-note">${t("cr_full_d")}</p><div class="cc-picks cc-picks--col">${list.map(row).join("")}</div>`
@@ -254,6 +264,9 @@ const CampaignCraft = {
     if (d.all) (this._squad = this._squad || []).push({ d, e }); // efecto para TODA la escuadra (ver applySquad) u.gearLv = e.l; u.gearDur = e.u;
     if (d.all) { /* lo reparte applySquad */ }
     else if (["fuerza", "movimiento", "agilidad", "percepcion"].includes(d.stat)) u.gearStats = { [d.stat]: m };
+    else if (d.stat === "esnorquel") u.snorkel = m;
+    else if (d.stat === "plomo") u.leadBoots = m;
+    else if (d.stat === "pinchos") u.spikes = m;
     else if (d.stat === "aguante") { u.gearHp = m; u.maxHp += m; u.hp += m; if (Units.updateHpBar) Units.updateHpBar(u); }
   },
   // Objetos "de escuadra": quien los lleva los gasta, pero el efecto es para todas las unidades que salen.
@@ -269,6 +282,8 @@ const CampaignCraft = {
     });
   },
   paddedBonus() { if (typeof Units === "undefined" || !Campaign.active) return 0; return Units.list.reduce((a, u) => (u.team === "player" && u.hp > 0 && u.padded ? Math.max(a, u.padded) : a), 0); },
+  // Casco esnórquel: si la unidad acaba en el agua, gasta una carga y se salva (devuelve true).
+  snorkelSaves(u) { if (!u || !(u.snorkel > 0)) return false; u.snorkel--; return true; },
   gearBonus(u, stat) { return (u && u.gearStats && u.gearStats[stat]) || 0; },
   potBonus(u, stat) {
     if (!u || !u.pots || !u.pots.length) return 0; const round = (typeof Turns !== "undefined" && Turns.roundNumber) || 1;

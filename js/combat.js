@@ -311,10 +311,11 @@ const Combat = {
     let attackerDiedFromThorns = false;
     // "Armadura de Espinas" (js/skills.js) funciona igual que las espinas del
     // GolemCorteza: 1 punto de daño al que golpea.
-    if ((target.thorny || (typeof Skills !== "undefined" && Skills.hasThorns(target))) && attacker.hp > 0) {
-      attacker.hp = Math.max(0, attacker.hp - 1);
+    const spikeDmg = ((target.thorny || (typeof Skills !== "undefined" && Skills.hasThorns(target))) ? 1 : 0) + (target.spikes || 0); // + Armadura de pinchos (Forja de campaña)
+    if (spikeDmg > 0 && attacker.hp > 0) {
+      attacker.hp = Math.max(0, attacker.hp - spikeDmg);
       Units.updateHpBar(attacker);
-      Units.spawnFloatingText(attacker, "-1", { className: "dmg-popup" });
+      Units.spawnFloatingText(attacker, "-" + spikeDmg, { className: "dmg-popup" });
       Units.playShake(attacker);
       if (attacker.hp <= 0) attackerDiedFromThorns = true;
     }
@@ -367,7 +368,7 @@ const Combat = {
     if (typeof Artifacts !== "undefined" && Artifacts.blocksPush(target)) return; // Botas AgarraSuelos
     const attackerBonus = typeof Armory !== "undefined" ? Armory.attackBonus(attacker.team) : 0;
     const push = UNIT_TYPES[attacker.typeId].fuerza + (typeof UnitXP !== "undefined" ? UnitXP.bonus(attacker, "fuerza") : 0) + attackerBonus - UNIT_TYPES[target.typeId].fuerza;
-    if (push <= 0) return;
+    if (push - (target.leadBoots || 0) <= 0) return; // Botas de plomo (Forja de campaña)
 
     const dRow = Math.sign(target.row - attacker.row);
     const dCol = Math.sign(target.col - attacker.col);
@@ -377,7 +378,7 @@ const Combat = {
     let drowns = false;
     let row = target.row;
     let col = target.col;
-    for (let i = 0; i < push; i++) {
+    for (let i = 0; i < push - (target.leadBoots || 0); i++) {
       const nextRow = row + dRow;
       const nextCol = col + dCol;
       if (nextRow < 0 || nextCol < 0 || nextRow >= Units.boardSize || nextCol >= Units.boardSize) break;
@@ -462,6 +463,10 @@ const Combat = {
     const col = target.col;
     if (typeof SFX !== "undefined" && SFX.splash) SFX.splash();
     this._spawnSplash(row, col);
+    // Casco esnórquel (Forja de campaña): se zambulle y sale a flote, sin ahogarse.
+    if (typeof CampaignCraft !== "undefined" && CampaignCraft.snorkelSaves(target)) {
+      return;
+    }
     // Lanzar a un ALIADO al agua no cuenta como baja enemiga (sin bonus).
     if (attacker.team !== target.team) {
       if (typeof Glory !== "undefined") Glory.queueKillBonus(attacker.team);

@@ -315,7 +315,7 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 /* ---- Iconos propios (gemas, objetos, pociones): sprites a color, sin marco de color detrás ---- */
 .cr-ic { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
 .cc-card .camp-card__badge--img { background: transparent !important; box-shadow: none; padding: 0; width: 60px; height: 60px; flex: none; }
-.cc-card .camp-card__badge--img .cr-ic { width: 60px; height: 60px; transform: rotate(-4deg); }
+.cc-card .camp-card__badge--img .cr-ic { width: 60px; height: 60px; transform: skewX(6deg) rotate(-4deg); } /* contrarresta el sesgo del badge: el icono no se deforma */
 .cc-item__ic--img { background: transparent; width: 52px; height: 52px; transform: none; }
 .cc-item__ic--img .cr-ic { width: 52px; height: 52px; }
 .cc-gem .cr-ic--sm { width: 26px; height: 26px; transform: skewX(8deg); }

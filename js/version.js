@@ -16,6 +16,9 @@ const GG_VERSION = "v.001715";
 
 const GG_CHANGELOG = [
   { v: "v.001715", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Forja con 3 objetos nuevos: Casco esnórquel (se salva de ahogarse), Botas de plomo (los empujones la mueven menos casillas) y Armadura de pinchos (quien la golpea recibe daño de vuelta)",
+      "Durabilidad más clara: «puedes usarlo en X capítulos» (antes «le quedan X niveles»), y todas las referencias a niveles de juego pasan a capítulos",
+      "Iconos de pociones, gemas y objetos en las tarjetas de las profesiones: ya no se ven deformados (el sesgo del marco los estiraba)",
       "Fundir gemas, construir o mejorar profesiones ya no cierra ni reconstruye la interfaz: el panel se queda abierto con su scroll y solo cambian los números",
       "Objeto equipado de la unidad rehecho: icono y nombre arriba, descripción a todo el ancho y botones debajo (antes el texto quedaba aplastado)",
       "Todos los pulsables del campamento y la leyenda reaccionan al pasar el ratón; quitada la aclaración del pie de la leyenda",

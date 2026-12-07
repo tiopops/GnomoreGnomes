@@ -50,7 +50,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_fogata: "Fogata", cc_forja: "Forja", cc_sastreria: "Sastrería", cc_alquimia: "Alquimia",
     cc_fogata_d: "El corazón del campamento: la plantilla, las curas y los nuevos reclutas.", cc_forja_d: "Garrotes y corazas: objetos para tus unidades.", cc_sastreria_d: "Capas, fajines, sacos de dormir y ropa acolchada.", cc_alquimia_d: "Pociones: las llevas en la mochila y las bebes cuando quieras.",
     cc_unbuilt: "Sin construir", cc_build: "Construir", cc_build_t: "Construir {n}", cc_build_d: "Se levanta en un momento y siempre estará en tu campamento.", cc_build_p: "Construye este puesto con recursos para empezar a usarlo.",
-    cc_up_t: "Mejorar {n} a nivel {l}", cc_up_fogata: "Más sitio en la plantilla y curas más baratas.", cc_up_forja: "Sus objetos salen más potentes y duran más niveles.", cc_up_sastreria: "Sus prendas salen más potentes y duran más niveles.", cc_up_alquimia: "Sus pociones salen más potentes y duran más turnos.", cc_up_joyeria: "Más gemas por fundición, más ranuras y talismanes de nivel más alto.", cc_h_forja: "ARMAS Y ARMADURAS", cc_h_sastreria: "PRENDAS", cc_h_alquimia: "POCIONES", cc_h_bag: "BOLSA DE CAMPAMENTO", cc_up: "Mejorar", cc_get: "Conseguir", cc_max: "MÁX.",
+    cc_up_t: "Mejorar {n} a nivel {l}", cc_up_fogata: "Más sitio en la plantilla y curas más baratas.", cc_up_forja: "Sus objetos salen más potentes y duran más capítulos.", cc_up_sastreria: "Sus prendas salen más potentes y duran más capítulos.", cc_up_alquimia: "Sus pociones salen más potentes y duran más turnos.", cc_up_joyeria: "Más gemas por fundición, más ranuras y talismanes de nivel más alto.", cc_h_forja: "ARMAS Y ARMADURAS", cc_h_sastreria: "PRENDAS", cc_h_alquimia: "POCIONES", cc_h_bag: "BOLSA DE CAMPAMENTO", cc_up: "Mejorar", cc_get: "Conseguir", cc_max: "MÁX.",
     cc_need: "Sube {n} a nivel {l}", cc_next: "Siguiente",
     
     cc_slots: "Equipas hasta {n} talismanes. Sube la joyería para llevar más.", cc_free: "Libre", cc_slot_lock: "Joyería nivel {n}", cc_remove: "quitar",
@@ -77,7 +77,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_fogata: "Campfire", cc_forja: "Forge", cc_sastreria: "Tailor", cc_alquimia: "Alchemy",
     cc_fogata_d: "The heart of the camp: the roster, healing and new recruits.", cc_forja_d: "Clubs and cuirasses: items for your units.", cc_sastreria_d: "Capes, sashes, sleeping bags and padded clothes.", cc_alquimia_d: "Potions: carried in the backpack and drunk whenever you want.",
     cc_unbuilt: "Not built", cc_build: "Build", cc_build_t: "Build {n}", cc_build_d: "It goes up in a moment and will always be in your camp.", cc_build_p: "Build this station with resources to start using it.",
-    cc_up_t: "Upgrade {n} to level {l}", cc_up_fogata: "More roster room and cheaper healing.", cc_up_forja: "Its items come out stronger and last more levels.", cc_up_sastreria: "Its garments come out stronger and last more levels.", cc_up_alquimia: "Its potions come out stronger and last more turns.", cc_up_joyeria: "More gems per smelt, more slots and higher-level talismans.", cc_h_forja: "WEAPONS AND ARMOR", cc_h_sastreria: "GARMENTS", cc_h_alquimia: "POTIONS", cc_h_bag: "CAMP BAG", cc_up: "Upgrade", cc_get: "Get", cc_max: "MAX",
+    cc_up_t: "Upgrade {n} to level {l}", cc_up_fogata: "More roster room and cheaper healing.", cc_up_forja: "Its items come out stronger and last more chapters.", cc_up_sastreria: "Its garments come out stronger and last more chapters.", cc_up_alquimia: "Its potions come out stronger and last more turns.", cc_up_joyeria: "More gems per smelt, more slots and higher-level talismans.", cc_h_forja: "WEAPONS AND ARMOR", cc_h_sastreria: "GARMENTS", cc_h_alquimia: "POTIONS", cc_h_bag: "CAMP BAG", cc_up: "Upgrade", cc_get: "Get", cc_max: "MAX",
     cc_need: "Raise {n} to level {l}", cc_next: "Next",
     
     cc_slots: "You equip up to {n} talismans. Upgrade the jewelry to carry more.", cc_free: "Free", cc_slot_lock: "Jewelry level {n}", cc_remove: "remove",
@@ -128,7 +128,7 @@ const CampaignCamp = {
     const t = (k, v) => this.t(k, v), C = CampaignCraft, row = (ic, n, d) => `<div class="cc-item cc-item--game"><span class="cc-item__ic${ic.startsWith("<") ? " cc-item__ic--img" : ""}">${ic.startsWith("<") ? ic : `<i class="ph-fill ${ic}"></i>`}</span><div class="cc-item__tx"><b>${n}</b><small>${d}</small></div></div>`;
     let h = "";
     const g = u.gearCode && C.byCode(u.gearCode);
-    if (g) h += row(C.ic(g), C.name(g), C.desc(g, u.gearLv || 1) + " · " + t("cr_dur_left", { n: u.gearDur || 1 }));
+    if (g) h += row(C.ic(g), C.name(g), C.desc(g, u.gearLv || 1) + " · " + C.durTxt(u.gearDur || 1, true));
     if (u.antidote > 0) { const d = C.def("antidoto"); h += row(C.ic(d), C.name(d), C.desc(d, u.antidote)); }
     const round = (typeof Turns !== "undefined" && Turns.roundNumber) || 1;
     (u.pots || []).filter((p) => round <= p.until).forEach((p) => { const d = C.def({ fuerza: "furia", movimiento: "vigor", agilidad: "reflejos", percepcion: "ojo" }[p.stat]); if (d) h += row(C.ic(d), C.name(d), C.desc(d, p.mag)); });
@@ -569,7 +569,7 @@ const CampaignCamp = {
   },
   _rowFor(e, extra) {
     const C = CampaignCraft, d = C.byCode(e.c), t = (k, v) => this.t(k, v);
-    return `<div class="cc-item cc-item--eq"><div class="cc-item__hd"><span class="cc-item__ic${d.img ? " cc-item__ic--img" : ""}">${C.ic(d)}</span><div class="cc-item__nm"><b>${C.name(d)}</b><small class="cc-lvt">${t("cr_lvl", { n: e.l })}</small></div></div><p class="cc-item__ds">${C.desc(d, e.l)}${d.kind === "gear" ? `<span class="cc-item__du">${t("cr_dur_left", { n: e.u })}</span>` : ""}</p>${extra ? `<div class="cc-item__ac">${extra}</div>` : ""}</div>`;
+    return `<div class="cc-item cc-item--eq"><div class="cc-item__hd"><span class="cc-item__ic${d.img ? " cc-item__ic--img" : ""}">${C.ic(d)}</span><div class="cc-item__nm"><b>${C.name(d)}</b><small class="cc-lvt">${t("cr_lvl", { n: e.l })}</small></div></div><p class="cc-item__ds">${C.desc(d, e.l)}${d.kind === "gear" ? `<span class="cc-item__du">${C.durTxt(e.u, true)}</span>` : ""}</p>${extra ? `<div class="cc-item__ac">${extra}</div>` : ""}</div>`;
   },
   // Reserva: lo fabricado espera aquí hasta que se equipa a una unidad.
   _reserveHtml() {
@@ -581,7 +581,7 @@ const CampaignCamp = {
     const full = C.reserveFull();
     return this._reserveHtml() + `<h4 class="cc-h"><i class="ph-fill ${st === "alquimia" ? "ph-flask" : st === "forja" ? "ph-sword" : "ph-scarf"}"></i> ${t("cc_h_" + st)} · ${t("cr_lvl", { n: lv })}</h4>` + C.DEFS.filter((d) => d.st === st).map((d) => {
       const cost = C.cost(d, lv);
-      return this._card({ icon: d.icon, ic: d.img ? C.ic(d) : "", acc: d.kind === "pot" ? "#c58bff" : "#e08a3c", n: C.name(d), d: C.desc(d, lv) + (d.kind === "gear" ? `<br><small>${t("cr_dur", { n: C.uses(lv) })}</small>` : ""),
+      return this._card({ icon: d.icon, ic: d.img ? C.ic(d) : "", acc: d.kind === "pot" ? "#c58bff" : "#e08a3c", n: C.name(d), d: C.desc(d, lv) + (d.kind === "gear" ? `<br><small>${C.durTxt(C.uses(lv))}</small>` : ""),
         foot: `<span class="camp-costs">${Campaign._costHtml(cost)}</span>${this._btn(`<i class="ph-fill ph-hammer"></i> ${t("cr_craft")}`, `data-cr-craft="${d.id}"`, !Campaign.canPay(cost))}` });
     }).join("");
   },

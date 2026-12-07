@@ -1022,6 +1022,7 @@ const Abilities = {
     let drowns = false;
     let row = target.row;
     let col = target.col;
+    distance = Math.max(0, distance - (target.leadBoots || 0)); // Botas de plomo (Forja de campaña)
     for (let i = 0; i < distance; i++) {
       const nextRow = row + dRow;
       const nextCol = col + dCol;
