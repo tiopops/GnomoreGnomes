@@ -16,6 +16,10 @@ const GG_VERSION = "v.001715";
 
 const GG_CHANGELOG = [
   { v: "v.001715", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Botones de golpear y pasar gnomo más pequeños (51) y talismanes perpetuos con nombre de talismán: Amuleto del reloj de arena y Talismán de provisiones",
+      "Leyenda de recursos: botón «?» junto a los recursos del campamento (o tocar cualquier recurso) con una chuleta de dónde conseguir cada uno: del mapa, o de qué enemigos cae (jabatos, arañas, jefes, poblados enemigos y bichos sueltos) con su probabilidad y rareza. Se maneja con mando, teclado (Esc) y táctil",
+      "Campamento en móvil rehecho: una sola pantalla sin scroll, escena de borde a borde, recursos en dos filas compactas (1,2k en vez de 1234), panel de profesión como hoja inferior casi a pantalla completa, costes ordenados dentro de las tarjetas sin salirse, y JUGAR siempre a mano. En horizontal la escena ocupa toda la pantalla y JUGAR flota sobre el cielo",
+      "Campamento: unidades y puestos recolocados para que nunca se pisen entre sí, ni con 5 unidades, en PC y móvil (vertical y horizontal)",
       "Campamento: los dos círculos de luz de la fogata se centran en la zona baja del sprite (troncos y brasas) y siguen al zoom en móvil y PC",
       "Campamento: zoom dinámico. Con más unidades la escena se aleja y todos los sprites se hacen más pequeños para que no se apelotonen; con pocas se acerca. Las luces de la fogata se adaptan en móvil y PC",
       "Los niveles de las profesiones se muestran en números romanos (I a V)",

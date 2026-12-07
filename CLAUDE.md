@@ -49,6 +49,8 @@ confirmar que algo está arreglado.
   unidades, materiales lana/seda/hierba/colmillo y sus ratios de drop) vive en `js/campaign-camp.js` (`CampaignCamp`: escena, paneles,
   plantilla, partida) y `css/campaign-camp.css`. Solo hay pestañas MAPA y CAMPAMENTO. Lo que se FABRICA vive aparte en
   `js/campaign-craft.js` (`CampaignCraft`, se carga entre campaign.js y campaign-camp.js): objetos de unidad de Forja y Sastrería
+  `js/campaign-legend.js` (`CampaignLegend` + `css/campaign-legend.css`): leyenda consultable de dónde sale cada recurso («?» junto a los chips o tocar un chip). Solo lee `CAMP_DROPS`/`CAMPAIGN_RES`/`CAMPAIGN_MATS`; para añadir un recurso basta con sus textos `lg_d_*`/`lg_map_*`. La ventana usa `.lg-on` (registrada en `gamepad.js`) para que el mando la maneje.
+  Móvil: el campamento es UNA pantalla sin scroll de página (reglas `:has(.camp-pane--camp)` en `css/campaign-camp.css`; vertical y apaisado); las posiciones de unidades/puestos (`_POS`) se validan sin solapes con 1–5 unidades en land/port/short.
   (potencia ceil(0.6·L), duran L niveles jugados), pociones de Alquimia (+L durante L turnos, viajan en la MOCHILA del nivel como `itemId:"cpot"`
   y se dan a una unidad como la BeVida), la RESERVA (3 huecos + Bolsa de campamento hasta 6; reserva llena = diálogo) y las GEMAS de Joyería
   (5 colores). REGLA DE DISEÑO: solo los talismanes de la Joyería (perpetuos: turnos, prorroga, prov, vision, recolector, botin, seguro,

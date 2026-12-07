@@ -5,7 +5,7 @@
 .cc i.ph, .cc i.ph-fill { line-height: 1; }
 
 /* Escena */
-.cc-scene { position: relative; height: clamp(440px, calc(100dvh - 260px), 760px); overflow: hidden; border: 4px solid #14121a; border-radius: 14px; background: #241b33; box-shadow: 5px 5px 0 rgba(0,0,0,.55); }
+.cc-scene { position: relative; height: clamp(420px, calc(100dvh - 310px), 760px); overflow: hidden; border: 4px solid #14121a; border-radius: 14px; background: #241b33; box-shadow: 5px 5px 0 rgba(0,0,0,.55); }
 @media (max-height: 520px) { .cc-scene { height: calc(100dvh - 96px); } }
 .cc-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Óvalo del suelo: respira con el crepitar del fuego (solo transform; sin filtros) */
@@ -161,6 +161,7 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 .cc-scene[data-lay=short] .cc-tag { font-size: .74rem; padding: 1px 8px; } .cc-scene[data-lay=short] .cc-tag--unit { min-width: 66px; padding: 2px 6px 3px; } .cc-scene[data-lay=short] .cc-hpn { display: none; } .cc-scene[data-lay=short] .cc-hp { height: 9px; }
 .cc-scene[data-lay=short] .cc-nm { font-size: .7rem; }
 .cc-scene[data-lay=port] .cc-tag { font-size: .82rem; } .cc-scene[data-lay=port] .cc-nm { font-size: .82rem; }
+.cc-scene[data-lay=port] .cc-tag--unit { min-width: 78px; padding: 2px 8px 3px; } .cc-scene[data-lay=port] .cc-hpn { display: none; } .cc-scene[data-lay=port] .cc-hp { height: 9px; }
 
 /* Resultado de fase: material de botín (icono en vez de imagen) */
 .res-tile > i { font-size: 2.2rem; height: 2.4rem; display: flex; align-items: center; }
@@ -234,3 +235,81 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 .cc-unit .cc-wrap { width: 100%; }
 .cc-unit .cc-ubody { width: 100%; }
 .cc-unit .cc-tag--unit { flex: none; align-self: center; }
+
+/* ===== Móvil vertical: el campamento es UNA pantalla sin scroll de página (como el mapa) =====
+   Arriba lo mínimo (volver, título, pestañas, recursos en 2 filas) y la escena ocupa todo el resto, de borde a borde;
+   debajo, solo el botón JUGAR a la altura del pulgar. El panel de profesión sube como hoja inferior casi a pantalla completa. */
+@media (max-width: 640px) {
+  #screen-campaign:has(.camp-pane--camp) { height: 100dvh; min-height: 0; overflow: hidden; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); justify-content: flex-start; scrollbar-gutter: auto; }
+  #screen-campaign:has(.camp-pane--camp) .back-btn { position: absolute; left: 8px; top: 8px; margin: 0; z-index: 3; }
+  #screen-campaign:has(.camp-pane--camp) .camp-title { margin: 0 0 4px !important; padding: 8px 0 0 !important; font-size: 1.2rem; line-height: 1.2; height: 38px; }
+  #screen-campaign:has(.camp-pane--camp) .camp-title::after { display: none; }
+  #screen-campaign:has(.camp-pane--camp) #camp-root { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 6px; padding-bottom: 0; }
+  #screen-campaign:has(.camp-pane--camp) .camp-tabs { margin: 0; gap: 8px; flex-wrap: nowrap; }
+  #screen-campaign:has(.camp-pane--camp) .camp-tab { padding: 5px 16px; }
+  #screen-campaign:has(.camp-pane--camp) .camp-foot { display: none; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 0; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip { flex: none; min-width: 0; width: 100%; justify-content: center; padding: 3px 2px; gap: 4px; border-width: 2px; font-size: .8rem; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip img { width: 22px; height: 22px; flex: none; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip i { font-size: 1.1rem; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip b { font-size: .98rem; min-width: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+  .camp-pane--camp { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .camp-pane--camp .cc { flex: 1; min-height: 0; gap: 6px; }
+  .camp-pane--camp .cc-hold { flex: 1; min-height: 0; }
+  .camp-pane--camp .cc-scene { height: 100% !important; }
+  .cc-bar { padding: 0; }
+  .cc-bar .cc-go { width: 100%; }
+  .cc-scene[data-lay=port] .cc-panel { height: 92%; }
+  .cc-scene[data-lay=port] .cc-ph { gap: 10px; padding: 8px 10px 8px 14px; }
+  .cc-scene[data-lay=port] .cc-ph__ic { width: 48px; height: 48px; font-size: 1.8rem; }
+  .cc-scene[data-lay=port] .cc-ph__tt h3 { font-size: 1.15rem; }
+  .cc-scene[data-lay=port] .cc-x { width: 46px; height: 46px; }
+  .cc-scene[data-lay=port] .cc-sw { padding: 6px 8px; gap: 5px; }
+  .cc-scene[data-lay=port] .cc-sw button { min-height: 44px; padding: 4px 1px; font-size: .74rem; }
+  .cc-scene[data-lay=port] .cc-body { padding: 10px 12px 18px 16px; gap: 10px; }
+  #screen-campaign:has(.camp-pane--camp) .camp-tabs { margin-top: 10px; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip b { font-size: .92rem; letter-spacing: -.02em; }
+  /* tarjetas del panel: coste arriba (ocupa todo el ancho, nunca se sale) y botón debajo */
+  .cc-card .camp-card__foot { flex-direction: column; align-items: stretch; gap: 8px; }
+  .cc-card .camp-costs { justify-content: flex-start; max-width: 100%; }
+  .cc-card .camp-cost { font-size: .9rem; padding: 2px 7px; }
+  .cc-card .camp-cost img { width: 20px; height: 20px; }
+  .cc-card .camp-card__foot .camp-up__buy { width: 100%; justify-content: center; }
+}
+
+/* ===== Móvil apaisado: una sola pantalla; pestañas y recursos en una fila, escena a todo el resto y JUGAR flotando en el cielo ===== */
+@media (orientation: landscape) and (max-height: 520px) {
+  #screen-campaign:has(.camp-pane--camp) { height: 100dvh; min-height: 0; overflow: hidden; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); justify-content: flex-start; scrollbar-gutter: auto; }
+  #screen-campaign:has(.camp-pane--camp) .camp-title, #screen-campaign:has(.camp-pane--camp) .camp-foot { display: none; }
+  #screen-campaign:has(.camp-pane--camp) .back-btn { position: absolute; left: 8px; top: 6px; margin: 0; z-index: 3; padding: 6px 12px; }
+  #screen-campaign:has(.camp-pane--camp) #camp-root { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px 10px; padding: 0 118px 0 0; align-content: stretch; }
+  #screen-campaign:has(.camp-pane--camp) .camp-tabs { grid-column: 1; margin: 0 0 0 104px; flex-wrap: nowrap; gap: 6px; }
+  #screen-campaign:has(.camp-pane--camp) .camp-tab { padding: 3px 10px; font-size: .82rem; gap: 6px; } #screen-campaign:has(.camp-pane--camp) .camp-tab i { font-size: 1rem; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top { grid-column: 2; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 5px; align-self: center; max-width: 440px; justify-self: start; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip { flex: none; min-width: 0; width: 100%; justify-content: center; padding: 1px 2px; gap: 3px; border-width: 2px; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip img { width: 20px; height: 20px; flex: none; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip i { font-size: 1rem; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip b { font-size: .88rem; letter-spacing: -.02em; white-space: nowrap; }
+  .camp-pane--camp { grid-column: 1 / -1; grid-row: 2; min-height: 0; display: flex; flex-direction: column; margin-right: -118px; }
+  .camp-pane--camp .cc { flex: 1; min-height: 0; position: relative; gap: 0; }
+  .camp-pane--camp .cc-hold { flex: 1; min-height: 0; }
+  .camp-pane--camp .cc-scene { height: 100% !important; }
+  #screen-campaign:has(.camp-pane--camp) .camp-chip__lb { display: none; }
+  #screen-campaign:has(.camp-pane--camp) .camp-tabs { width: max-content; }
+  .cc-scene.cc-open[data-lay=short] .cc-sprite .cc-wrap > .cc-tag { transform: skewX(-8deg) scale(.72); }
+  .cc-bar { position: absolute; left: 16px; top: 12px; z-index: 45; padding: 0; width: auto; }
+  .cc-bar .cc-go { width: 170px; min-height: 44px; }
+  .cc-hold:has(.cc-scene.cc-open) ~ .cc-bar { display: none; }
+  .cc-sum { display: none; }
+}
+/* apaisado estrecho (iPhone SE y similares): los recursos pasan a una segunda fila de 10 columnas */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
+  #screen-campaign:has(.camp-pane--camp) #camp-root { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr); padding-right: 0; }
+  #screen-campaign:has(.camp-pane--camp) .camp-tabs { grid-column: 1; margin-left: 100px; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top { grid-column: 1; grid-row: 2; grid-template-columns: repeat(10, minmax(0, 1fr)); max-width: none; justify-self: stretch; padding-right: 108px; }
+  .camp-pane--camp { grid-row: 3; margin-right: 0; }
+}
+
+.cc-scene[data-lay=short] .cc-ph .camp-pips { display: none; }
+.cc-scene[data-lay=short] .cc-sw { padding: 4px 8px; } .cc-scene[data-lay=short] .cc-sw button { min-height: 36px; }
+.cc-scene[data-lay=short] .cc-body { padding: 8px 12px 14px 16px; gap: 8px; }

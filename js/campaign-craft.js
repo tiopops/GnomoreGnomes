@@ -98,7 +98,7 @@ function craftTalCost(id, l, max) {
     cr_bolsa: "Bolsa de campamento", cr_bolsa_d: "Un hueco más en la reserva por nivel (hasta 3). Más sitio para la chatarra.",
     cr_pot_get: "Poción en la mochila", cr_pot_drunk: "+{l} {s}",
     cr_wk: "Equipo", cr_stat_gnomo: "Gnomos", cr_stat_descanso: "Descanso", cr_stat_cura: "Curación", cr_stat_antidoto: "Antídoto",
-    cmp_up_turnos: "Reloj de arena", cmp_up_prorroga: "Amuleto de prórroga", cmp_up_prov: "Bolsa de provisiones", cmp_up_vision: "Catalejo encantado", cmp_up_recolector: "Anillo de manos largas",
+    cmp_up_turnos: "Amuleto del reloj de arena", cmp_up_prorroga: "Amuleto de prórroga", cmp_up_prov: "Talismán de provisiones", cmp_up_vision: "Catalejo encantado", cmp_up_recolector: "Anillo de manos largas",
     cmp_up_botin: "Colgante sin fondo", cmp_up_seguro: "Amuleto de red de seguridad", cmp_up_pop: "Estandarte de reclutas", cmp_up_cazador: "Medalla de cazador",
     cmp_up_bolsa: "Bolsa de campamento", cmp_up_bolsa_d: "Un hueco más en la reserva por nivel (hasta 3). Más sitio para la chatarra.",
   };
@@ -127,7 +127,7 @@ function craftTalCost(id, l, max) {
     cr_bolsa: "Camp bag", cr_bolsa_d: "One more reserve slot per level (up to 3). More room for the junk.",
     cr_pot_get: "Potion in the backpack", cr_pot_drunk: "+{l} {s}",
     cr_wk: "Gear", cr_stat_gnomo: "Gnomes", cr_stat_descanso: "Rest", cr_stat_cura: "Healing", cr_stat_antidoto: "Antidote",
-    cmp_up_turnos: "Hourglass", cmp_up_prorroga: "Extension charm", cmp_up_prov: "Provisions pouch", cmp_up_vision: "Enchanted spyglass", cmp_up_recolector: "Long-arms ring",
+    cmp_up_turnos: "Hourglass Charm", cmp_up_prorroga: "Extension charm", cmp_up_prov: "Provisions Talisman", cmp_up_vision: "Enchanted spyglass", cmp_up_recolector: "Long-arms ring",
     cmp_up_botin: "Bottomless pendant", cmp_up_seguro: "Safety net charm", cmp_up_pop: "Recruits' banner", cmp_up_cazador: "Hunter's medal",
     cmp_up_bolsa: "Camp bag", cmp_up_bolsa_d: "One more reserve slot per level (up to 3). More room for the junk.",
   };

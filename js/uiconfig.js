@@ -65,8 +65,8 @@ const UI_LAYOUT = {
   // cambia). Con el tamaño ya subido a la vez, quedan ligeramente
   // solapados — es justo lo que se pidió ("juntalos"), no un fallo.
   actionButtons: {
-    hitSize: 68,
-    passSize: 68,
+    hitSize: 51,
+    passSize: 51,
     radius: 94,
     startAngle: -21,
     endAngle: 17,

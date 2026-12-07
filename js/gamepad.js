@@ -63,6 +63,8 @@ const GP_LAYERS = [
   ".glory-popup-overlay--visible",
   ".unit-info-overlay--visible",
   ".backpack-overlay--visible",
+  ".lg-on",
+  ".cc-modal",
 ];
 
 // Qué es "pulsable" aunque no sea un <button>.

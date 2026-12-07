@@ -489,7 +489,7 @@ const Campaign = {
       : `<div class="camp-pane camp-pane--camp">${CampaignCamp.paneHtml()}</div>`;
     root.innerHTML = `
       <div class="camp-tabs">${tabs}</div>
-      ${tab === "camp" ? `<div class="camp-top"><span class="camp-chip"><i class="ph-fill ph-users-three"></i> <span class="camp-chip__lb">${t("cmp_gnomes")}</span> <b>${this.s.gnomes}</b></span><span class="camp-chip camp-chip--pts" data-tip="${this._rn("pts")}"><img src="${CAMPAIGN_PTS_ICON}" alt=""><b>${this.s.pts || 0}</b></span>${res}</div>` : ""}
+      ${tab === "camp" ? `<div class="camp-top"><span class="camp-chip"><i class="ph-fill ph-users-three"></i> <span class="camp-chip__lb">${t("cmp_gnomes")}</span> <b>${CampaignCamp.fmt(this.s.gnomes)}</b></span><span class="camp-chip camp-chip--pts" data-tip="${this._rn("pts")}"><img src="${CAMPAIGN_PTS_ICON}" alt=""><b>${CampaignCamp.fmt(this.s.pts || 0)}</b></span>${res}</div>` : ""}
       ${pane}
       ${this.hasProgress() ? `<div class="camp-foot"><button type="button" class="p5-banner p5-banner--action camp-abandon" data-abandon><span class="p5-banner__label"><i class="ph ph-arrow-counter-clockwise"></i> ${t("cmp_abandon")}</span></button></div>` : ""}`;
     const abBtn = root.querySelector("[data-abandon]");

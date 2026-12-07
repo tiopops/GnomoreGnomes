@@ -60,7 +60,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     
     cc_recruit: "Recluta", cc_recruit_d: "Aún no tienes plantilla: saldrás con un recluta. Los que extraigas con vida se quedan aquí.",
     cc_stats: "ESTADÍSTICAS", cc_xp: "EXPERIENCIA",
-    cc_drop_boss: "Jefe", cc_drop_neutral: "Neutral del escenario", cc_drop_camp: "Campamento enemigo", cc_per: "por baja", cc_common: "Común", cc_unc: "Poco común", cc_rare: "Raro", cc_map_src: "Se recoge de las fuentes del mapa y se extrae al terminar el nivel.",
+    cc_drop_boss: "Jefe", cc_drop_neutral: "Bichos sueltos", cc_drop_camp: "Poblado enemigo", cc_per: "por baja", cc_common: "Común", cc_unc: "Poco común", cc_rare: "Raro", cc_map_src: "Se recoge de las fuentes del mapa y se extrae al terminar el nivel.",
     cc_res_madera: "Madera", cc_res_roca: "Roca", cc_res_metal: "Metal", cc_res_lana: "Retal de lana", cc_res_seda: "Seda de araña", cc_res_hierba: "Fibraespora", cc_res_colmillo: "Colmillo", cc_res_pts: "Puntos",
     
     
@@ -87,7 +87,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     
     cc_recruit: "Recruit", cc_recruit_d: "You have no roster yet: you will go in with a recruit. Units you extract alive stay here.",
     cc_stats: "STATS", cc_xp: "EXPERIENCE",
-    cc_drop_boss: "Boss", cc_drop_neutral: "Scenery neutral", cc_drop_camp: "Enemy camp", cc_per: "per kill", cc_common: "Common", cc_unc: "Uncommon", cc_rare: "Rare", cc_map_src: "Collected from map sources and extracted when the level ends.",
+    cc_drop_boss: "Boss", cc_drop_neutral: "Loose critters", cc_drop_camp: "Enemy village", cc_per: "per kill", cc_common: "Common", cc_unc: "Uncommon", cc_rare: "Rare", cc_map_src: "Collected from map sources and extracted when the level ends.",
     cc_res_madera: "Wood", cc_res_roca: "Rock", cc_res_metal: "Metal", cc_res_lana: "Wool scrap", cc_res_seda: "Spider silk", cc_res_hierba: "Sporefiber", cc_res_colmillo: "Fang", cc_res_pts: "Points",
     
     
@@ -301,9 +301,11 @@ const CampaignCamp = {
     const d = CAMPAIGN_MAT_ICON[k]; if (d && d.img) return `<img src="${d.img}" alt="">`; return d ? `<i class="ph-fill ${d.i}" style="color:${d.c};${big ? "font-size:1.4rem" : ""}"></i>` : "";
   },
   resName(k) { return this.t("cc_res_" + k); },
+  // Cifras compactas para los chips (1234 → 1,2k) para que nunca se salgan de su hueco.
+  fmt(n) { n = Math.max(0, Math.floor(+n || 0)); return n < 1000 ? String(n) : n < 10000 ? (n / 1000).toFixed(1).replace(/\.0$/, "").replace(".", ",") + "k" : n < 1e6 ? Math.floor(n / 1000) + "k" : Math.floor(n / 1e6) + "M"; },
   // Cabecera de recursos de la pestaña (los 7 materiales, tocar uno enseña dónde conseguirlo).
   chipsHtml() {
-    return CAMPAIGN_RES.concat(CAMPAIGN_MATS).map((k) => `<button type="button" class="camp-chip cc-chip" data-cc-res="${k}" aria-label="${this.resName(k)}">${this._resIcon(k)}<b>${CAMPAIGN_MATS.includes(k) ? this.mat(k) : (Campaign.s.res[k] || 0)}</b></button>`).join("");
+    return CAMPAIGN_RES.concat(CAMPAIGN_MATS).map((k) => `<button type="button" class="camp-chip cc-chip" data-cc-res="${k}" aria-label="${this.resName(k)}">${this._resIcon(k)}<b>${this.fmt(CAMPAIGN_MATS.includes(k) ? this.mat(k) : (Campaign.s.res[k] || 0))}</b></button>`).join("") + (typeof CampaignLegend !== "undefined" ? `<button type="button" class="camp-chip cc-chip cc-chip--q" data-cc-legend aria-label="${this.t("lg_open")}"><b>?</b></button>` : "");
   },
   _dropInfo(k, chip) {
     document.querySelectorAll(".cc-drop").forEach((e) => e.remove());
@@ -340,6 +342,8 @@ const CampaignCamp = {
     this._layout(); this._draw();
     if (!this._idleT) this._idleT = setInterval(() => this._idleFx(), 650);
     root.querySelector("#cc-go").addEventListener("click", () => { Campaign._click(); if (typeof Music !== "undefined" && Music.setCamp) Music.setCamp(false); const n = Campaign.sel || 1; if (Campaign.unlocked(n)) { Campaign.play(n); } else { Campaign.tab = "map"; Campaign.render(); } });
+    root.querySelectorAll("[data-cc-res]").forEach((b) => b.addEventListener("click", () => { if (typeof CampaignLegend !== "undefined") CampaignLegend.open(b.dataset.ccRes); }));
+    root.querySelectorAll("[data-cc-legend]").forEach((b) => b.addEventListener("click", () => { if (typeof CampaignLegend !== "undefined") CampaignLegend.open(); }));
     if (!this._docClick) { this._docClick = (e) => { if (!e.target.closest(".cc-drop") && !e.target.closest("[data-cc-res]")) this._dropInfo(null); }; document.addEventListener("click", this._docClick); }
     if (this.sel) { this._panelOpen(true); }
     if (!this._seen) { // al abrir la pestaña: sube hasta los recursos para que se vea todo el campamento a la vez
@@ -399,9 +403,9 @@ const CampaignCamp = {
   },
   _HZ: { land: .3, port: .26, short: .3 },
   _POS: {
-    land: { fogata: [50, 56, 8.5], units: [[27, 66, 9], [73, 66, 9], [38, 77, 9], [62, 77, 9], [14, 60, 9], [86, 60, 9]], forja: [11, 86, 9], joyeria: [37, 97, 9], sastreria: [63, 97, 9], alquimia: [89, 86, 9] },
-    port: { fogata: [50, 45, 22], units: [[22, 56, 21], [78, 56, 21], [50, 71, 21], [20, 74, 14], [80, 74, 14], [50, 60, 14]], forja: [14, 86, 21], joyeria: [38, 98, 21], sastreria: [62, 98, 21], alquimia: [86, 86, 21] },
-    short: { fogata: [50, 50, 6], units: [[22, 52, 7], [78, 52, 7], [34, 82, 7], [66, 82, 7], [8, 62, 7], [92, 62, 7]], forja: [11, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [89, 90, 7] },
+    land: { fogata: [50, 56, 8.5], units: [[27, 64, 9], [73, 64, 9], [38, 69, 9], [62, 69, 9], [14, 58, 9], [86, 58, 9]], forja: [11, 86, 9], joyeria: [37, 97, 9], sastreria: [63, 97, 9], alquimia: [89, 86, 9] },
+    port: { fogata: [50, 45, 22], units: [[22, 52, 21], [78, 52, 21], [50, 70, 21], [22, 69, 14], [78, 69, 14], [50, 58, 14]], forja: [14, 90, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [86, 90, 21] },
+    short: { fogata: [50, 50, 6], units: [[22, 46, 7], [78, 46, 7], [30, 70, 7], [70, 70, 7], [8, 58, 7], [92, 58, 7]], forja: [11, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [89, 90, 7] },
   },
   _bgDraw() {
     const sc = this._sc, bg = sc.querySelector("#cc-bg"), W = sc.clientWidth || 1000, H = sc.clientHeight || 600;
