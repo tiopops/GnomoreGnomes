@@ -416,9 +416,9 @@ const CampaignCamp = {
   },
   _HZ: { land: .3, port: .26, short: .3 },
   _POS: {
-    land: { fogata: [50, 56, 8.5], units: [[27, 64, 9], [73, 64, 9], [38, 69, 9], [62, 69, 9], [50, 43, 9], [14, 58, 9]], forja: [19, 87, 9], joyeria: [41, 97, 9], sastreria: [59, 97, 9], alquimia: [81, 87, 9] },
-    port: { fogata: [50, 45, 22], units: [[24, 50, 21], [76, 50, 21], [30, 71, 21], [70, 71, 21], [50, 33, 21], [50, 60, 14]], forja: [20, 89, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [80, 89, 21] },
-    short: { fogata: [50, 50, 6], units: [[22, 46, 7], [78, 46, 7], [30, 70, 7], [70, 70, 7], [50, 38, 7], [8, 58, 7]], forja: [15, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [85, 90, 7] },
+    land: { fogata: [50, 71, 8.5], units: [[21, 68, 9], [79, 68, 9], [36, 54, 9], [64, 54, 9], [50, 41, 9], [14, 58, 9]], forja: [13, 90, 9], joyeria: [38, 98, 9], sastreria: [62, 98, 9], alquimia: [87, 90, 9] },
+    port: { fogata: [50, 69, 22], units: [[20, 68, 21], [80, 68, 21], [32, 46, 21], [68, 46, 21], [50, 36, 21], [50, 60, 14]], forja: [20, 89, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [80, 89, 21] },
+    short: { fogata: [50, 69, 6], units: [[24, 69, 7], [76, 69, 7], [34, 54, 7], [66, 54, 7], [50, 42, 7], [8, 58, 7]], forja: [15, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [85, 90, 7] },
   },
   _bgDraw() {
     const sc = this._sc, bg = sc.querySelector("#cc-bg"), W = sc.clientWidth || 1000, H = sc.clientHeight || 600;
@@ -446,8 +446,8 @@ const CampaignCamp = {
     const moonTrees = () => { let o = ""; [[-46, .62], [52, .5]].forEach(([dx, s]) => { const x = mx + dx, c = "#2c2140", base = g - 26 * s, h = 300 * s, tiers = 3, d = h / tiers, w = 70 * s; let p = ""; for (let t = 0; t < tiers; t++) { const yy = base - h + t * d, ww = w * (.45 + .55 * (t + 1) / tiers) * (.85 + r2() * .3), wl = ww * (.8 + r2() * .4), wr = ww * (.8 + r2() * .4); p += `<polygon points="${x},${yy - d * .35} ${x - wl * .55},${yy + d * .6} ${x - wl},${yy + d * 1.1} ${x + wr},${yy + d * 1.1} ${x + wr * .5},${yy + d * .62}" fill="${c}"/>`; } o += `<g transform="rotate(${((r2() - .5) * 14).toFixed(1)} ${x} ${g})"><rect x="${x - 8 * s}" y="${base - 18 * s}" width="${16 * s}" height="${g - base + 22 * s}" fill="${c}"/>${p}</g>`; }); return o; };
     const trees = `<circle cx="${mx}" cy="235" r="40" fill="#f3e6b8"/>` + row("#33264a", 360, 372, .45, .75, 22, 60) + row("#2c2140", 366, 376, .5, .85, 28, 80) + moonTrees() + row("#241a36", 378, 392, .7, 1.1, 40, 110) + row("#1b1429", 396, 414, .9, 1.3, 70, 190);
     // Suelo: fuera, el tono del árbol más oscuro; dentro, el óvalo verde de los puestos, que crece y mengua con el crepitar del fuego
-    const gh = 900 - hz, ov = { land: [.47, .5, .5], port: [.56, .56, .56], short: [.58, .58, .58] }[this._lay] || [.455, .47, .5], oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * ov[2]).toFixed(1)}" rx="${(vw * ov[0] * (this._Z || 1)).toFixed(1)}" ry="${(gh * ov[1]).toFixed(1)}" fill="#2e3b2a"/>`;
-    bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})">` + trees + `<rect x="0" y="${g}" width="${vw + 10}" height="900" fill="#1b1429"/>` + oval + `</g>`;
+    const gh = 900 - hz, ov = { land: [.5, .54, .54], port: [.56, .56, .56], short: [.58, .58, .58] }[this._lay] || [.455, .47, .5], oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * ov[2]).toFixed(1)}" rx="${(vw * ov[0] * (this._Z || 1)).toFixed(1)}" ry="${(gh * ov[1]).toFixed(1)}" fill="#2e3b2a"/>`;
+    bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})"><clipPath id="cc-gclip"><rect x="0" y="${g}" width="${vw + 10}" height="900"/></clipPath>` + trees + `<rect x="0" y="${g}" width="${vw + 10}" height="900" fill="#1b1429"/><g clip-path="url(#cc-gclip)">` + oval + `</g></g>`;
     const ff = sc.querySelector("#cc-ff");
     if (ff && !ff.firstChild) for (let i = 0; i < 14; i++) { const e = document.createElement("i"); e.style.cssText = `left:${(5 + Math.random() * 90).toFixed(1)}%;top:${(35 + Math.random() * 50).toFixed(1)}%;animation-delay:${(-Math.random() * 6).toFixed(2)}s;animation-duration:${(4 + Math.random() * 4).toFixed(2)}s`; ff.appendChild(e); }
   },
@@ -479,6 +479,13 @@ const CampaignCamp = {
       const cx = fz[0] / 100 * world.clientWidth, cy = (ir.top + ir.height * .81 - wr.top) * k; // x: la columna de la fogata; en % para que siga al mundo cuando el panel lo estrecha
       const lw = fw * (this._lay === "port" ? 2.3 : 3.1), hzPx = this._HZ[this._lay] * sc.clientHeight;
       world.insertAdjacentHTML("afterbegin", `<div class="cc-lights" style="clip-path:inset(${hzPx.toFixed(1)}px 0 0 0)"><i class="cc-l1" style="left:${fz[0].toFixed(2)}%;top:${(cy / world.clientHeight * 100).toFixed(2)}%;width:${lw.toFixed(1)}px;height:${(lw * .38).toFixed(1)}px"></i><i class="cc-l2" style="left:${fz[0].toFixed(2)}%;top:${(cy / world.clientHeight * 100).toFixed(2)}%;width:${(lw * .62).toFixed(1)}px;height:${(lw * .38 * .62).toFixed(1)}px"></i></div>`);
+    }
+    { // si la imagen de la fogata aún no había cargado, la luz se recoloca (en %) en cuanto lo hace
+      const im = f.querySelector("#cc-fire img"), fix = () => {
+        const wr = world.getBoundingClientRect(), ir = im.getBoundingClientRect(), k = wr.width ? world.clientWidth / wr.width : 1, l1 = world.querySelector(".cc-l1"), l2 = world.querySelector(".cc-l2");
+        if (!l1 || !l2 || !ir.height) return; const top = (((ir.top + ir.height * .81 - wr.top) * k) / world.clientHeight * 100).toFixed(2) + "%"; l1.style.top = top; l2.style.top = top;
+      };
+      if (!im.complete) im.addEventListener("load", fix, { once: true }); else requestAnimationFrame(fix);
     }
     f.querySelector("#cc-fire").insertAdjacentHTML("beforeend", [0, 1, 2, 3].map((i) => `<i class="cc-ember" style="left:${30 + i * 13}%;top:45%;--dx:${(i - 1.5) * 14}px;animation-delay:${i * .65}s"></i>`).join(""));
     this.campUnits().forEach((r, i) => {
