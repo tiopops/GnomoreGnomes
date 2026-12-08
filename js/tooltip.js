@@ -219,7 +219,7 @@ Tooltip.auto = function () {
   const scan = (root) => {
     const list = root.nodeType === 1 ? [root, ...root.querySelectorAll(SEL)] : [];
     for (const el of list) {
-      if (!el.matches || !el.matches(SEL) || el._ggTip || el.closest(".gg-tooltip")) continue;
+      if (!el.matches || !el.matches(SEL) || el._ggTip || el.hasAttribute("data-no-tip") || el.closest(".gg-tooltip")) continue;
       const label = (el.getAttribute("data-tip") || el.getAttribute("title") || el.getAttribute("aria-label") || "").trim();
       if (!label) continue;
       const txt = (el.textContent || "").trim().toLowerCase();

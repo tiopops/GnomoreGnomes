@@ -416,9 +416,9 @@ const CampaignCamp = {
   },
   _HZ: { land: .3, port: .26, short: .3 },
   _POS: {
-    land: { fogata: [50, 56, 8.5], units: [[27, 64, 9], [73, 64, 9], [38, 69, 9], [62, 69, 9], [14, 58, 9], [86, 58, 9]], forja: [19, 87, 9], joyeria: [41, 97, 9], sastreria: [59, 97, 9], alquimia: [81, 87, 9] },
-    port: { fogata: [50, 45, 22], units: [[22, 52, 21], [78, 52, 21], [50, 70, 21], [22, 69, 14], [78, 69, 14], [50, 58, 14]], forja: [14, 90, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [86, 90, 21] },
-    short: { fogata: [50, 50, 6], units: [[22, 46, 7], [78, 46, 7], [30, 70, 7], [70, 70, 7], [8, 58, 7], [92, 58, 7]], forja: [11, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [89, 90, 7] },
+    land: { fogata: [50, 56, 8.5], units: [[27, 64, 9], [73, 64, 9], [38, 69, 9], [62, 69, 9], [50, 43, 9], [14, 58, 9]], forja: [19, 87, 9], joyeria: [41, 97, 9], sastreria: [59, 97, 9], alquimia: [81, 87, 9] },
+    port: { fogata: [50, 45, 22], units: [[24, 52, 21], [76, 52, 21], [30, 71, 21], [70, 71, 21], [50, 33, 21], [50, 60, 14]], forja: [14, 90, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [86, 90, 21] },
+    short: { fogata: [50, 50, 6], units: [[22, 46, 7], [78, 46, 7], [30, 70, 7], [70, 70, 7], [50, 38, 7], [8, 58, 7]], forja: [11, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [89, 90, 7] },
   },
   _bgDraw() {
     const sc = this._sc, bg = sc.querySelector("#cc-bg"), W = sc.clientWidth || 1000, H = sc.clientHeight || 600;
@@ -465,7 +465,7 @@ const CampaignCamp = {
     const panelW = this.sel && this._lay !== "port" ? Math.min(440, sc.clientWidth * .52) : 0; // con el panel abierto el mundo se estrecha: los sprites se encogen con él
     const WW = sc.clientWidth - panelW, WH = sc.clientHeight, U = this._lay === "port" ? Math.min(WW, WH * .6) : Math.min(WW, WH * (this._lay === "short" ? 3.1 : 1.9));
     world.innerHTML = "";
-    const mk = (cls, pos, html) => { const [x, y, wd] = zp(pos); const b = document.createElement("div"); b.className = "cc-sprite " + cls; b.style.cssText = `left:${x}%;top:${y}%;width:${(wd * U / 100).toFixed(1)}px`; b.innerHTML = html; world.appendChild(b); return b; };
+    const mk = (cls, pos, html) => { const [x, y, wd] = zp(pos); const b = document.createElement("div"); b.className = "cc-sprite " + cls; b.style.cssText = `left:${x}%;top:${y}%;width:${(wd * U / 100).toFixed(1)}px;z-index:${Math.round(y * 10)}`; b.innerHTML = html; world.appendChild(b); return b; };
     const can = (st) => this.canAny(st);
     CAMP_ORDER.slice(1).forEach((st) => {
       const lv = this.lv(st);
@@ -476,9 +476,9 @@ const CampaignCamp = {
       const fz = zp(P.fogata), fw = fz[2] * U / 100;
       // centro de la zona baja del sprite (troncos y brasas): se mide sobre la imagen real, así sigue al zoom y a cualquier layout
       const wr = world.getBoundingClientRect(), ir = f.querySelector("#cc-fire img").getBoundingClientRect(), k = wr.width ? world.clientWidth / wr.width : 1;
-      const cx = (ir.left + ir.width / 2 - wr.left) * k, cy = (ir.top + ir.height * .81 - wr.top) * k;
+      const cx = fz[0] / 100 * world.clientWidth, cy = (ir.top + ir.height * .81 - wr.top) * k; // x: la columna de la fogata; en % para que siga al mundo cuando el panel lo estrecha
       const lw = fw * (this._lay === "port" ? 2.3 : 3.1), hzPx = this._HZ[this._lay] * sc.clientHeight;
-      world.insertAdjacentHTML("afterbegin", `<div class="cc-lights" style="clip-path:inset(${hzPx.toFixed(1)}px 0 0 0)"><i class="cc-l1" style="left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;width:${lw.toFixed(1)}px;height:${(lw * .38).toFixed(1)}px"></i><i class="cc-l2" style="left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;width:${(lw * .62).toFixed(1)}px;height:${(lw * .38 * .62).toFixed(1)}px"></i></div>`);
+      world.insertAdjacentHTML("afterbegin", `<div class="cc-lights" style="clip-path:inset(${hzPx.toFixed(1)}px 0 0 0)"><i class="cc-l1" style="left:${fz[0].toFixed(2)}%;top:${(cy / world.clientHeight * 100).toFixed(2)}%;width:${lw.toFixed(1)}px;height:${(lw * .38).toFixed(1)}px"></i><i class="cc-l2" style="left:${fz[0].toFixed(2)}%;top:${(cy / world.clientHeight * 100).toFixed(2)}%;width:${(lw * .62).toFixed(1)}px;height:${(lw * .38 * .62).toFixed(1)}px"></i></div>`);
     }
     f.querySelector("#cc-fire").insertAdjacentHTML("beforeend", [0, 1, 2, 3].map((i) => `<i class="cc-ember" style="left:${30 + i * 13}%;top:45%;--dx:${(i - 1.5) * 14}px;animation-delay:${i * .65}s"></i>`).join(""));
     this.campUnits().forEach((r, i) => {
@@ -487,6 +487,16 @@ const CampaignCamp = {
       const sc2 = (typeof SPRITE_SCALES !== "undefined" && SPRITE_SCALES[r.t]) || 1;
       mk("", [P.units[i][0], P.units[i][1], P.units[i][2] * sc2], `<button type="button" class="cc-unit${r.hurt ? " cc-unit--hurt" : ""}${this.sel === "u" + i ? " cc-unit--sel" : ""}" data-cc-u="${i}" aria-label="${type.name}"><div class="cc-wrap"><div class="cc-ubody"><img src="${type.spriteUrl}" alt="">${r.item && CampaignCraft.byCode(r.item.c) ? `<span class="cc-pot"><i class="ph-fill ${CampaignCraft.byCode(r.item.c).icon}"></i></span>` : ""}</div><div class="cc-tag cc-tag--unit"><b class="cc-lvb">${t("cc_lv", { n: this.unitLvl(r) + 1 })}</b><span class="cc-nm">${type.name}</span><div class="cc-hp ${cls}"><i style="width:${pc}%"></i></div><span class="cc-hpn">${hp}/${max}</span></div></div></button>`);
     });
+    { // ningún sprite (ni su placa de nombre, ni el cartel «Construir») se sale de la escena: se desplaza lo justo hacia dentro
+      const wr0 = world.getBoundingClientRect(), k0 = wr0.width ? world.clientWidth / wr0.width : 1, pad = 4;
+      world.querySelectorAll(":scope > .cc-sprite").forEach((e) => {
+        const r = e.getBoundingClientRect(); let l = r.left, rt = r.right;
+        e.querySelectorAll(".cc-tag, .cc-hint, .cc-lvb, .cc-imgw, .cc-ubody").forEach((c) => { const q = c.getBoundingClientRect(); if (q.width) { l = Math.min(l, q.left); rt = Math.max(rt, q.right); } });
+        const ax = (r.left + r.width / 2), hl = (ax - l) * k0, hr = (rt - ax) * k0, X = parseFloat(e.style.left) / 100 * WW;
+        let dx = 0; if (X - hl < pad) dx = pad - (X - hl); else if (X + hr > WW - pad) dx = (WW - pad) - (X + hr);
+        if (Math.abs(dx) > .5) e.style.marginLeft = dx.toFixed(1) + "px";
+      });
+    }
     if (prevZ && Math.abs(prevZ - Zs) > .001 && this._motionOk()) { // el mundo ya está en el zoom nuevo: se parte del antiguo y se desliza
       world.style.transition = "none"; world.style.transformOrigin = "50% 100%"; world.style.transform = `scale(${(prevZ / Zs).toFixed(4)})`;
       requestAnimationFrame(() => requestAnimationFrame(() => { world.style.transition = "transform .45s cubic-bezier(.3,.7,.4,1)"; world.style.transform = "none"; }));
@@ -542,7 +552,7 @@ const CampaignCamp = {
         const u = this.itemDef(id); if (!u) return "";
         const l = Campaign.upLevel(id), max = l >= u.max, rq = campReq(l + 1, u.max), gated = !max && rq > lv;
         const foot = `<span>${this._pips(l, u.max)}</span>` + (max ? `<span class="cc-maxed">${t("cc_max")}</span>` : gated ? `<span class="cc-lockline"><i class="ph-fill ph-lock-simple"></i> ${t("cc_need", { n: t("cc_" + st), l: this.roman(rq) })}</span>` : `<span class="camp-costs">${Campaign._costHtml(u.cost[l])}</span>${this._btn(l ? t("cc_up") : t("cc_get"), `data-cc-item="${id}"`, !Campaign.canPay(u.cost[l]))}`);
-        return this._card({ icon: u.icon, acc: gated ? "#6a5f80" : "#8fb4ff", n: t("cmp_up_" + id), d: t("cmp_up_" + id + "_d"), lock: gated, on: max, foot });
+        return this._card({ icon: u.icon, ic: u.img ? CampaignCraft.ic(u) : "", acc: gated ? "#6a5f80" : "#8fb4ff", n: t("cmp_up_" + id), d: t("cmp_up_" + id + "_d"), lock: gated, on: max, foot });
       }).join("");
     }
     return this._head(d.icon, CAMP_IMG[st], t("cc_" + st), lv ? `<p class="cc-sub"><b class="cc-lvb cc-lvb--in">${this.roman(lv)}</b></p>` + this._pips(lv, d.max) : `<p class="cc-sub">${t("cc_unbuilt")}</p>`) + this._sw() + `<div class="cc-body" id="cc-body">${body}</div>`;

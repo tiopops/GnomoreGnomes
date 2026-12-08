@@ -21,9 +21,9 @@ const CRAFT_DEFS = [
   { id: "garrote", code: 1, img: "assets/iconos/campamento/it_garrote.webp", st: "forja", kind: "gear", icon: "ph-knife", stat: "fuerza", cost: { metal: 2, colmillo: 2 } },
   { id: "coraza", code: 2, img: "assets/iconos/campamento/it_coraza.webp", st: "forja", kind: "gear", icon: "ph-shield-chevron", stat: "aguante", cost: { metal: 2, roca: 3 } },
   { id: "afilador", code: 8, img: "assets/iconos/campamento/it_afilador.webp", st: "forja", kind: "gear", all: true, icon: "ph-sword", stat: "fuerza", cost: { metal: 3, roca: 3, colmillo: 1 } },
-  { id: "esnorquel", code: 9, st: "forja", kind: "gear", icon: "ph-waves", stat: "esnorquel", cost: { metal: 2, madera: 2, seda: 1 } },
-  { id: "plomo", code: 10, st: "forja", kind: "gear", icon: "ph-boot", stat: "plomo", cost: { metal: 3, roca: 2 } },
-  { id: "pinchos", code: 17, st: "forja", kind: "gear", icon: "ph-asterisk-simple", stat: "pinchos", cost: { metal: 2, colmillo: 3 } },
+  { id: "esnorquel", code: 9, img: "assets/iconos/campamento/it_esnorquel.webp", st: "forja", kind: "gear", icon: "ph-waves", stat: "esnorquel", cost: { metal: 2, madera: 2, seda: 1 } },
+  { id: "plomo", code: 10, img: "assets/iconos/campamento/it_plomo.webp", st: "forja", kind: "gear", icon: "ph-boot", stat: "plomo", cost: { metal: 3, roca: 2 } },
+  { id: "pinchos", code: 17, img: "assets/iconos/campamento/it_pinchos.webp", st: "forja", kind: "gear", icon: "ph-asterisk-simple", stat: "pinchos", cost: { metal: 2, colmillo: 3 } },
   { id: "capa", code: 3, img: "assets/iconos/campamento/it_capa.webp", st: "sastreria", kind: "gear", icon: "ph-scarf", stat: "movimiento", cost: { lana: 4, madera: 2 } },
   { id: "fajin", code: 4, img: "assets/iconos/campamento/it_fajin.webp", st: "sastreria", kind: "gear", icon: "ph-sparkle", stat: "agilidad", cost: { lana: 3, seda: 1 } },
   { id: "gorro", code: 5, img: "assets/iconos/campamento/it_gorro.webp", st: "sastreria", kind: "gear", icon: "ph-hard-hat", stat: "percepcion", cost: { lana: 3, hierba: 2 } },
@@ -64,8 +64,12 @@ function craftTalCost(id, l, max) {
   c[t.mat] = (c[t.mat] || 0) + n; c.p = 2 * l;
   return c;
 }
+var CraftTalImgs = [];
 (function retuneTalismans() {
   if (typeof CAMPAIGN_UPGRADES !== "undefined") {
+    const TAL_IMG = { pop: "tal_pop", cazador: "tal_cazador", seguro: "tal_seguro", botin: "tal_botin", prorroga: "tal_prorroga", vision: "tal_vision", recolector: "tal_recolector" };
+    CAMPAIGN_UPGRADES.forEach((u) => { if (TAL_IMG[u.id]) u.img = "assets/iconos/campamento/" + TAL_IMG[u.id] + ".webp"; });
+    CraftTalImgs = Object.values(TAL_IMG).map((n) => "assets/iconos/campamento/" + n + ".webp");
     CRAFT_PERPETUAL.forEach((id) => { const u = CAMPAIGN_UPGRADES.find((x) => x.id === id); if (u) u.cost = Array.from({ length: u.max }, (_, i) => craftTalCost(id, i + 1, u.max)); });
     // La Bolsa de campamento: un hueco más de reserva por nivel (hasta 3), pagada sobre todo con puntos.
     if (!CAMPAIGN_UPGRADES.some((u) => u.id === "bolsa")) CAMPAIGN_UPGRADES.push({ id: "bolsa", cat: "ejercito", icon: "ph-handbag", max: CRAFT_BAG_MAX, cost: [{ lana: 4, madera: 4, p: 6 }, { lana: 8, seda: 2, p: 12 }, { lana: 14, seda: 4, p: 20 }] });
@@ -156,7 +160,7 @@ const CampaignCraft = {
   _up() { return (Campaign.s && Campaign.s.up) || {}; },
   // Icono de un objeto/poción/gema: sprite propio si lo tiene; si no, el glifo de Phosphor.
   ic(d, cls) { return d.img ? `<img class="cr-ic${cls ? " " + cls : ""}" src="${d.img}" alt="" draggable="false">` : `<i class="ph-fill ${d.icon || "ph-diamond"}"></i>`; },
-  preloadList() { return CRAFT_DEFS.map((d) => d.img).concat(CRAFT_GEMS.map((g) => g.img)).filter(Boolean); },
+  preloadList() { return CRAFT_DEFS.map((d) => d.img).concat(CRAFT_GEMS.map((g) => g.img)).concat(CraftTalImgs).filter(Boolean); },
   def(id) { return CRAFT_DEFS.find((d) => d.id === id) || null; },
   byCode(c) { return CRAFT_DEFS.find((d) => d.code === c) || null; },
   name(d) { return this.t("cr_" + d.id); },

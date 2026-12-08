@@ -16,6 +16,10 @@ const GG_VERSION = "v.001715";
 
 const GG_CHANGELOG = [
   { v: "v.001715", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Iconos propios para 7 talismanes perpetuos (Estandarte de reclutas, Medalla de cazador, Red de seguridad, Saco sin fondo, Prórroga, Catalejo y Manos largas) y para los 3 objetos nuevos de la Forja",
+      "Campamento: las unidades se reparten mejor (una puede quedar tras la fogata), ningún sprite ni placa se sale de la escena en móvil y el panel móvil llega hasta arriba del todo",
+      "Los círculos de luz de la fogata ya no se desplazan al abrir los menús: siguen centrados bajo la fogata",
+      "Menú principal: quitado el cartel «Gnomo» al pasar el ratón por el gnomo",
       "Forja con 3 objetos nuevos: Casco esnórquel (se salva de ahogarse), Botas de plomo (los empujones la mueven menos casillas) y Armadura de pinchos (quien la golpea recibe daño de vuelta)",
       "Durabilidad más clara: «puedes usarlo en X capítulos» (antes «le quedan X niveles»), y todas las referencias a niveles de juego pasan a capítulos",
       "Iconos de pociones, gemas y objetos en las tarjetas de las profesiones: ya no se ven deformados (el sesgo del marco los estiraba)",

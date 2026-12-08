@@ -346,3 +346,11 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
   .cc-x:hover, .cc-x:focus-visible { transform: scale(1.08) rotate(3deg); }
 }
 .cc-sw button:active, .cc-slot--full:active, .cc-pk:active, .cc-x:active { transform: translate(1px, 1px) scale(.97); }
+
+/* Móvil vertical: el panel de cada puesto/unidad llega hasta arriba del todo (sin asomar el escenario) */
+.cc-scene[data-lay=port] .cc-panel { height: 100% !important; }
+.cc-scene[data-lay=port] .cc-panel::before, .cc-scene[data-lay=port] .cc-panel::after { clip-path: none; }
+.cc-scene[data-lay=port] .cc-panel::after { inset: 0; }
+
+/* Los sprites se ordenan por profundidad (z-index) dentro del mundo, sin salirse nunca por encima del panel */
+.cc-world { isolation: isolate; }
