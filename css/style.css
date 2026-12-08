@@ -10516,7 +10516,7 @@ body.tut-on .tut-portrait, body.tut-on .tut-portrait * { pointer-events: none; }
 .gp-rescan .p5-banner__label{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .obelisk__menu-btn.gp-ob-focus{filter:drop-shadow(0 0 4px #ffd54a) drop-shadow(0 0 10px #ffd54a) !important;transform:scale(1.18) !important;outline:3px solid #ffd54a;outline-offset:2px;border-radius:50%}
 /* Confirmación de abandonar partida online: sin scroll (ni horizontal ni vertical). */
-.mp-panel--small { overflow: visible; max-height: none; }
+.mp-panel--small { overflow: visible; max-height: none; padding: 34px 34px 36px; }
 
 /* ===== Smartphone: selección de raza/nivel y pestaña Mando ===== */
 @media (max-width: 900px), (max-height: 520px) {
