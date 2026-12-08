@@ -417,8 +417,8 @@ const CampaignCamp = {
   _HZ: { land: .3, port: .26, short: .3 },
   _POS: {
     land: { fogata: [50, 56, 8.5], units: [[27, 64, 9], [73, 64, 9], [38, 69, 9], [62, 69, 9], [50, 43, 9], [14, 58, 9]], forja: [19, 87, 9], joyeria: [41, 97, 9], sastreria: [59, 97, 9], alquimia: [81, 87, 9] },
-    port: { fogata: [50, 45, 22], units: [[24, 52, 21], [76, 52, 21], [30, 71, 21], [70, 71, 21], [50, 33, 21], [50, 60, 14]], forja: [14, 90, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [86, 90, 21] },
-    short: { fogata: [50, 50, 6], units: [[22, 46, 7], [78, 46, 7], [30, 70, 7], [70, 70, 7], [50, 38, 7], [8, 58, 7]], forja: [11, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [89, 90, 7] },
+    port: { fogata: [50, 45, 22], units: [[24, 50, 21], [76, 50, 21], [30, 71, 21], [70, 71, 21], [50, 33, 21], [50, 60, 14]], forja: [20, 89, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [80, 89, 21] },
+    short: { fogata: [50, 50, 6], units: [[22, 46, 7], [78, 46, 7], [30, 70, 7], [70, 70, 7], [50, 38, 7], [8, 58, 7]], forja: [15, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [85, 90, 7] },
   },
   _bgDraw() {
     const sc = this._sc, bg = sc.querySelector("#cc-bg"), W = sc.clientWidth || 1000, H = sc.clientHeight || 600;
@@ -446,7 +446,7 @@ const CampaignCamp = {
     const moonTrees = () => { let o = ""; [[-46, .62], [52, .5]].forEach(([dx, s]) => { const x = mx + dx, c = "#2c2140", base = g - 26 * s, h = 300 * s, tiers = 3, d = h / tiers, w = 70 * s; let p = ""; for (let t = 0; t < tiers; t++) { const yy = base - h + t * d, ww = w * (.45 + .55 * (t + 1) / tiers) * (.85 + r2() * .3), wl = ww * (.8 + r2() * .4), wr = ww * (.8 + r2() * .4); p += `<polygon points="${x},${yy - d * .35} ${x - wl * .55},${yy + d * .6} ${x - wl},${yy + d * 1.1} ${x + wr},${yy + d * 1.1} ${x + wr * .5},${yy + d * .62}" fill="${c}"/>`; } o += `<g transform="rotate(${((r2() - .5) * 14).toFixed(1)} ${x} ${g})"><rect x="${x - 8 * s}" y="${base - 18 * s}" width="${16 * s}" height="${g - base + 22 * s}" fill="${c}"/>${p}</g>`; }); return o; };
     const trees = `<circle cx="${mx}" cy="235" r="40" fill="#f3e6b8"/>` + row("#33264a", 360, 372, .45, .75, 22, 60) + row("#2c2140", 366, 376, .5, .85, 28, 80) + moonTrees() + row("#241a36", 378, 392, .7, 1.1, 40, 110) + row("#1b1429", 396, 414, .9, 1.3, 70, 190);
     // Suelo: fuera, el tono del árbol más oscuro; dentro, el óvalo verde de los puestos, que crece y mengua con el crepitar del fuego
-    const gh = 900 - hz, oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * .5).toFixed(1)}" rx="${(vw * .455 * (this._Z || 1)).toFixed(1)}" ry="${(gh * .47).toFixed(1)}" fill="#2e3b2a"/>`;
+    const gh = 900 - hz, ov = { land: [.47, .5, .5], port: [.56, .56, .56], short: [.58, .58, .58] }[this._lay] || [.455, .47, .5], oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * ov[2]).toFixed(1)}" rx="${(vw * ov[0] * (this._Z || 1)).toFixed(1)}" ry="${(gh * ov[1]).toFixed(1)}" fill="#2e3b2a"/>`;
     bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})">` + trees + `<rect x="0" y="${g}" width="${vw + 10}" height="900" fill="#1b1429"/>` + oval + `</g>`;
     const ff = sc.querySelector("#cc-ff");
     if (ff && !ff.firstChild) for (let i = 0; i < 14; i++) { const e = document.createElement("i"); e.style.cssText = `left:${(5 + Math.random() * 90).toFixed(1)}%;top:${(35 + Math.random() * 50).toFixed(1)}%;animation-delay:${(-Math.random() * 6).toFixed(2)}s;animation-duration:${(4 + Math.random() * 4).toFixed(2)}s`; ff.appendChild(e); }
@@ -488,7 +488,7 @@ const CampaignCamp = {
       mk("", [P.units[i][0], P.units[i][1], P.units[i][2] * sc2], `<button type="button" class="cc-unit${r.hurt ? " cc-unit--hurt" : ""}${this.sel === "u" + i ? " cc-unit--sel" : ""}" data-cc-u="${i}" aria-label="${type.name}"><div class="cc-wrap"><div class="cc-ubody"><img src="${type.spriteUrl}" alt="">${r.item && CampaignCraft.byCode(r.item.c) ? `<span class="cc-pot"><i class="ph-fill ${CampaignCraft.byCode(r.item.c).icon}"></i></span>` : ""}</div><div class="cc-tag cc-tag--unit"><b class="cc-lvb">${t("cc_lv", { n: this.unitLvl(r) + 1 })}</b><span class="cc-nm">${type.name}</span><div class="cc-hp ${cls}"><i style="width:${pc}%"></i></div><span class="cc-hpn">${hp}/${max}</span></div></div></button>`);
     });
     { // ningún sprite (ni su placa de nombre, ni el cartel «Construir») se sale de la escena: se desplaza lo justo hacia dentro
-      const wr0 = world.getBoundingClientRect(), k0 = wr0.width ? world.clientWidth / wr0.width : 1, pad = 4;
+      const wr0 = world.getBoundingClientRect(), k0 = wr0.width ? world.clientWidth / wr0.width : 1, pad = 14; // margen frente al marco inclinado de la escena
       world.querySelectorAll(":scope > .cc-sprite").forEach((e) => {
         const r = e.getBoundingClientRect(); let l = r.left, rt = r.right;
         e.querySelectorAll(".cc-tag, .cc-hint, .cc-lvb, .cc-imgw, .cc-ubody").forEach((c) => { const q = c.getBoundingClientRect(); if (q.width) { l = Math.min(l, q.left); rt = Math.max(rt, q.right); } });
@@ -541,7 +541,7 @@ const CampaignCamp = {
     if (lv === 0) {
       body = `<p class="cc-note">${t("cc_" + st + "_d")} ${t("cc_build_p")}</p>` + this._card({ icon: d.icon, acc: "#e08a3c", n: t("cc_build_t", { n: t("cc_" + st) }), d: t("cc_build_d"), foot: `<span class="camp-costs">${Campaign._costHtml(d.build)}</span>${this._btn(`<i class="ph-fill ph-hammer"></i> ${t("cc_build")}`, `data-cc-build="${st}"`, !Campaign.canPay(d.build))}` });
     } else {
-      if (lv < d.max) body += this._card({ icon: "ph-arrow-fat-up", acc: "#e08a3c", n: t("cc_up_t", { n: t("cc_" + st), l: this.roman(lv + 1) }), d: t("cc_up_" + st), foot: `<span class="camp-costs">${Campaign._costHtml(d.up[lv])}</span>${this._btn(`<i class="ph-fill ph-arrow-fat-up"></i> ${t("cc_up")}`, `data-cc-up="${st}"`, !Campaign.canPay(d.up[lv]))}` });
+      if (lv < d.max) body += this._card({ icon: "ph-arrow-fat-up", acc: "#6fdc6f", n: t("cc_up_t", { n: t("cc_" + st), l: this.roman(lv + 1) }), d: t("cc_up_" + st), foot: `<span class="camp-costs">${Campaign._costHtml(d.up[lv])}</span>${this._btn(`<i class="ph-fill ph-arrow-fat-up"></i> ${t("cc_up")}`, `data-cc-up="${st}"`, !Campaign.canPay(d.up[lv]))}` });
       if (st === "fogata") body += this._recruitHtml();
       if (st === "joyeria") body += this._gemHtml(lv);
       if (st === "alquimia" || st === "forja" || st === "sastreria") body += this._craftHtml(st, lv);

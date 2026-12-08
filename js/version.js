@@ -16,6 +16,7 @@ const GG_VERSION = "v.001715";
 
 const GG_CHANGELOG = [
   { v: "v.001715", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Campamento móvil: las profesiones de los extremos quedan dentro del terreno (el óvalo se ensancha y se alejan del marco), el icono de la cabecera del panel ya no se corta y la tarjeta de mejorar una profesión es verde, como la flecha del campamento",
       "Iconos propios para 7 talismanes perpetuos (Estandarte de reclutas, Medalla de cazador, Red de seguridad, Saco sin fondo, Prórroga, Catalejo y Manos largas) y para los 3 objetos nuevos de la Forja",
       "Campamento: las unidades se reparten mejor (una puede quedar tras la fogata), ningún sprite ni placa se sale de la escena en móvil y el panel móvil llega hasta arriba del todo",
       "Los círculos de luz de la fogata ya no se desplazan al abrir los menús: siguen centrados bajo la fogata",

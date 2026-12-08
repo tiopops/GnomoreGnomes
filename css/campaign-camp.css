@@ -354,3 +354,7 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 
 /* Los sprites se ordenan por profundidad (z-index) dentro del mundo, sin salirse nunca por encima del panel */
 .cc-world { isolation: isolate; }
+
+/* Móvil vertical: el marco inclinado de la escena recorta el borde izquierdo, así que la cabecera y las pestañas del panel se separan de él */
+.cc-scene[data-lay=port] .cc-ph { padding-left: 30px; }
+.cc-scene[data-lay=port] .cc-sw { padding-left: 26px; }
