@@ -210,11 +210,18 @@ const UnitInfo = {
   // los siguientes hasta 5 se pintan en amarillo (unit-stat-pip--bonus), y
   // lo que sobre de los 5 huecos se indica aparte con un "+X" en vez de
   // intentar dibujar más pips de los que caben.
+  // Casillas por estadística: 5 en partida rápida; en Campaña son 10, porque
+  // ahí se acumulan base (hasta 5 con las subidas de nivel) + objeto (hasta +3)
+  // + poción (hasta +3 mientras dura) + hada, y con 5 se desbordaba casi siempre.
+  statSlots() {
+    return typeof UnitXP !== "undefined" && UnitXP.enabled() ? 10 : 5;
+  },
   statRow(icon, label, value, bonus = 0) {
+    const N = this.statSlots();
     const total = value + bonus;
-    const visible = Math.min(5, total);
-    const overflow = Math.max(0, total - 5);
-    const pips = Array.from({ length: 5 }, (_, i) => {
+    const visible = Math.min(N, total);
+    const overflow = Math.max(0, total - N);
+    const pips = Array.from({ length: N }, (_, i) => {
       if (i >= visible) return '<span class="unit-stat-pip"></span>';
       const isBonusPip = i >= value;
       return `<span class="unit-stat-pip unit-stat-pip--filled${isBonusPip ? " unit-stat-pip--bonus" : ""}"></span>`;

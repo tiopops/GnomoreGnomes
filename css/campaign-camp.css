@@ -81,7 +81,7 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 .cc-hp i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cgrn); transition: width .5s ease-out; }
 .cc-hp.low i { background: var(--cred); } .cc-hp.mid i { background: var(--cyel); }
 .cc-hpn { font-size: .78rem; color: var(--cmut); text-align: center; }
-.cc-pot { position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: var(--cpanel2); border: 3px solid #14121a; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 2px 2px 0 rgba(0,0,0,.6); color: #c58bff; }
+.cc-pot { position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; background: var(--cpanel2); border: 3px solid #14121a; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 2px 2px 0 rgba(0,0,0,.6); color: #ffcf3f; }
 
 /* Barra inferior */
 .cc-bar { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 4px 0 0; }
