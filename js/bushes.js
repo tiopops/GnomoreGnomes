@@ -306,7 +306,7 @@ const Bushes = {
     if (typeof Turns !== "undefined") Turns.forceOutOfActions(intruder);
 
     if (intruder.hp <= 0) {
-      Units.removeUnit(intruder);
+      Units.removeUnit(intruder, { cause: "trampa" });
       if (typeof Gnome !== "undefined") Gnome.dropHeldBy(intruder);
     }
   },

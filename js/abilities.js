@@ -694,7 +694,7 @@ const Abilities = {
     unit.forcedRestNextTurn = true;
 
     if (unit.hp <= 0) {
-      Units.removeUnit(unit);
+      Units.removeUnit(unit, { cause: "explosion" });
       if (typeof Gnome !== "undefined") Gnome.dropHeldBy(unit);
     }
   },

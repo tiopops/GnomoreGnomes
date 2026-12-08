@@ -301,7 +301,7 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
   .cc-sum { display: none; }
 }
 /* apaisado estrecho (iPhone SE y similares): los recursos pasan a una segunda fila de 10 columnas */
-@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 900px) {
   #screen-campaign:has(.camp-pane--camp) #camp-root { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr); padding-right: 0; }
   #screen-campaign:has(.camp-pane--camp) .camp-tabs { grid-column: 1; margin-left: 100px; }
   #screen-campaign:has(.camp-pane--camp) .camp-top { grid-column: 1; grid-row: 2; grid-template-columns: repeat(10, minmax(0, 1fr)); max-width: none; justify-self: stretch; padding-right: 108px; }
@@ -361,3 +361,36 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 
 /* Despedir (botón al final del panel de unidad) */
 .cc-dismiss { margin-top: 14px; display: flex; justify-content: flex-end; }
+
+/* Tumbas (js/campaign-tombs.js): ocupan el hueco de una unidad caída; sin respiración (no es un ser vivo) y con calavera en la placa */
+.cc-tomb .cc-imgw img { animation: none !important; width: 84%; display: block; margin: 0 auto; filter: drop-shadow(3px 4px 0 rgba(0,0,0,.45)); }
+.cc-tomb .cc-tag { display: flex; align-items: center; gap: 6px; }
+.cc-tomb .cc-tag i { color: var(--cyel); font-size: 1rem; transform: skewX(8deg); }
+.cc-st--sel.cc-tomb .cc-tag i { color: var(--cbg); }
+.cc-epi .camp-card__txt b { font-size: 1.25rem; line-height: 1.25; font-style: italic; font-weight: 400; }
+.cc-epi .camp-card__txt span { display: block; margin-top: 6px; color: var(--cmut); font-size: .95rem; }
+
+/* Móvil: todo un poco más pequeño para que nada se apelotone */
+.cc-scene[data-lay=port] .cc-tag, .cc-scene[data-lay=port] .cc-nm { font-size: .74rem; }
+.cc-scene[data-lay=port] .cc-tag { padding: 2px 7px; border-width: 2px; box-shadow: 2px 2px 0 rgba(0,0,0,.6); }
+.cc-scene[data-lay=port] .cc-tag--unit { min-width: 64px; padding: 2px 6px 3px; }
+.cc-scene[data-lay=port] .cc-tag--unit .cc-lvb { left: -9px; top: -11px; font-size: .66rem; padding: 0 5px; }
+.cc-scene[data-lay=port] .cc-hp { height: 7px; margin: 3px 0 1px; }
+.cc-scene[data-lay=port] .cc-hint { font-size: .62rem; padding: 1px 5px; gap: 3px; }
+.cc-scene[data-lay=port] .cc-badge { width: 22px; height: 22px; font-size: .85rem; border-width: 2px; top: -4px; right: -4px; }
+.cc-scene[data-lay=port] .cc-pot { width: 24px; height: 24px; font-size: .85rem; border-width: 2px; top: -8px; right: -8px; }
+.cc-scene[data-lay=port] .cc-tomb .cc-tag i { font-size: .8rem; }
+@media (max-width: 640px) {
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip b { font-size: .9rem; }
+  #screen-campaign:has(.camp-pane--camp) .camp-top .camp-chip img { width: 20px; height: 20px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #screen-campaign:has(.camp-pane--camp) .camp-tab { font-size: .76rem; padding: 3px 12px; }
+  .cc-scene[data-lay=short] .cc-tag, .cc-scene[data-lay=short] .cc-nm { font-size: .78rem; }
+  .cc-scene[data-lay=short] .cc-tag { padding: 2px 8px; border-width: 2px; }
+  .cc-scene[data-lay=short] .cc-tag--unit .cc-lvb { font-size: .68rem; left: -10px; top: -11px; }
+  .cc-scene[data-lay=short] .cc-hint { font-size: .66rem; padding: 1px 6px; }
+  .cc-scene[data-lay=short] .cc-badge { width: 22px; height: 22px; font-size: .85rem; border-width: 2px; }
+}
+/* Con el panel abierto el mundo se estrecha: las placas de nombre encogen un poco más para no pisarse */
+.cc-scene.cc-open[data-lay=land] .cc-sprite .cc-wrap > .cc-tag { transform: skewX(-8deg) scale(.8); }

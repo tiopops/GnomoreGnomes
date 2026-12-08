@@ -145,7 +145,7 @@ const Altar = {
           if (typeof Combat !== "undefined" && Combat._spawnSplash) Combat._spawnSplash(unit.row, unit.col);
           const heldRow = unit.row;
           const heldCol = unit.col;
-          await Units.removeUnit(unit, { drowned: true });
+          await Units.removeUnit(unit, { drowned: true, cause: "ahogado" });
           if (typeof Gnome !== "undefined" && Gnome.isHeldBy && Gnome.isHeldBy(unit.id)) {
             const land = typeof Combat !== "undefined" && Combat._findDryTileNear ? Combat._findDryTileNear(heldRow, heldCol) : null;
             await Gnome.dropHeldBy(land ? { id: unit.id, row: land.row, col: land.col } : unit);

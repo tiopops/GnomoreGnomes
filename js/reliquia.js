@@ -559,7 +559,7 @@ const Reliquia = {
         { duration: 420, easing: "ease-out" }
       ).finished.catch(() => {});
     if (!Units.list.includes(unit)) return;
-    if (typeof Enmurallado !== "undefined" && Enmurallado.hurt) await Enmurallado.hurt(unit, RELIQUIA_GUARD_DAMAGE, null);
+    if (typeof Enmurallado !== "undefined" && Enmurallado.hurt) await Enmurallado.hurt(unit, RELIQUIA_GUARD_DAMAGE, null, "reliquia");
     else {
       unit.hp = Math.max(0, unit.hp - RELIQUIA_GUARD_DAMAGE);
       Units.updateHpBar(unit);
@@ -567,7 +567,7 @@ const Reliquia = {
       Units.playShake(unit);
       this._sfx("hit");
       if (unit.hp <= 0) {
-        await Units.removeUnit(unit);
+        await Units.removeUnit(unit, { cause: "reliquia" });
         if (typeof Gnome !== "undefined") await Gnome.dropHeldBy(unit);
       }
     }

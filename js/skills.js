@@ -648,7 +648,7 @@ const Skills = {
     const outcome = this.resolveDamage(target, 1, { melee: false });
     if (!outcome.prevented && target.hp <= 0) {
       if (typeof Glory !== "undefined") Glory.queueKillBonus(team);
-      await Units.removeUnit(target);
+      await Units.removeUnit(target, { cause: "flecha" });
       if (typeof Gnome !== "undefined") await Gnome.dropHeldBy(target);
     }
     await new Promise((r) => setTimeout(r, 160));

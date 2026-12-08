@@ -321,7 +321,7 @@ const Combat = {
     }
     if (attackerDiedFromThorns) {
       if (typeof Glory !== "undefined") Glory.queueKillBonus(target.team);
-      await Units.removeUnit(attacker);
+      await Units.removeUnit(attacker, { cause: "espinas" });
       if (typeof Gnome !== "undefined") await Gnome.dropHeldBy(attacker);
     }
 
@@ -345,7 +345,7 @@ const Combat = {
       // turno de ese equipo.
       if (typeof Glory !== "undefined") Glory.queueKillBonus(attacker.team);
       if (typeof Skills !== "undefined") Skills.onKill(attacker);
-      await Units.removeUnit(target);
+      await Units.removeUnit(target, { cause: "monstruo" });
       if (typeof Gnome !== "undefined") await Gnome.dropHeldBy(target);
     } else if (!attackerDiedFromThorns) {
       // Si las espinas ya se lo llevaron por delante (ver arriba), no hay
@@ -472,7 +472,7 @@ const Combat = {
       if (typeof Glory !== "undefined") Glory.queueKillBonus(attacker.team);
       if (typeof Skills !== "undefined") Skills.onKill(attacker);
     }
-    await Units.removeUnit(target, { drowned: true });
+    await Units.removeUnit(target, { drowned: true, cause: "ahogado" });
     if (typeof Gnome !== "undefined" && Gnome.isHeldBy && Gnome.isHeldBy(target.id)) {
       const land = this._findDryTileNear(row, col);
       await Gnome.dropHeldBy(land ? { id: target.id, row: land.row, col: land.col } : target);

@@ -40,6 +40,7 @@ const CAMP_DROPS = [
   { id: "camp", icon: "ph-tent", t: { roca: [.5, 1, 3], lana: [.6, 2, 3], hierba: [.45, 1, 3], colmillo: [.3, 1, 2], seda: [.1, 1, 1] } },
   { id: "boss", icon: "ph-crown", t: { metal: [.8, 2, 4], colmillo: [.9, 2, 4], seda: [.65, 1, 3], lana: [.7, 3, 5], hierba: [.5, 2, 4] } },
 ];
+const CAMP_TOMB_IMG = "assets/campana/campamento/tumba.png";
 const CAMP_ROSTER_MAX = 5; // máximo de unidades en la plantilla
 // Razas y unidades que se pueden desbloquear y contratar desde la Fogata.
 const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmurallado", "equipo_surcanubes"];
@@ -162,12 +163,34 @@ const CampaignCamp = {
     return out;
   },
   _saveRoster(list) {
-    const u = this._up();
+    const u = this._up(), grew = list.length - this.roster().length; // quien se recluta ocupa antes el sitio de una tumba (la más antigua primero)
+    if (grew > 0) { const tb = this.tombs(); if (tb.length) this._saveTombs(tb.slice(Math.min(grew, tb.length))); }
     for (let i = 0; i < CAMP_ROSTER_MAX; i++) delete u["r" + i];
     const l = list.slice(0, CAMP_ROSTER_MAX);
     l.forEach((r, i) => { u["r" + i] = this._enc(r); });
     CampaignCraft.packUnitItems(l);
+    this._trimTombs();
   },
+  // ---------- Tumbas (js/campaign-tombs.js) ----------
+  // Quien muere sin poder extraerse (o se queda atrás al acabarse el tiempo) deja una tumba en el campamento. Ocupa un hueco de la plantilla
+  // hasta que alguien se recluta: la tumba más antigua es la primera en desaparecer. Se guardan como tb0..tb4 dentro de `up`.
+  tombs() {
+    const u = this._up(), all = this._allTypes(), out = [];
+    for (let i = 0; i < CAMP_ROSTER_MAX; i++) { const n = u["tb" + i]; if (!n) continue; const t = CampaignTombs.dec(n, (ix) => all[ix]); if (t) out.push(t); }
+    return out;
+  },
+  _saveTombs(list) {
+    const u = this._up(), all = this._allTypes();
+    for (let i = 0; i < CAMP_ROSTER_MAX; i++) delete u["tb" + i];
+    list.slice(-CAMP_ROSTER_MAX).forEach((t, i) => { u["tb" + i] = CampaignTombs.enc(t, all.indexOf(t.t)); });
+  },
+  _trimTombs() {
+    const l = this.tombs(), keep = Math.max(0, this.rosterMax() - Math.max(1, this.roster().length));
+    if (l.length > keep) this._saveTombs(l.slice(l.length - keep));
+  },
+  addTombs(list) { if (list && list.length) { this._saveTombs(this.tombs().concat(list)); this._trimTombs(); } },
+  // Las tumbas que caben a la vista (tras las unidades de la plantilla).
+  campTombs() { return this.tombs().slice(0, Math.max(0, this.rosterMax() - this.campUnits().length)); },
   // Lo que se enseña en el campamento: la plantilla, o un recluta virtual si aún no hay nadie.
   campUnits() {
     const r = this.roster();
@@ -237,7 +260,13 @@ const CampaignCamp = {
   // Después de cada fase el saco de dormir cura un % a los que descansan en el campamento.
   settleRoster(kind) {
     const r = Campaign.run; if (!r || r.boss || r.tutorial) return;
-    if (kind === "fallen" || kind === "timeout") { this._saveRoster([]); r.rosterLost = true; return; }
+    const tomb = (d, ix, cause) => CampaignTombs.make(d.t, cause, this.unitLvl(d), r.n);
+    const deaths = r.deaths || {};
+    if (kind === "fallen" || kind === "timeout") {
+      // Todo lo que llevabas se pierde: cada unidad deja su tumba (con la causa real si murió, o «abandonado» si se quedó atrás).
+      const lost = (r.squad || []).map((d, ix) => tomb(d, ix, deaths[ix] ? deaths[ix].cause : "abandonado"));
+      this._saveRoster([]); this.addTombs(lost); r.rosterLost = true; return;
+    }
     const out = [];
     const brought = r.brought || 0;
     const stay = (r.squad ? r.squad.filter((d) => !d.spawned).map((d) => ({ t: d.t, hurt: d.hurt, xp: d.xp, st: d.st, xh: d.xh, item: d.item || null })) : (r.stay || []));
@@ -254,6 +283,8 @@ const CampaignCamp = {
     });
     stay.forEach((x) => out.push(x));
     this._saveRoster(out);
+    // Quien cayó y no se revivió en el obelisco: tumba.
+    this.addTombs((r.squad || []).map((d, ix) => (deaths[ix] && d.spawned ? tomb(d, ix, deaths[ix].cause) : null)).filter(Boolean));
   },
   // Al empezar una fase: la plantilla sale con vida y experiencia; lo que no cabe en la población se queda en el campamento.
   spawnRoster(ob) {
@@ -280,6 +311,7 @@ const CampaignCamp = {
     const u = Units.spawnUnit({ typeId: d.t, row, col, team: "player" });
     if (!u) return null;
     u.rosterIx = ix; d.spawned = true;
+    if (revive && Campaign.run && Campaign.run.deaths) delete Campaign.run.deaths[ix]; // revivida en el obelisco: ya no deja tumba
     if (u.xpStats) {
       ["aguante", "movimiento", "fuerza", "agilidad", "percepcion"].forEach((k, j) => { u.xpStats[k] = d.st[j]; });
       u.xp = d.xp; u.lvl = this.unitLvl(d); u.xpHp = d.xh;
@@ -395,7 +427,7 @@ const CampaignCamp = {
     if (sum) sum.innerHTML = this._sumHtml(typeof CampaignGear !== "undefined" ? CampaignGear.equippedList().length : 0, list.filter((r) => r.item).length, list.filter((r) => r.hurt > 0).length, list.length);
   },
   // Imágenes que se precargan al abrir la campaña: nada aparece de golpe al entrar al campamento.
-  preloadList() { return (typeof CampaignCraft !== "undefined" ? CampaignCraft.preloadList() : []).concat(Object.values(CAMP_IMG).concat(Object.values(CAMPAIGN_MAT_ICON).map((d) => d.img), this._allTypes().map((k) => UNIT_TYPES[k].spriteUrl))); },
+  preloadList() { return (typeof CampaignCraft !== "undefined" ? CampaignCraft.preloadList() : []).concat(Object.values(CAMP_IMG).concat([CAMP_TOMB_IMG], Object.values(CAMPAIGN_MAT_ICON).map((d) => d.img), this._allTypes().map((k) => UNIT_TYPES[k].spriteUrl))); },
   // Subir de nivel un puesto: el sprite rebota (se agacha, salta y asienta), el número romano da un saltito y sale un chorro de partículas planas hacia arriba.
   _flash(st) {
     // dos fotogramas: el ResizeObserver de bind() repinta el mundo en el primero y dejaría el rebote en un elemento ya tirado
@@ -446,7 +478,7 @@ const CampaignCamp = {
   _HZ: { land: .3, port: .26, short: .3 },
   _POS: {
     land: { fogata: [50, 71, 8.5], units: [[23, 55, 9], [77, 55, 9], [37, 47, 9], [63, 47, 9], [50, 41, 9], [12, 63, 9]], forja: [17, 83, 9], joyeria: [38, 93, 9], sastreria: [62, 93, 9], alquimia: [83, 83, 9] },
-    port: { fogata: [50, 69, 22], units: [[20, 68, 21], [80, 68, 21], [32, 46, 21], [68, 46, 21], [50, 36, 21], [50, 60, 14]], forja: [22, 85, 21], joyeria: [38, 93, 21], sastreria: [62, 93, 21], alquimia: [78, 85, 21] },
+    port: { fogata: [50, 70, 19], units: [[21, 70, 17.5], [79, 70, 17.5], [29, 57, 17.5], [71, 57, 17.5], [50, 45, 17.5], [50, 60, 12]], forja: [23, 85, 17], joyeria: [37, 94, 17], sastreria: [63, 94, 17], alquimia: [77, 85, 17] },
     short: { fogata: [50, 69, 6], units: [[23, 56, 7], [77, 56, 7], [37, 48, 7], [63, 48, 7], [50, 42, 7], [12, 64, 7]], forja: [17, 83, 7], joyeria: [38, 93, 7], sastreria: [62, 93, 7], alquimia: [83, 83, 7] },
   },
   _bgDraw() {
@@ -475,7 +507,7 @@ const CampaignCamp = {
     const moonTrees = () => { let o = ""; [[-46, .62], [52, .5]].forEach(([dx, s]) => { const x = mx + dx, c = "#2c2140", base = g - 26 * s, h = 300 * s, tiers = 3, d = h / tiers, w = 70 * s; let p = ""; for (let t = 0; t < tiers; t++) { const yy = base - h + t * d, ww = w * (.45 + .55 * (t + 1) / tiers) * (.85 + r2() * .3), wl = ww * (.8 + r2() * .4), wr = ww * (.8 + r2() * .4); p += `<polygon points="${x},${yy - d * .35} ${x - wl * .55},${yy + d * .6} ${x - wl},${yy + d * 1.1} ${x + wr},${yy + d * 1.1} ${x + wr * .5},${yy + d * .62}" fill="${c}"/>`; } o += `<g transform="rotate(${((r2() - .5) * 14).toFixed(1)} ${x} ${g})"><rect x="${x - 8 * s}" y="${base - 18 * s}" width="${16 * s}" height="${g - base + 22 * s}" fill="${c}"/>${p}</g>`; }); return o; };
     const trees = `<circle cx="${mx}" cy="235" r="40" fill="#f3e6b8"/>` + row("#33264a", 360, 372, .45, .75, 22, 60) + row("#2c2140", 366, 376, .5, .85, 28, 80) + moonTrees() + row("#241a36", 378, 392, .7, 1.1, 40, 110) + row("#1b1429", 396, 414, .9, 1.3, 70, 190);
     // Suelo: fuera, el tono del árbol más oscuro; dentro, el óvalo verde de los puestos, que crece y mengua con el crepitar del fuego
-    const gh = 900 - hz, oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * .5).toFixed(1)}" rx="${(vw * .47).toFixed(1)}" ry="${(gh * .46).toFixed(1)}" fill="#2e3b2a"/>`; // el óvalo cabe ENTERO: ni el horizonte ni el marco lo recortan
+    const gh = 900 - hz, oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * .5).toFixed(1)}" rx="${(vw * (this._lay === "port" ? .42 : .47)).toFixed(1)}" ry="${(gh * .46).toFixed(1)}" fill="#2e3b2a"/>`; // el óvalo cabe ENTERO: ni el horizonte ni el marco lo recortan
     bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})"><clipPath id="cc-gclip"><rect x="0" y="${g}" width="${vw + 10}" height="900"/></clipPath>` + trees + `<rect x="0" y="${g}" width="${vw + 10}" height="900" fill="#1b1429"/><g clip-path="url(#cc-gclip)">` + oval + `</g></g>`;
     const ff = sc.querySelector("#cc-ff");
     if (ff && !ff.firstChild) for (let i = 0; i < 14; i++) { const e = document.createElement("i"); e.style.cssText = `left:${(5 + Math.random() * 90).toFixed(1)}%;top:${(35 + Math.random() * 50).toFixed(1)}%;animation-delay:${(-Math.random() * 6).toFixed(2)}s;animation-duration:${(4 + Math.random() * 4).toFixed(2)}s`; ff.appendChild(e); }
@@ -485,8 +517,8 @@ const CampaignCamp = {
     // Zoom del campamento según cuántas unidades hay: con muchas la cámara se aleja (todos los sprites se hacen más pequeños y se separan, sin
     // apelotonarse); con pocas se acerca. Zs = tamaño de los sprites; Z = acercamiento de las posiciones (solo al acercar, anclado abajo y al
     // centro para que los puestos del suelo no se salgan). Si cambia, el mundo se desliza hasta el nuevo zoom.
-    const ZT = { land: [1.12, 1.09, 1.06, 1.03, 1], port: [1.05, 1, .92, .8, .7], short: [1.1, 1.02, .92, .82, .72] }[this._lay] || [1, 1, 1, 1, 1], nU = Math.max(1, Math.min(5, this.campUnits().length));
-    const Zs = ZT[nU - 1], prevZ = this._Zs; this._Zs = Zs; this._Z = Math.max(1, Zs);
+    const ZT = { land: [1.12, 1.09, 1.06, 1.03, 1], port: [1, .96, .9, .84, .78], short: [1.1, 1.02, .92, .82, .72] }[this._lay] || [1, 1, 1, 1, 1], nU = Math.max(1, Math.min(5, this.campUnits().length + this.campTombs().length));
+    const Zs = ZT[nU - 1] * (this._lay === "port" ? Math.max(.86, Math.min(1, sc.clientHeight / 640)) : 1), prevZ = this._Zs; this._Zs = Zs; // en móviles bajitos todo se encoge un poco más para no apelotonarse this._Z = Math.max(1, Zs);
     const Z = this._Z = 1, zp = ([x, y, w]) => [50 + (x - 50) * Z, 100 + (y - 100) * Z, w * Zs];
     sc.style.setProperty("--zt", Math.max(.86, Math.min(1, Zs)).toFixed(3)); // las placas de nombre encogen menos para seguir leyéndose
     this._bgDraw();
@@ -523,6 +555,11 @@ const CampaignCamp = {
       const sc2 = (typeof SPRITE_SCALES !== "undefined" && SPRITE_SCALES[r.t]) || 1;
       mk("", [P.units[i][0], P.units[i][1], P.units[i][2] * sc2], `<button type="button" class="cc-unit${r.hurt ? " cc-unit--hurt" : ""}${this.sel === "u" + i ? " cc-unit--sel" : ""}" data-cc-u="${i}" aria-label="${type.name}"><div class="cc-wrap"><div class="cc-ubody"><img src="${type.spriteUrl}" alt="">${r.item && CampaignCraft.byCode(r.item.c) ? `<span class="cc-pot"><i class="ph-fill ph-package"></i></span>` : ""}</div><div class="cc-tag cc-tag--unit"><b class="cc-lvb">${t("cc_lv", { n: this.unitLvl(r) + 1 })}</b><span class="cc-nm">${type.name}</span><div class="cc-hp ${cls}"><i style="width:${pc}%"></i></div><span class="cc-hpn">${hp}/${max}</span></div></div></button>`);
     });
+    this.campTombs().forEach((tb, j) => { // las tumbas ocupan los huecos que quedan tras las unidades
+      const slot = P.units[this.campUnits().length + j]; if (!slot) return;
+      const type = UNIT_TYPES[tb.t]; if (!type) return;
+      mk("", slot, `<button type="button" class="cc-st cc-tomb${this.sel === "t" + j ? " cc-st--sel" : ""}" data-cc-t="${j}" aria-label="${type.name}"><div class="cc-wrap"><div class="cc-imgw"><img src="${CAMP_TOMB_IMG}" alt=""></div><div class="cc-tag"><i class="ph-fill ph-skull"></i><span class="cc-nm">${type.name}</span></div></div></button>`);
+    });
     { // ningún sprite (ni su placa de nombre, ni el cartel «Construir») se sale de la escena: se desplaza lo justo hacia dentro
       const wr0 = world.getBoundingClientRect(), k0 = wr0.width ? world.clientWidth / wr0.width : 1, pad = 14; // margen frente al marco inclinado de la escena
       world.querySelectorAll(":scope > .cc-sprite").forEach((e) => {
@@ -539,6 +576,7 @@ const CampaignCamp = {
     }
     world.querySelectorAll("[data-cc-st]").forEach((b) => b.addEventListener("click", () => { Campaign._click(); this.open(b.dataset.ccSt); }));
     world.querySelectorAll("[data-cc-u]").forEach((b) => b.addEventListener("click", () => { Campaign._click(); this.open("u" + b.dataset.ccU); }));
+    world.querySelectorAll("[data-cc-t]").forEach((b) => b.addEventListener("click", () => { Campaign._click(); this.open("t" + b.dataset.ccT); }));
   },
   canAny(st) {
     const lv = this.lv(st), d = CAMP_STATIONS[st];
@@ -567,9 +605,20 @@ const CampaignCamp = {
   _panel() {
     const p = this._sc.querySelector("#cc-panel"), keep = p.querySelector("#cc-body"); const sc0 = keep ? keep.scrollTop : this._scroll;
     const id = this.sel; if (!id) return;
-    p.innerHTML = id[0] === "u" && /^u\d$/.test(id) ? this._unitHtml(+id.slice(1)) : this._stHtml(id);
+    p.innerHTML = /^u\d$/.test(id) ? this._unitHtml(+id.slice(1)) : /^t\d$/.test(id) ? this._tombHtml(+id.slice(1)) : this._stHtml(id);
     this._bindPanel(p);
     const b = p.querySelector("#cc-body"); if (b) { b.scrollTop = sc0; b.addEventListener("scroll", () => { this._scroll = b.scrollTop; }, { passive: true }); }
+  },
+  // Ventana de una tumba: epitafio, cómo murió (con el icono de la causa) y nivel/capítulo.
+  _tombHtml(j) {
+    const t = (k, v) => this.t(k, v), tb = this.campTombs()[j];
+    if (!tb) { this.sel = null; return ""; }
+    const nm = UNIT_TYPES[tb.t].name;
+    const body = `<div class="camp-card camp-card--rel cc-card cc-epi" style="--acc:#ffcf3f"><div class="camp-card__head"><span class="camp-card__badge"><i class="ph-fill ph-quotes camp-card__icon"></i></span><div class="camp-card__txt"><b>«${CampaignTombs.epitaph(tb, nm)}»</b><span>— ${t("cc_tomb_epi")}</span></div></div></div>`
+      + `<h4 class="cc-h"><i class="ph-fill ph-skull"></i> ${t("cc_tomb_how")}</h4>`
+      + `<div class="camp-card camp-card--rel cc-card" style="--acc:#e0566b"><div class="camp-card__head"><span class="camp-card__badge"><i class="ph-fill ${CampaignTombs.icon(tb)} camp-card__icon"></i></span><div class="camp-card__txt"><b>${CampaignTombs.name(tb)}</b><span>${CampaignTombs.how(tb, nm)}</span></div></div></div>`
+      + `<div class="cc-stats"><span class="cc-stat"><b>${tb.lv + 1}</b>${t("cc_tomb_lvl")}</span><span class="cc-stat"><b>${tb.ch}</b>${t("cc_tomb_ch")}</span></div>`;
+    return this._head("", CAMP_TOMB_IMG, nm, `<p class="cc-sub"><i class="ph-fill ph-skull"></i> ${t("cc_tomb_here")} · <b class="cc-lvb cc-lvb--in">${t("cc_lv", { n: tb.lv + 1 })}</b></p>`) + `<div class="cc-body" id="cc-body">${body}</div>`;
   },
   _stHtml(st) {
     const t = (k, v) => this.t(k, v), d = CAMP_STATIONS[st], lv = this.lv(st);

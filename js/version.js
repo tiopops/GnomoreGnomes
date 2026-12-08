@@ -12,10 +12,13 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001724";
+const GG_VERSION = "v.001725";
 
 const GG_CHANGELOG = [
-  { v: "v.001724", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
+  { v: "v.001725", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
+      "Móvil: el campamento ya no se apelotona: sprites, placas de nombre, avisos y recursos un poco más pequeños y mejor repartidos, y el círculo grande del suelo no se achata contra el marco de la escena (también en apaisado)",
+      "Campaña: los capítulos 2, 3 y 4 empiezan con Nizak contando un trozo de la historia (los gritos del bosque) y una unidad comentándolo en un globo; tras la primera vez se puede saltar. Los textos se editan en debug/editar-dialogos-nizak.html",
+      "Campamento: nuevo sprite de tumba. Quien muere sin poder extraerse (o se queda atrás al acabarse el tiempo) deja una tumba; al pulsarla, una ventana cuenta cómo murió, con epitafio gracioso entre unos 130 posibles según la causa (ahogado, monstruo, explosión, trampa, tambores, flecha, ogro...). Al reclutar, la nueva unidad ocupa primero el hueco de una tumba",
       "Campaña: el contador de turnos y de gnomos por rescatar ya no se sobrepone a la ficha de unidad ni a ningún otro panel; se queda por encima del tablero pero por debajo de todas las interfaces",
       "Campaña: las barras de estadísticas de las unidades pasan de 5 a 10 casillas (base + subidas de nivel + objeto + poción + hada); fuera de campaña y en el tutorial siguen siendo 5",
       "Campamento: el icono que marca que una unidad lleva objeto es ahora una caja (Package) amarilla",

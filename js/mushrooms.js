@@ -401,7 +401,7 @@ const Mushrooms = {
       if (u.hp <= 0) toRemove.push(u);
     }
     for (const u of toRemove) {
-      await Units.removeUnit(u);
+      await Units.removeUnit(u, { cause: "explosion" });
       if (typeof Gnome !== "undefined") Gnome.dropHeldBy(u);
     }
     // Onda expansiva: las unidades adyacentes que sobreviven salen despedidas 1 casilla en la dirección

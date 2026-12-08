@@ -1169,7 +1169,7 @@ const Backpack = {
     Units.updateHpBar(unit);
     if (unit.hp <= 0) {
       if (typeof Glory !== "undefined") Glory.queueKillBonus(trap.ownerTeam || "player"); // el cepo es de quien lo puso; quien cae en él es el rival
-      Units.removeUnit(unit).then(() => {
+      Units.removeUnit(unit, { cause: "trampa" }).then(() => {
         if (typeof Gnome !== "undefined") Gnome.dropHeldBy(unit);
       });
       return;
@@ -1572,7 +1572,7 @@ const Backpack = {
 
     if (target.hp <= 0) {
       if (typeof Glory !== "undefined") Glory.queueKillBonus(this._katapumTeam || "player"); // el cohete es de quien lo lanza, el objetivo siempre es rival
-      return Units.removeUnit(target).then(() => {
+      return Units.removeUnit(target, { cause: "explosion" }).then(() => {
         if (typeof Gnome !== "undefined") return Gnome.dropHeldBy(target);
       });
     }

@@ -59,7 +59,7 @@ const Enmurallado = {
   },
 
   // ---------- Utilidades compartidas ----------
-  async hurt(unit, dmg, causerTeam) {
+  async hurt(unit, dmg, causerTeam, cause) {
     unit.hp = Math.max(0, unit.hp - dmg);
     Units.updateHpBar(unit);
     Units.spawnFloatingText(unit, `-${dmg}`, { className: "dmg-popup" });
@@ -67,7 +67,7 @@ const Enmurallado = {
     if (typeof SFX !== "undefined") SFX.hit();
     if (unit.hp <= 0) {
       if (causerTeam && unit.team !== causerTeam && typeof Glory !== "undefined") Glory.queueKillBonus(causerTeam);
-      await Units.removeUnit(unit);
+      await Units.removeUnit(unit, { cause: cause || (causerTeam && causerTeam !== unit.team ? "monstruo" : "otro") });
       if (typeof Gnome !== "undefined") await Gnome.dropHeldBy(unit);
     }
   },

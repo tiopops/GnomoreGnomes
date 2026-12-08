@@ -428,7 +428,7 @@ const GnomOgro = {
     await Promise.all(
       dead.map(async (target) => {
         if (target.team !== g.team && typeof Glory !== "undefined") Glory.queueKillBonus(g.team);
-        await Units.removeUnit(target);
+        await Units.removeUnit(target, { cause: "ogro" });
         if (typeof Gnome !== "undefined") Gnome.dropHeldBy(target);
       })
     );

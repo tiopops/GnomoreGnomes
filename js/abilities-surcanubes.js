@@ -63,7 +63,7 @@ const SurcaNubes = {
   },
 
   // Daño genérico de una habilidad (mismo tratamiento que una baja normal).
-  async hurt(unit, dmg, causerTeam, { minHp = 0 } = {}) {
+  async hurt(unit, dmg, causerTeam, { minHp = 0, cause } = {}) {
     unit.hp = Math.max(minHp, unit.hp - dmg);
     Units.updateHpBar(unit);
     Units.spawnFloatingText(unit, `-${dmg}`, { className: "dmg-popup" });
@@ -71,7 +71,7 @@ const SurcaNubes = {
     if (typeof SFX !== "undefined") SFX.hit();
     if (unit.hp <= 0) {
       if (causerTeam && unit.team !== causerTeam && typeof Glory !== "undefined") Glory.queueKillBonus(causerTeam);
-      await Units.removeUnit(unit);
+      await Units.removeUnit(unit, { cause: cause || (causerTeam && causerTeam !== unit.team ? "monstruo" : "otro") });
       if (typeof Gnome !== "undefined") await Gnome.dropHeldBy(unit);
     }
   },

@@ -474,7 +474,7 @@ const Drums = {
       if (u.hp <= 0) {
         // Se guarda la promesa: _rain espera a que terminen todas las muertes antes de mudar los tambores.
         (this._deaths = this._deaths || []).push(
-          Units.removeUnit(u).then(() => { if (typeof Gnome !== "undefined") Gnome.dropHeldBy(u); })
+          Units.removeUnit(u, { cause: "tambores" }).then(() => { if (typeof Gnome !== "undefined") Gnome.dropHeldBy(u); })
         );
       }
       return;

@@ -568,6 +568,7 @@ const Campaign = {
       if (c) { CampaignIntro._cine = null; c.style.transition = "opacity .5s"; c.style.opacity = "0"; setTimeout(() => c.remove(), 520); }
     }
     if (!this.active || !this.run) return;
+    if (!ch.boss && typeof CampaignStory !== "undefined" && CampaignStory.has(ch.n)) await CampaignStory.intro(ch.n); // capítulos 2-4: Nizak cuenta un trozo de la historia
     if (ch.boss) await CampaignBoss.intro(); // historia de Nizak y aparición del GnomOgro
     if (!this.active || !this.run) return;
     this.run.ready = true; // a partir de aquí ya valen los avisos de turno
@@ -725,8 +726,10 @@ const Campaign = {
   _banner(txt) { if (typeof Turns !== "undefined" && Turns.showBanner) Turns.showBanner(txt); },
 
   // ---------- Eventos del motor ----------
-  onUnitRemoved(unit) {
+  onUnitRemoved(unit, cause) {
     const run = this.run;
+    // Una unidad propia que cae: se apunta cómo murió (el campamento le pondrá su tumba si no se revive).
+    if (run && !run.tutorial && !run.boss && unit.team === "player" && !unit.gnome && unit.rosterIx != null) { (run.deaths = run.deaths || {})[unit.rosterIx] = { cause: cause || "otro" }; return; }
     if (!run || run.over || unit.team !== "enemy") return;
     run.kills++;
     if (typeof UnitXP !== "undefined") UnitXP.onKill(unit.lastHitBy); // XP para quien dio el golpe final

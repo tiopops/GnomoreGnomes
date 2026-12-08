@@ -1944,7 +1944,7 @@ const Gnome = {
       // crédito de Gloria va para el equipo que puso la trampa, no para
       // quien cayó en ella.
       if (typeof Glory !== "undefined") Glory.queueKillBonus(decoy.ownerTeam);
-      Units.removeUnit(unit).then(() => {
+      Units.removeUnit(unit, { cause: "trampa" }).then(() => {
         if (typeof Gnome !== "undefined") Gnome.dropHeldBy(unit);
       });
     }
