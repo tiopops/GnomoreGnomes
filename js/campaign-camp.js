@@ -445,9 +445,9 @@ const CampaignCamp = {
   },
   _HZ: { land: .3, port: .26, short: .3 },
   _POS: {
-    land: { fogata: [50, 71, 8.5], units: [[21, 68, 9], [79, 68, 9], [36, 54, 9], [64, 54, 9], [50, 41, 9], [14, 58, 9]], forja: [13, 90, 9], joyeria: [38, 98, 9], sastreria: [62, 98, 9], alquimia: [87, 90, 9] },
-    port: { fogata: [50, 69, 22], units: [[20, 68, 21], [80, 68, 21], [32, 46, 21], [68, 46, 21], [50, 36, 21], [50, 60, 14]], forja: [20, 89, 21], joyeria: [38, 99, 21], sastreria: [62, 99, 21], alquimia: [80, 89, 21] },
-    short: { fogata: [50, 69, 6], units: [[24, 69, 7], [76, 69, 7], [34, 54, 7], [66, 54, 7], [50, 42, 7], [8, 58, 7]], forja: [15, 90, 7], joyeria: [37, 100, 7], sastreria: [63, 100, 7], alquimia: [85, 90, 7] },
+    land: { fogata: [50, 71, 8.5], units: [[23, 55, 9], [77, 55, 9], [37, 47, 9], [63, 47, 9], [50, 41, 9], [12, 63, 9]], forja: [17, 83, 9], joyeria: [38, 93, 9], sastreria: [62, 93, 9], alquimia: [83, 83, 9] },
+    port: { fogata: [50, 69, 22], units: [[20, 68, 21], [80, 68, 21], [32, 46, 21], [68, 46, 21], [50, 36, 21], [50, 60, 14]], forja: [22, 85, 21], joyeria: [38, 93, 21], sastreria: [62, 93, 21], alquimia: [78, 85, 21] },
+    short: { fogata: [50, 69, 6], units: [[23, 56, 7], [77, 56, 7], [37, 48, 7], [63, 48, 7], [50, 42, 7], [12, 64, 7]], forja: [17, 83, 7], joyeria: [38, 93, 7], sastreria: [62, 93, 7], alquimia: [83, 83, 7] },
   },
   _bgDraw() {
     const sc = this._sc, bg = sc.querySelector("#cc-bg"), W = sc.clientWidth || 1000, H = sc.clientHeight || 600;
@@ -475,7 +475,7 @@ const CampaignCamp = {
     const moonTrees = () => { let o = ""; [[-46, .62], [52, .5]].forEach(([dx, s]) => { const x = mx + dx, c = "#2c2140", base = g - 26 * s, h = 300 * s, tiers = 3, d = h / tiers, w = 70 * s; let p = ""; for (let t = 0; t < tiers; t++) { const yy = base - h + t * d, ww = w * (.45 + .55 * (t + 1) / tiers) * (.85 + r2() * .3), wl = ww * (.8 + r2() * .4), wr = ww * (.8 + r2() * .4); p += `<polygon points="${x},${yy - d * .35} ${x - wl * .55},${yy + d * .6} ${x - wl},${yy + d * 1.1} ${x + wr},${yy + d * 1.1} ${x + wr * .5},${yy + d * .62}" fill="${c}"/>`; } o += `<g transform="rotate(${((r2() - .5) * 14).toFixed(1)} ${x} ${g})"><rect x="${x - 8 * s}" y="${base - 18 * s}" width="${16 * s}" height="${g - base + 22 * s}" fill="${c}"/>${p}</g>`; }); return o; };
     const trees = `<circle cx="${mx}" cy="235" r="40" fill="#f3e6b8"/>` + row("#33264a", 360, 372, .45, .75, 22, 60) + row("#2c2140", 366, 376, .5, .85, 28, 80) + moonTrees() + row("#241a36", 378, 392, .7, 1.1, 40, 110) + row("#1b1429", 396, 414, .9, 1.3, 70, 190);
     // Suelo: fuera, el tono del árbol más oscuro; dentro, el óvalo verde de los puestos, que crece y mengua con el crepitar del fuego
-    const gh = 900 - hz, ov = { land: [.5, .54, .54], port: [.56, .56, .56], short: [.58, .58, .58] }[this._lay] || [.455, .47, .5], oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * ov[2]).toFixed(1)}" rx="${(vw * ov[0] * (this._Z || 1)).toFixed(1)}" ry="${(gh * ov[1]).toFixed(1)}" fill="#2e3b2a"/>`;
+    const gh = 900 - hz, oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * .5).toFixed(1)}" rx="${(vw * .47).toFixed(1)}" ry="${(gh * .46).toFixed(1)}" fill="#2e3b2a"/>`; // el óvalo cabe ENTERO: ni el horizonte ni el marco lo recortan
     bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})"><clipPath id="cc-gclip"><rect x="0" y="${g}" width="${vw + 10}" height="900"/></clipPath>` + trees + `<rect x="0" y="${g}" width="${vw + 10}" height="900" fill="#1b1429"/><g clip-path="url(#cc-gclip)">` + oval + `</g></g>`;
     const ff = sc.querySelector("#cc-ff");
     if (ff && !ff.firstChild) for (let i = 0; i < 14; i++) { const e = document.createElement("i"); e.style.cssText = `left:${(5 + Math.random() * 90).toFixed(1)}%;top:${(35 + Math.random() * 50).toFixed(1)}%;animation-delay:${(-Math.random() * 6).toFixed(2)}s;animation-duration:${(4 + Math.random() * 4).toFixed(2)}s`; ff.appendChild(e); }
@@ -487,7 +487,7 @@ const CampaignCamp = {
     // centro para que los puestos del suelo no se salgan). Si cambia, el mundo se desliza hasta el nuevo zoom.
     const ZT = { land: [1.12, 1.09, 1.06, 1.03, 1], port: [1.05, 1, .92, .8, .7], short: [1.1, 1.02, .92, .82, .72] }[this._lay] || [1, 1, 1, 1, 1], nU = Math.max(1, Math.min(5, this.campUnits().length));
     const Zs = ZT[nU - 1], prevZ = this._Zs; this._Zs = Zs; this._Z = Math.max(1, Zs);
-    const Z = this._Z, zp = ([x, y, w]) => [50 + (x - 50) * Z, 100 + (y - 100) * Z, w * Zs];
+    const Z = this._Z = 1, zp = ([x, y, w]) => [50 + (x - 50) * Z, 100 + (y - 100) * Z, w * Zs];
     sc.style.setProperty("--zt", Math.max(.86, Math.min(1, Zs)).toFixed(3)); // las placas de nombre encogen menos para seguir leyéndose
     this._bgDraw();
     const world = sc.querySelector("#cc-world"), P = this._POS[this._lay], t = (k, v) => this.t(k, v);
