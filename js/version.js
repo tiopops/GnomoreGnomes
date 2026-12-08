@@ -12,10 +12,11 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001723";
+const GG_VERSION = "v.001724";
 
 const GG_CHANGELOG = [
-  { v: "v.001723", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
+  { v: "v.001724", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
+      "Campaña: el contador de turnos y de gnomos por rescatar ya no se sobrepone a la ficha de unidad ni a ningún otro panel; se queda por encima del tablero pero por debajo de todas las interfaces",
       "Campaña: las barras de estadísticas de las unidades pasan de 5 a 10 casillas (base + subidas de nivel + objeto + poción + hada); fuera de campaña y en el tutorial siguen siendo 5",
       "Campamento: el icono que marca que una unidad lleva objeto es ahora una caja (Package) amarilla",
       "Fogata: el óvalo verde del suelo queda siempre entero por debajo del horizonte y dentro de la escena; las estaciones y las unidades se reparten dentro de él sin solaparse",
