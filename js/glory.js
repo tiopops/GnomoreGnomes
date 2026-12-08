@@ -370,6 +370,13 @@ const Glory = {
     previewEl.textContent = this.points[team] >= GLORY_CAP ? "LLENO" : `+${next} / turno`;
   },
 
+  // Campaña: ingreso de consuelo (Campaign.isDesperate). Apagada mientras tengas salida; +1 por turno cuando no la tienes.
+  _consolationRow() {
+    const on = typeof Campaign !== "undefined" && Campaign.isDesperate && Campaign.isDesperate();
+    const n = typeof CAMPAIGN_CONSOLATION !== "undefined" ? CAMPAIGN_CONSOLATION : 1;
+    return this._sourceRow("ph-hourglass", on ? "Ingreso de consuelo" : "Ingreso de consuelo (sin gnomos ni objetos)", on ? n : 0, { muted: !on });
+  },
+
   // Una fila del desglose del popup: icono + etiqueta + valor con signo,
   // mismo espíritu que UnitInfo.statRow (js/unitinfo.js) — una función
   // compartida en vez de repetir el marcado por cada fuente de puntos.
@@ -424,7 +431,8 @@ const Glory = {
             ${isCamp ? `
             ${this._sourceRow("ph-sparkle", "Puntos por turno", 0, { muted: true })}
             ${this._sourceRow("ph-skull", "Puntos por baja enemiga", CAMPAIGN_KILL_POINTS + (Campaign.upLevel ? Campaign.upLevel("cazador") + (Campaign._gb ? Campaign._gb("cazador") : 0) : 0))}
-            ${this._sourceRow("ph-flag-banner", "Puntos por gnomo estampado", "sus puntos")}` : `
+            ${this._sourceRow("ph-flag-banner", "Puntos por gnomo estampado", "sus puntos")}
+            ${this._consolationRow()}` : `
             ${this._sourceRow("ph-sparkle", "Base de cada turno", GLORY_PER_TURN_START)}
             ${this._sourceRow(
               "ph-skull",

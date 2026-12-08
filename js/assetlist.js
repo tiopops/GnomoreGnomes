@@ -171,6 +171,7 @@ const PRELOAD_ASSETS = [
  "assets/iconos/nudillos_rocosos.png",
  "assets/iconos/obelisco_habilidades.png",
  "assets/iconos/obelisco_reclutar.png",
+ "assets/iconos/obelisco_malvender.png",
  "assets/iconos/poblado_colinas_rockntroll.png",
  "assets/iconos/poblado_colinas_rockntroll_midres.png",
  "assets/iconos/poblado_mushboom_forest.png",

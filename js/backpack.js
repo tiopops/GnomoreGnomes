@@ -602,6 +602,18 @@ const Backpack = {
     return this._allSlotEntries().length < BACKPACK_SLOT_COUNT;
   },
 
+  // Pedido explícito: "cuando algo entra en la mochila la mochila debe hacer una sutil animación
+  // como un POP!" — squash & stretch de un solo disparo, sin objeto volando (el jugador eligió
+  // «entra sin vuelo»). Un único punto de entrada para campaña y partida rápida.
+  pop() {
+    const btn = this._btnEl;
+    if (!btn) return;
+    btn.classList.remove("backpack-btn--pop");
+    void btn.offsetWidth;
+    btn.classList.add("backpack-btn--pop");
+    setTimeout(() => btn.classList.remove("backpack-btn--pop"), 440);
+  },
+
   // Añade un objeto directamente al inventario sin pasar por el tablero —
   // a diferencia de _placeSetarcoirisAt (que coloca sobre una loseta), esto
   // es para cualquier objeto que entra YA guardado, como una compra en la
@@ -610,6 +622,7 @@ const Backpack = {
   // de gastar el recurso que sea) — simplemente añade y refresca el icono.
   addItem(itemId) {
     this.inventory.push({ uid: this._nextUid++, itemId });
+    this.pop();
     // Gnomoteca: el objeto (o la carta del Oráculo) se apunta al conseguirlo o comprarlo, no antes.
     if (typeof Gnomoteca !== "undefined" && Gnomoteca.discover) Gnomoteca.discover("o:" + itemId);
   },

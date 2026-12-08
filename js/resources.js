@@ -687,13 +687,7 @@ const Resources = {
             if (!mpNow) Relics.grant("player", relicId);
             this._fadeChest(node);
             if (typeof SFX !== "undefined") SFX.itemEaten();
-            if (typeof Backpack !== "undefined" && Backpack._btnEl) {
-              const btn = Backpack._btnEl;
-              btn.classList.remove("backpack-btn--pulse");
-              void btn.offsetWidth;
-              btn.classList.add("backpack-btn--pulse");
-              setTimeout(() => btn.classList.remove("backpack-btn--pulse"), 380);
-            }
+            if (typeof Backpack !== "undefined" && Backpack.pop) Backpack.pop();
           },
         });
       }, 450);
@@ -850,13 +844,7 @@ const Resources = {
   // Solo efectos al "recibir" un recurso (sonido, pulso de la mochila).
   _collectFx() {
     if (typeof SFX !== "undefined") SFX.itemEaten();
-    if (typeof Backpack !== "undefined" && Backpack._btnEl) {
-      const btn = Backpack._btnEl;
-      btn.classList.remove("backpack-btn--pulse");
-      void btn.offsetWidth;
-      btn.classList.add("backpack-btn--pulse");
-      setTimeout(() => btn.classList.remove("backpack-btn--pulse"), 380);
-    }
+    if (typeof Backpack !== "undefined" && Backpack.pop) Backpack.pop();
     if (typeof Backpack !== "undefined" && Backpack.refreshResourceBadges) Backpack.refreshResourceBadges();
   },
 
@@ -879,13 +867,7 @@ const Resources = {
     // recurso" (pedido explícito) — mismo mecanismo de "quitar clase, forzar
     // reflow, volver a ponerla" que el resto del proyecto (ver
     // main-logo--punched en menu.js).
-    if (typeof Backpack !== "undefined" && Backpack._btnEl) {
-      const btn = Backpack._btnEl;
-      btn.classList.remove("backpack-btn--pulse");
-      void btn.offsetWidth;
-      btn.classList.add("backpack-btn--pulse");
-      setTimeout(() => btn.classList.remove("backpack-btn--pulse"), 380);
-    }
+    if (typeof Backpack !== "undefined" && Backpack.pop) Backpack.pop();
     if (typeof Backpack !== "undefined" && Backpack.refreshResourceBadges) Backpack.refreshResourceBadges();
   },
 };

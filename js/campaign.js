@@ -10,7 +10,7 @@
 
    Reglas pedidas (resumen): conseguir X gnomos por nivel; gnomos enjaulados por neutrales
    (Rastreadores) o sueltos; los gnomos se ESTAMPAN contra el Obelisco propio, que no pierde vida (es un
-   sacrificio) y solo sirve de zona de extracción; puntos de partida (los sobrantes SÍ se extraen y compran mejoras): empiezas con 4 y 1 unidad básica, +3 por baja de neutral y los puntos del gnomo al estamparlo
+   sacrificio) y solo sirve de zona de extracción; puntos de partida (los sobrantes SÍ se extraen y compran mejoras): empiezas con 1 y 1 unidad básica, +3 por baja de neutral y los puntos del gnomo al estamparlo
    (tope +5 por gnomo); sin puntos por turno; población máxima 3 (mejorable); se extraen gnomos, madera, roca y metal,
    que compran mejoras de campaña; Rompeobeliscos
    furtivos (1 vida, 1 daño) aparecen lejos y se acercan a golpear el Obelisco; avisos al empezar turno.
@@ -78,7 +78,9 @@ const CAMPAIGN_INTRO_VOICES = { es: "assets/campana/voz_intro_es.mp3?v=1", en: "
 // Tiempos de los 4 subtítulos de la intro por idioma (cada locución tiene su propio ritmo); sin entrada = los de español.
 const CAMPAIGN_INTRO_SUB_TIMES = { es: [[0.3, 10.5], [10.9, 20.2], [20.4, 31.3], [31.6, 40.8]], en: [[0.3, 10.0], [10.4, 20.4], [20.7, 29.5], [31.5, 40.0]] }; // añadir aquí la voz de cada idioma nuevo
 const CAMPAIGN_KILL_POINTS = 3;
-const CAMPAIGN_START_GLORY = 4;
+const CAMPAIGN_START_GLORY = 1;
+const CAMPAIGN_CONSOLATION = 1; // puntos por turno del ingreso de consuelo (solo si no tienes salida, ver Campaign.isDesperate)
+const CAMPAIGN_RETREAT_KEEP = 0.5; // parte del botín que conservas al retirarte
 const CAMPAIGN_EXTRACT_ICON = "assets/iconos/extraccion.png?v=2";
 const CAMPAIGN_EXTRACT_RADIUS = 2;
 const CAMPAIGN_BASE_POP = 3;
@@ -109,13 +111,14 @@ const CAMPAIGN_BASE_CARRY = 5;
     cmp_up_carga: "Gnomos más cargables", cmp_up_carga_d: "Los gnomos aguantan +1 punto de golpes antes de estamparlos.",
     cmp_how: "CÓMO SE JUEGA",
     cmp_hud: "{a}/{b}", cmp_hud_t_g: "Gnomos estampados / objetivo", cmp_hud_t_turns: "Turnos que te quedan", cmp_extract: "Extraer", cmp_extract_q: "¿EXTRAER Y TERMINAR?", cmp_extract_far: "UNIDADES DEMASIADO LEJOS DEL OBELISCO", cmp_extract_info: "Te llevas los gnomos, los recursos y los puntos que te sobren.",
+    cmp_ret_q: "¿Retirarte del capítulo? Te llevas la mitad del botín y a quien siga en pie. Los gnomos estampados no cuentan.", cmp_ret_yes: "RETIRARSE", cmp_ret_no: "SEGUIR", cmp_res_ret: "RETIRADA", cmp_res_retn: "Te largas a tiempo: te llevas la mitad del botín y a tus supervivientes. El orgullo se queda en el campo de batalla.",
     cmp_yes: "EXTRAER", cmp_no: "SEGUIR", cmp_res_ok: "¡CAPÍTULO SUPERADO!", cmp_res_part: "EXTRACCIÓN COMPLETADA", cmp_res_fail: "HAS CAÍDO",
     cmp_res_loot: "BOTÍN", cmp_res_lost: "BOTÍN PERDIDO", cmp_res_g: "Gnomos estampados", cmp_res_k: "Neutrales derrotados", cmp_res_goal: "Objetivo: {n} gnomos", cmp_res_half: "Al caer te quedas sin nada: ni gnomos, ni recursos, ni puntos.", cmp_res_time: "¡SE ACABÓ EL TIEMPO!", cmp_res_timeup: "No reuniste a todos los gnomos a tiempo: te vas con las manos vacías.", cmp_hud_turns: "{a} turnos", cmp_stat_gnomes: "gnomos", cmp_stat_turns: "turnos", cmp_stat_camps: "campamentos", cmp_stat_foeatk: "ataque enemigo", cmp_stat_foedef: "defensa enemiga", cmp_warn_turns: "¡QUEDAN {n} TURNOS!",
     cmp_back_map: "VOLVER AL MAPA", cmp_free: "¡JAULA ABIERTA!", cmp_done_banner: "¡OBJETIVO CUMPLIDO!", cmp_warn_ob: "¡ATACAN TU OBELISCO!", cmp_warn_none: "YA NO QUEDAN GNOMOS EN LA ZONA",
     cmp_skip: "SALTAR", cmp_hold_skip: "MANTÉN PARA SALTAR", cmp_start: "COMENZAR", cmp_war: "LA GUERRA ETERNA", cmp_next: "SIGUIENTE", cmp_ok: "ENTENDIDO", cmp_nizak: "Nizak",
     cmp_ch1: "Capítulo 1 · Claro de las Setas", cmp_ch2: "Capítulo 2 · Orilla Pantanosa", cmp_ch3: "Capítulo 3 · Espesura Profunda", cmp_ch4: "Capítulo 4 · Cumbre del Hongo", cmp_ch5: "Capítulo 5 · El GnomOgro",
     cmp_intro1: "El reino de Gnomoria lleva felizmente en guerra más de tres siglos... Una felicidad que solo sus habitantes entienden, pero felicidad al fin y al cabo.|La llamaron: La Guerra Eterna, una tradición que pasó de padres a hijos. Para aquellos que pudieron llegar a tener descendencia, claro.|¡Hasta que llegaron ELLOS! Los gnomos, y mancharon todo con sus arcoíris, sus chuches sin gluten y su empeño en acabar... ¡CON NUESTRA GUERRA!|Así se fundó Gnomore Gnomes. Ahora nuestra guerra puede esperar, pero las ganas de exterminar a los gnomos, no.",
-    cmp_tut1_t: "El objetivo", cmp_tut1: "Cada capítulo te pide estampar un número de gnomos contra tu Obelisco. Empiezas con 1 unidad básica y 4 puntos de partida. Población máxima: 3 (mejorable en el CAMPAMENTO).",
+    cmp_tut1_t: "El objetivo", cmp_tut1: "Cada capítulo te pide estampar un número de gnomos contra tu Obelisco. Empiezas con 1 unidad básica y 1 punto de partida. Población máxima: 3 (mejorable en el CAMPAMENTO).",
     cmp_tut2_t: "Jaulas y neutrales", cmp_tut2: "Los gnomos están enjaulados en campamentos vigilados por Rastreadores. Derrota a todos los guardias de un campamento y las jaulas se abren. Cada baja te da +3 puntos.",
     cmp_tut3_t: "Estampar gnomos", cmp_tut3: "Un gnomo libre huye de ti como siempre. Cógelo, pégale para cargarle puntos (hasta +5) y llévalo al Obelisco: aquí no le hace daño, es un sacrificio, y los puntos del gnomo pasan a tu bolsa.",
     cmp_tut4_t: "Puntos y recursos", cmp_tut4: "Usa los puntos para reclutar, pero ojo: los que te sobren al extraer te los llevas y también compran mejoras. Nadie te da puntos por turno. Recoge además madera, roca y metal.",
@@ -146,13 +149,14 @@ const CAMPAIGN_BASE_CARRY = 5;
     cmp_up_carga: "Sturdier gnomes", cmp_up_carga_d: "Gnomes can take +1 point of hits before the slam.",
     cmp_how: "HOW TO PLAY",
     cmp_hud: "{a}/{b}", cmp_hud_t_g: "Gnomes slammed / goal", cmp_hud_t_turns: "Turns you have left", cmp_extract: "Extract", cmp_extract_q: "EXTRACT AND FINISH?", cmp_extract_far: "UNITS TOO FAR FROM THE OBELISK", cmp_extract_info: "You keep the gnomes, the resources and the points you have left.",
+    cmp_ret_q: "Retreat from the chapter? You keep half the loot and whoever is still standing. Slammed gnomes do not count.", cmp_ret_yes: "RETREAT", cmp_ret_no: "KEEP GOING", cmp_res_ret: "RETREAT", cmp_res_retn: "You bail out in time: half the loot and your survivors come with you. Your pride stays on the battlefield.",
     cmp_yes: "EXTRACT", cmp_no: "KEEP GOING", cmp_res_ok: "CHAPTER CLEARED!", cmp_res_part: "EXTRACTION COMPLETE", cmp_res_fail: "YOU HAVE FALLEN",
     cmp_res_loot: "LOOT", cmp_res_lost: "LOOT LOST", cmp_res_g: "Gnomes slammed", cmp_res_k: "Neutrals defeated", cmp_res_goal: "Goal: {n} gnomes", cmp_res_half: "When you fall you keep nothing: no gnomes, no resources, no points.", cmp_res_time: "TIME IS UP!", cmp_res_timeup: "You did not gather every gnome in time: you leave empty-handed.", cmp_hud_turns: "{a} turns", cmp_stat_gnomes: "gnomes", cmp_stat_turns: "turns", cmp_stat_camps: "camps", cmp_stat_foeatk: "enemy attack", cmp_stat_foedef: "enemy armour", cmp_warn_turns: "{n} TURNS LEFT!",
     cmp_back_map: "BACK TO THE MAP", cmp_free: "CAGE OPEN!", cmp_done_banner: "GOAL REACHED!", cmp_warn_ob: "YOUR OBELISK IS UNDER ATTACK!", cmp_warn_none: "NO GNOMES LEFT IN THE AREA",
     cmp_skip: "SKIP", cmp_hold_skip: "HOLD TO SKIP", cmp_start: "BEGIN", cmp_war: "THE ETERNAL WAR", cmp_next: "NEXT", cmp_ok: "GOT IT", cmp_nizak: "Nizak",
     cmp_ch1: "Chapter 1 · Mushroom Glade", cmp_ch2: "Chapter 2 · Boggy Shore", cmp_ch3: "Chapter 3 · Deep Thicket", cmp_ch4: "Chapter 4 · Fungus Peak", cmp_ch5: "Chapter 5 · The GnomOgre",
     cmp_intro1: "The kingdom of Gnomoria has been happily at war for more than three centuries... A happiness only its inhabitants understand, but happiness all the same.|They called it The Eternal War, a tradition passed down from parents to children. For those who managed to have children, of course.|Until THEY came! The gnomes, who stained everything with their rainbows, gluten-free candy and their determination to end... OUR WAR!|Thus Gnomore Gnomes was founded. Our war can wait now, but our hunger to exterminate the gnomes cannot.",
-    cmp_tut1_t: "The goal", cmp_tut1: "Every chapter asks you to slam a number of gnomes into your Obelisk. You start with 1 basic unit and 4 match points. Maximum population: 3 (upgradeable at the CAMP).",
+    cmp_tut1_t: "The goal", cmp_tut1: "Every chapter asks you to slam a number of gnomes into your Obelisk. You start with 1 basic unit and 1 match point. Maximum population: 3 (upgradeable at the CAMP).",
     cmp_tut2_t: "Cages and neutrals", cmp_tut2: "Gnomes are caged in camps guarded by Trackers. Defeat every guard of a camp and the cages open. Each kill gives you +3 points.",
     cmp_tut3_t: "Slamming gnomes", cmp_tut3: "A free gnome runs from you as usual. Grab it, hit it to charge points (up to +5) and take it to the Obelisk: it takes no damage here, it's a sacrifice, and the gnome's points go into your pool.",
     cmp_tut4_t: "Points and resources", cmp_tut4: "Spend points on recruiting, but mind this: the ones you have left when you extract come with you and also buy upgrades. Nobody gives you points per turn. Gather wood, rock and metal too.",
@@ -759,6 +763,7 @@ const Campaign = {
   onTurnStart(team) {
     const run = this.run;
     if (!this.active || !run || run.over || team !== "player") return;
+    this._consolation();
     this._refreshHud();
     if (run.maxTurns && !run.tutorial && run.delivered < run.goal) {
       const left = run.maxTurns - Turns.roundNumber + 1;
@@ -869,11 +874,36 @@ const Campaign = {
     if (ob.hp <= 0) await Obelisks._destroy(ob);
   },
 
-  _checkStuck() {
-    if (!this.run || this.run.over) return;
-    const mine = Units.list.some((u) => u.team === "player");
+  // Sin salida: ninguna unidad viva, nadie de la plantilla que puedas revivir con tus puntos y nada que malvender.
+  // Antes era derrota; ahora el obelisco te da un ingreso de consuelo (+1 punto por turno) hasta que puedas reclutar.
+  // Se ve en el desglose de Puntos de Gloria. (De momento solo existe en campaña.)
+  isDesperate() {
+    if (!this.active || !this.run || this.run.over || this.run.tutorial) return false;
+    if (Units.list.some((u) => u.team === "player" && !u.gnome && u.hp > 0)) return false;
+    if (typeof Malvender !== "undefined" && Malvender.hasSellable()) return false;
+    const pts = (typeof Glory !== "undefined" && Glory.points && Glory.points.player) || 0;
+    if (typeof CampaignCamp !== "undefined" && this.run.squad) return !(CampaignCamp.recruitOptions() || []).some((o) => o.price <= pts);
     const cheapest = Math.min(...Object.keys(UNIT_TYPES).filter((k) => UNIT_TYPES[k].raceId === "mushboom_forest").map((k) => Units.recruitPriceFor(k)));
-    if (!mine && Glory.points.player < cheapest) this.onGameEnd(false);
+    return pts < cheapest;
+  },
+  _checkStuck() { this._refreshHud(); },
+  _consolation() {
+    if (!this.isDesperate() || typeof Glory === "undefined") return;
+    Glory.addNow("player", CAMPAIGN_CONSOLATION);
+    if (typeof SFX !== "undefined" && SFX.gloryCoin) SFX.gloryCoin(0);
+  },
+
+  // Retirada: te vas del capítulo con la mitad del botín (recursos, materiales y puntos) y con la plantilla que siga viva.
+  _askRetreat() {
+    if (!this.active || !this.run || this.run.over || this.run.tutorial || this._askEl) return;
+    const el = document.createElement("div");
+    el.className = "mp-overlay mp-overlay--visible mp-overlay--confirm";
+    el.innerHTML = '<div class="mp-panel mp-panel--small p5-banner"><div class="mp-body"><div class="mp-wait">' + this.t("cmp_ret_q") + '</div><div class="mp-actions">'
+      + '<button type="button" class="p5-banner p5-banner--action mp-btn" data-act="yes" style="--p5-tone:#5a1d1d"><span class="p5-banner__label">' + this.t("cmp_ret_yes") + '</span></button>'
+      + '<button type="button" class="p5-banner p5-banner--action mp-btn" data-act="no" style="--p5-tone:#2b2733"><span class="p5-banner__label">' + this.t("cmp_ret_no") + '</span></button></div></div></div>';
+    el.querySelector('[data-act="no"]').addEventListener("click", () => { if (typeof SFX !== "undefined" && SFX.click) SFX.click(); el.remove(); });
+    el.querySelector('[data-act="yes"]').addEventListener("click", () => { if (typeof SFX !== "undefined" && SFX.click) SFX.click(); el.remove(); this._finish("retreat"); });
+    document.body.appendChild(el);
   },
 
   // ---------- Extracción y resultado ----------
@@ -933,7 +963,7 @@ const Campaign = {
     if (typeof Obelisks !== "undefined") Obelisks.gameOver = true;
     if (typeof Units !== "undefined") Units.deselect();
     if (typeof Turns !== "undefined") Turns.hideButton();
-    const fallen = kind === "fallen", timeout = kind === "timeout";
+    const fallen = kind === "fallen", timeout = kind === "timeout", retreat = kind === "retreat";
     const wasPerfect = this.perfect(r.n);
     const boss = !!r.boss, killed = kind === "boss";
     const rescued = !boss && kind === "extract" && typeof Fairy !== "undefined" && Fairy.carrierAlive();
@@ -944,11 +974,11 @@ const Campaign = {
     r.saveR = saveR;
     CAMPAIGN_RES.forEach((k) => {
       const n = (Resources.counts && Resources.counts[k]) || 0;
-      got[k] = fallen ? Math.floor(n * saveR) : timeout ? Math.floor(n * 0.1 * lvP) : (n > 0 ? n + lvB : 0);
+      got[k] = retreat ? Math.floor(n * CAMPAIGN_RETREAT_KEEP) : fallen ? Math.floor(n * saveR) : timeout ? Math.floor(n * 0.1 * lvP) : (n > 0 ? n + lvB : 0);
     });
     // Puntos sobrantes de la partida: también se extraen (con las mismas reglas de prórroga y red de seguridad que los recursos).
     const leftPts = this.netPts();
-    got.pts = fallen ? Math.floor(leftPts * saveR) : timeout ? Math.floor(leftPts * 0.1 * lvP) : leftPts;
+    got.pts = retreat ? Math.floor(leftPts * CAMPAIGN_RETREAT_KEEP) : fallen ? Math.floor(leftPts * saveR) : timeout ? Math.floor(leftPts * 0.1 * lvP) : leftPts;
     if (killed && !r.depleted) CAMPAIGN_RES.forEach((k) => { got[k] += CAMPAIGN_BOSS.reward; }); // premio de la primera victoria sobre el jefe
     // Nivel agotado (ya no quedan gnomos): se puede jugar, pero no da botín.
     if (r.depleted) { got.pts = 0; CAMPAIGN_RES.forEach((k) => { got[k] = 0; }); }
@@ -956,15 +986,15 @@ const Campaign = {
     // Mejor puntuación (la partida peor no la sustituye).
     const score = (r.delivered || 0) * 100 + (r.kills || 0) * 10 + got.pts;
     this.s.got = this.s.got || {};
-    if (!r.depleted && !timeout && !boss && score > this.bestScore(r.n)) this.s.got["s" + r.n] = score;
+    if (!r.depleted && !timeout && !retreat && !boss && score > this.bestScore(r.n)) this.s.got["s" + r.n] = score;
     r.score = score;
     // Campamentos de esta partida: los abiertos + los que no se montaron porque sus gnomos ya estaban estampados. Se guarda el MEJOR intento.
     const ch0 = this.ch(r.n), campsTotal = (ch0 && ch0.camps) || 0;
     const cleared = Math.min(campsTotal, this._camps.filter((c) => c.open).length + Math.max(0, campsTotal - this._camps.length));
     r.campsCleared = cleared;
-    if (!timeout && cleared > this.campsBest(r.n)) { this.s.camps = this.s.camps || {}; this.s.camps[r.n] = cleared; }
-    const completed = boss ? killed : !fallen && r.delivered >= r.goal;
-    if (!fallen && !timeout) { // si se acaba el tiempo antes de extraer no se conserva nada (ni gnomos)
+    if (!timeout && !retreat && cleared > this.campsBest(r.n)) { this.s.camps = this.s.camps || {}; this.s.camps[r.n] = cleared; }
+    const completed = boss ? killed : !fallen && !retreat && r.delivered >= r.goal;
+    if (!fallen && !timeout && !retreat) { // si se acaba el tiempo antes de extraer no se conserva nada (ni gnomos)
       const n = Math.min(r.delivered, this.remaining(r.n));
       this.s.gnomes += n;
       this.s.got[r.n] = ((this.s.got && this.s.got[r.n]) || 0) + n; // los gnomos estampados no vuelven a aparecer en este capítulo
@@ -986,7 +1016,7 @@ const Campaign = {
     if (bonus) CAMPAIGN_RES.forEach((k) => { got[k] += 2; this.s.res[k] += 2; this.s.earnedRes += 2; });
     this.persist();
     if (typeof SFX !== "undefined") { if (fallen && SFX.defeat) SFX.defeat(); else if (SFX.victory) SFX.victory(); }
-    this._showResult({ completed, fallen, timeout, got, rescued: newFairy || (rescued && this.fairyDone(r.n)), newFairy, bonus, boss, again: boss && killed && r.depleted });
+    this._showResult({ completed, fallen, timeout, retreat, got, rescued: newFairy || (rescued && this.fairyDone(r.n)), newFairy, bonus, boss, again: boss && killed && r.depleted });
   },
 
   // Un golpe (puño, gnomo machacado o flecha de un tótem) ha acabado con el GnomOgro del jefe.
@@ -996,15 +1026,15 @@ const Campaign = {
     if (killerTeam === "player") { r.kills++; this._finish("boss"); }
   },
 
-  _showResult({ completed, fallen, timeout, got, rescued, newFairy, bonus, boss, again }) {
+  _showResult({ completed, fallen, timeout, retreat, got, rescued, newFairy, bonus, boss, again }) {
     const r = this.run;
-    const title = boss && completed ? this.t("cmp_res_boss_ok") : fallen ? this.t("cmp_res_fail") : timeout ? this.t("cmp_res_time") : completed ? this.t("cmp_res_ok") : this.t("cmp_res_part");
+    const title = retreat ? this.t("cmp_res_ret") : boss && completed ? this.t("cmp_res_boss_ok") : fallen ? this.t("cmp_res_fail") : timeout ? this.t("cmp_res_time") : completed ? this.t("cmp_res_ok") : this.t("cmp_res_part");
     const ov = document.createElement("div");
     ov.className = "camp-result";
     const bad = fallen || timeout;
     const maxCamps = (this.ch(r.n) || {}).camps || 0;
     const fairyNote = bonus ? this.t("cmp_fairy_bonus") : newFairy ? this.t("cmp_fairy_saved") + (typeof CampaignGear !== "undefined" && CampaignGear.def("hada" + r.n) ? " " + this.t("cmp_g_unlock", { name: this.t("cmp_g_hada" + r.n + "_n") }) : "") : "";
-    const note0 = boss && completed ? this.t(again ? "cmp_res_boss_again" : "cmp_res_boss_note") : fairyNote ? fairyNote : fallen ? ((r.saveR || 0) > 0 ? this.t("cmp_res_ins", { p: Math.round(r.saveR * 100) }) : this.t("cmp_res_half"))
+    const note0 = retreat ? this.t("cmp_res_retn") : boss && completed ? this.t(again ? "cmp_res_boss_again" : "cmp_res_boss_note") : fairyNote ? fairyNote : fallen ? ((r.saveR || 0) > 0 ? this.t("cmp_res_ins", { p: Math.round(r.saveR * 100) }) : this.t("cmp_res_half"))
       : timeout ? (this.upLevel("prorroga") ? this.t("cmp_res_tprc", { p: 10 * this.upLevel("prorroga") }) : this.t("cmp_res_timeup")) : "";
     const note = (note0 + (r.keptGnomes ? " " + this.t("cmp_g_kept", { n: r.keptGnomes }) : "")).trim();
     const row = (icon, label, val, small, i) => `<div class="res-row${bad ? " res-row--bad" : ""}" style="animation-delay:${0.1 + i * 0.12}s"><i class="ph-fill ${icon}"></i><span class="res-row__label">${label}</span><span class="res-row__val">${val}${small ? `<small> / ${small}</small>` : ""}</span></div>`;

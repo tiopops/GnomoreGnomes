@@ -12,10 +12,17 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001715";
+const GG_VERSION = "v.001719";
 
 const GG_CHANGELOG = [
-  { v: "v.001715", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+  { v: "v.001719", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Campaña: nuevo icono Malvender en el menú del Obelisco (solo en campaña): vende objetos y pociones de la mochila por puntos de gloria, con confirmación, POP del contador y sonido",
+      "Campaña: Retirarse en Ajustes: te vas del capítulo con la mitad del botín (recursos, materiales y puntos) y con tu plantilla viva",
+      "Campaña: si te quedas sin gnomos, sin puntos para revivir a nadie y sin nada que malvender, el obelisco te da un ingreso de consuelo de +1 punto por turno (en vez de perder la partida); sale en el desglose de Puntos de Gloria. Sustituye a la recluta de emergencia",
+      "Campaña: cada capítulo empieza siempre con 1 punto de gloria; los puntos que extraes se quedan en el campamento como recurso",
+      "Mochila: cuando algo entra en ella (objetos, pociones, recursos) hace un POP sutil, tanto en campaña como en partida rápida",
+      "Campaña: el reclutar del obelisco ahora revive a los gnomos de tu escuadra del campamento (por su precio en puntos); la escuadra solo se forma en la fogata",
+      "Fogata: puedes despedir a un gnomo; su objeto pasa a la reserva si cabe, y si no, se avisa de que se perderá",
       "Campamento: la fogata pasa al centro del terreno (más abajo) y las unidades reclutadas se colocan a su alrededor; el terreno verde queda recortado por el horizonte y ya no lo rebasa al crepitar el fuego",
       "Campamento móvil: las profesiones de los extremos quedan dentro del terreno (el óvalo se ensancha y se alejan del marco), el icono de la cabecera del panel ya no se corta y la tarjeta de mejorar una profesión es verde, como la flecha del campamento",
       "Iconos propios para 7 talismanes perpetuos (Estandarte de reclutas, Medalla de cazador, Red de seguridad, Saco sin fondo, Prórroga, Catalejo y Manos largas) y para los 3 objetos nuevos de la Forja",

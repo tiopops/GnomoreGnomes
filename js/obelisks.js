@@ -74,6 +74,8 @@ const OBELISK_MENU_ICONS = {
   // goblin...el jugador puede aumentar su ataque y aguante base" — ver
   // js/armory.js (Armory.openPopup), un archivo aparte por mecánica.
   armory: "assets/iconos/armeria.png",
+  // Campaña: Malvender (js/malvender.js). De momento solo en ese modo.
+  sell: "assets/iconos/obelisco_malvender.png",
 };
 
 // Escala del icono en el popup de reclutar cuando debe diferir de SPRITE_SCALES (tamaño en partida).
@@ -101,6 +103,14 @@ const Obelisks = {
   _recruitBtnEl: null,
   _activeRecruitObelisk: null,
   _selectedTypeId: null,
+  _recOpts: null, // Campaña: opciones de reclutar (la plantilla del campamento) en vez de todas las unidades de la raza
+
+  // Campaña: el obelisco solo ofrece revivir/llamar a las unidades de la plantilla del campamento (ver CampaignCamp.recruitOptions).
+  _campOpts(obelisk) {
+    if (typeof Campaign === "undefined" || !Campaign.active || !obelisk || obelisk.team !== "player" || typeof CampaignCamp === "undefined" || !CampaignCamp.recruitOptions) return null;
+    return CampaignCamp.recruitOptions();
+  },
+  _optSel() { return this._recOpts ? this._recOpts.find((o) => o.id === this._selectedTypeId) || null : null; },
 
   // ---------- Popup de habilidades (placeholder) ----------
   _abilitiesOverlayEl: null,
@@ -419,6 +429,22 @@ const Obelisks = {
     if (typeof Tooltip !== "undefined") Tooltip.attach(armoryBtn, "Armería");
     menuEl.appendChild(armoryBtn);
 
+    // Campaña: Malvender (opción propia del Obelisco, no va dentro de Reclutar). Se crea siempre y Malvender.syncButton decide si se ve.
+    if (typeof Malvender !== "undefined") {
+      const sellBtn = document.createElement("button");
+      sellBtn.className = "obelisk__menu-btn obelisk__menu-btn--sell";
+      sellBtn.setAttribute("aria-label", I18N.t("malv_tip"));
+      sellBtn.style.display = "none";
+      sellBtn.innerHTML = `<img src="${OBELISK_MENU_ICONS.sell}" class="obelisk__menu-icon" alt="">`;
+      sellBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        Malvender.open(obelisk);
+      });
+      if (typeof Tooltip !== "undefined") Tooltip.attach(sellBtn, I18N.t("malv_tip"));
+      Malvender.registerButton(sellBtn);
+      menuEl.appendChild(sellBtn);
+    }
+
     el.appendChild(menuEl);
 
     // Clic sobre el propio sprite: ataca directamente si está marcado como
@@ -618,6 +644,7 @@ const Obelisks = {
     SFX.click();
     this._selectedId = obelisk.id;
     obelisk.el.classList.add("obelisk--selected");
+    if (typeof Malvender !== "undefined") Malvender.syncAll();
     this._refreshPopBadge(obelisk);
   },
 
@@ -1278,7 +1305,11 @@ const Obelisks = {
 
     // Por defecto viene seleccionada la primera unidad (la de la izquierda;
     // en el tutorial, la única elegible).
-    {
+    this._recOpts = this._campOpts(obelisk);
+    if (this._recOpts) { // Campaña: se preselecciona la primera que puedas pagar
+      const pts = typeof Glory !== "undefined" ? Glory.points[obelisk.team] : 0, ok = this._recOpts.find((o) => o.price <= pts) || this._recOpts[0];
+      this._selectedTypeId = ok ? ok.id : null;
+    } else {
       const first = Object.keys(UNIT_TYPES)
         .filter((t) => UNIT_TYPES[t].raceId === obelisk.raceId)
         .sort((a, b) => Units.recruitPriceFor(a) - Units.recruitPriceFor(b))
@@ -1363,19 +1394,23 @@ const Obelisks = {
     // Pedido explícito: "las unidades a reclutar deben aparecer ordenadas de
     // izquierda a derecha de menos a mayor coste" (sort estable: a igual coste
     // se mantiene el orden de siempre).
-    const roster = Object.keys(UNIT_TYPES)
-      .filter((typeId) => UNIT_TYPES[typeId].raceId === obelisk.raceId)
-      .sort((a, b) => Units.recruitPriceFor(a) - Units.recruitPriceFor(b));
+    this._recOpts = this._campOpts(obelisk);
+    const items = this._recOpts
+      ? this._recOpts.map((o) => ({ key: o.id, typeId: o.typeId, price: o.price }))
+      : Object.keys(UNIT_TYPES)
+        .filter((typeId) => UNIT_TYPES[typeId].raceId === obelisk.raceId)
+        .sort((a, b) => Units.recruitPriceFor(a) - Units.recruitPriceFor(b))
+        .map((typeId) => ({ key: typeId, typeId, price: Units.recruitPriceFor(typeId) }));
+    if (this._recOpts && !this._recOpts.some((o) => o.id === this._selectedTypeId)) this._selectedTypeId = this._recOpts.length ? this._recOpts[0].id : null;
     this._slotsEl.innerHTML = "";
-    roster.forEach((typeId) => {
+    items.forEach(({ key, typeId, price }) => {
       const def = UNIT_TYPES[typeId];
-      const price = Units.recruitPriceFor(typeId);
       const slotEl = document.createElement("button");
       slotEl.className = "backpack-slot";
       slotEl.innerHTML =
         `<img src="${def.spriteUrl}" class="backpack-slot__icon backpack-slot__icon--unit" style="width:${this._recruitIconPct(typeId)}%;height:${this._recruitIconPct(typeId)}%;top:${50 - ((typeof RECRUIT_ICON_LIFT !== 'undefined' && RECRUIT_ICON_LIFT[typeId]) || 0)}%" alt="${def.name}">` +
         `<span class="shop-slot__price"><span class="shop-slot__price__num">${price}</span></span>`;
-      slotEl.classList.toggle("backpack-slot--selected", typeId === this._selectedTypeId);
+      slotEl.classList.toggle("backpack-slot--selected", key === this._selectedTypeId);
       // Tutorial (js/tutorial.js): solo TruenoEspora se puede elegir; el
       // resto aparece desactivado.
       const lockedByTutorial = typeof Tutorial !== "undefined" && Tutorial.active && typeId !== "seta_artificiero";
@@ -1386,7 +1421,7 @@ const Obelisks = {
       slotEl.addEventListener("click", (e) => {
         e.stopPropagation();
         if (lockedByTutorial) return;
-        this._onRecruitSlotClick(typeId);
+        this._onRecruitSlotClick(key);
       });
       this._slotsEl.appendChild(slotEl);
     });
@@ -1410,9 +1445,9 @@ const Obelisks = {
   _updateRecruitDescAndButton() {
     if (!this._descEl || !this._activeRecruitObelisk) return;
     const obelisk = this._activeRecruitObelisk;
-    const typeId = this._selectedTypeId;
+    const opt = this._optSel(), typeId = opt ? opt.typeId : (this._recOpts ? null : this._selectedTypeId);
     const def = typeId ? UNIT_TYPES[typeId] : null;
-    const price = typeId ? Units.recruitPriceFor(typeId) : 0;
+    const price = opt ? opt.price : (typeId ? Units.recruitPriceFor(typeId) : 0);
 
     if (def) {
       // Pedido explícito: "el texto de la descripcion...no habla sobre las
@@ -1456,7 +1491,7 @@ const Obelisks = {
           : "") +
         `</div>`;
     } else {
-      this._descEl.textContent = "";
+      this._descEl.textContent = this._recOpts ? "Todos tus gnomos siguen en pie. De momento." : "";
     }
 
     if (this._recruitBtnEl) {
@@ -1480,18 +1515,18 @@ const Obelisks = {
   // (ver _spawnRecruit más abajo).
   _confirmRecruit() {
     const obelisk = this._activeRecruitObelisk;
-    const typeId = this._selectedTypeId;
+    const opt = this._optSel(), typeId = opt ? opt.typeId : this._selectedTypeId;
     if (!obelisk || !typeId || !this._recruitBtnEl || this._recruitBtnEl.disabled) return;
-    const price = Units.recruitPriceFor(typeId);
+    const price = opt ? opt.price : Units.recruitPriceFor(typeId);
     this.closeRecruitPopup();
-    this._startPlacementMode(obelisk, typeId, price);
+    this._startPlacementMode(obelisk, typeId, price, opt);
   },
 
   // ---------- Modo "elegir casilla adyacente" para la unidad reclutada ----------
 
-  _startPlacementMode(obelisk, typeId, price) {
+  _startPlacementMode(obelisk, typeId, price, opt) {
     this._cancelPlacementMode();
-    this._pendingRecruit = { obelisk, typeId, price };
+    this._pendingRecruit = { obelisk, typeId, price, opt: opt || null };
     if (typeof UiHint !== "undefined") UiHint.show("Elige una casilla para colocar tu nueva unidad");
     const tiles = this._adjacentFreeTiles(obelisk);
     tiles.forEach((tile, i) => {
@@ -1534,7 +1569,7 @@ const Obelisks = {
   async _spawnRecruit(row, col) {
     const pending = this._pendingRecruit;
     if (!pending) return;
-    const { obelisk, typeId, price } = pending;
+    const { obelisk, typeId, price, opt } = pending;
     // Se reconfirma todo justo antes de gastar nada (pudo cambiar mientras
     // el jugador elegía casilla: otra unidad murió/nació, se gastó gloria
     // en la tienda, etc.) — mismo criterio defensivo que el resto del
@@ -1548,7 +1583,8 @@ const Obelisks = {
     }
 
     if (typeof Glory !== "undefined") Glory.spend(obelisk.team, price);
-    const unit = Units.spawnUnit({ typeId, row, col, team: obelisk.team });
+    const unit = opt && typeof CampaignCamp !== "undefined" ? CampaignCamp.spawnOption(opt, row, col) : Units.spawnUnit({ typeId, row, col, team: obelisk.team });
+    if (!unit) { if (typeof Glory !== "undefined" && Glory.points) Glory.points[obelisk.team] += price; this._cancelPlacementMode(); return; }
     // Los marcadores de casilla (alwaysOnTop) se quitan YA, no tras esperar a
     // que los gnomos terminen de huir (más abajo): mientras seguían ahí
     // tapaban a la unidad recién reclutada y no dejaban seleccionarla.

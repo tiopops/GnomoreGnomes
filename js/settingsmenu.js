@@ -467,6 +467,14 @@ const SettingsMenu = {
         this._exitMatch();
       });
     });
+    // Campaña: "Retirarse" (te vas con la mitad del botín), justo encima de "Salir de la partida". De momento solo existe en campaña.
+    const retreatBtn = document.createElement("button");
+    retreatBtn.className = "p5-banner p5-banner--action settings-panel__option settings-panel__option--centered";
+    retreatBtn.style.setProperty("--p5-tone", "#5a1d1d");
+    retreatBtn.innerHTML = '<i class="ph ph-flag settings-panel__option-icon"></i><span class="p5-banner__label">' + I18N.t("settings_retreat") + '</span>';
+    retreatBtn.addEventListener("click", () => { SFX.click(); this.close(); if (typeof Campaign !== "undefined" && Campaign._askRetreat) Campaign._askRetreat(); });
+    panel.appendChild(retreatBtn);
+    this._retreatBtn = retreatBtn;
     panel.appendChild(exitBtn);
     this._exitBtn = exitBtn;
 
@@ -571,6 +579,12 @@ const SettingsMenu = {
   },
 
   // El engranaje también vive en el menú: ahí no hay partida que abandonar.
+  _syncRetreat() {
+    if (!this._retreatBtn) return;
+    const c = typeof Campaign !== "undefined" && Campaign.active && Campaign.run && !Campaign.run.over && !Campaign.run.tutorial;
+    this._retreatBtn.style.display = c && this._inMatch() ? "" : "none";
+  },
+
   _inMatch() {
     const sb = document.getElementById("screen-board");
     return !!sb && sb.classList.contains("screen--active");
@@ -580,6 +594,7 @@ const SettingsMenu = {
     this._ensurePopup();
     this.syncAccountTab();
     if (this._exitBtn) this._exitBtn.style.display = this._inMatch() ? "" : "none";
+    this._syncRetreat();
     this._syncPerfLock();
     SFX.click();
     this._overlay.classList.add("settings-overlay--visible");
@@ -694,5 +709,6 @@ document.addEventListener("gg:langchange", () => {
   SettingsMenu._panel = null;
   SettingsMenu._ensurePopup();
   if (SettingsMenu._exitBtn) SettingsMenu._exitBtn.style.display = SettingsMenu._inMatch() ? "" : "none";
+  SettingsMenu._syncRetreat();
   if (wasOpen) SettingsMenu._overlay.classList.add("settings-overlay--visible");
 });

@@ -260,7 +260,7 @@ const CampaignCraft = {
   applyToUnit(u, e) {
     const d = e && this.byCode(e.c); if (!d) return;
     if (d.kind === "pot") {
-      if (typeof Backpack !== "undefined" && Backpack.hasFreeSlot && Backpack.hasFreeSlot()) { Backpack.inventory.push({ uid: Backpack._nextUid++, itemId: "cpot", potId: d.id, lvl: e.l }); return "taken"; }
+      if (typeof Backpack !== "undefined" && Backpack.hasFreeSlot && Backpack.hasFreeSlot()) { Backpack.inventory.push({ uid: Backpack._nextUid++, itemId: "cpot", potId: d.id, lvl: e.l }); if (Backpack.pop) Backpack.pop(); return "taken"; }
       return "kept"; // sin hueco: se queda con la unidad para el siguiente nivel
     }
     const m = CRAFT_MAG(e.l);

@@ -13100,3 +13100,25 @@ body.perf-mode .amb-gl, body.perf-mode .amb-sky { animation: none; }
 /* Sin barra de scroll en la página: cada pantalla ya gestiona su propio scroll (las pantallas ocultas se desplazan 10px y,
    al ser el tablero "relative", alargaban la página y asomaba una barra a la derecha). */
 html, body { overflow: hidden; }
+
+/* POP de la mochila al entrar algo (squash & stretch de un solo disparo, anclado abajo como un
+   saco que se hincha). Sustituye al antiguo hinchazo --pulse; solo animation, sin transition. */
+.backpack-btn--pop {
+  transform-origin: 50% 90%;
+  animation: backpack-btn-pop 0.42s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes backpack-btn-pop {
+  0% { transform: scale(1, 1); }
+  22% { transform: scale(1.16, 0.84); }
+  48% { transform: scale(0.93, 1.12); }
+  72% { transform: scale(1.04, 0.97); }
+  100% { transform: scale(1, 1); }
+}
+
+/* ---------- Malvender (campaña, js/malvender.js) ---------- */
+.mv-ptsrow { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 14px; margin: -6px 0 2px; }
+.mv-pts .or-cost { position: static; transform: none; margin: 0; }
+.mv-pts .or-chip__in b { font-size: 1.25rem; }
+.mv-pts .or-chip__in b img { width: 26px; height: 26px; margin: -3px 0; }
+.backpack-slot--out { transition: transform 0.3s cubic-bezier(0.5, -0.4, 0.8, 0.4), opacity 0.3s; transform: scale(0.2) rotate(-14deg); opacity: 0; }
+.obelisk__menu-btn--off { opacity: 0.38 !important; filter: grayscale(1) !important; cursor: not-allowed; transform: scale(1) !important; }

@@ -68,6 +68,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     
     
     cc_joyeria: "Joyería", cc_joyeria_d: "Gemas y talismanes: lo único que da ventajas para siempre.", cc_up_j: "Más ranuras de talismán y joyas más potentes.", cc_h_hire: "RECLUTAR", cc_hire_d: "Desbloquea unidades de otras razas y contrátalas. Como máximo, 5 en tu plantilla. Fichar gnomos de lujo sale caro.", cc_hire: "Contratar", cc_unlock: "Desbloquear", cc_race_mushboom_forest: "Bosque de Setas", cc_race_colinas_rockntroll: "Colinas Rock'n'Troll", cc_race_equipo_enmurallado: "Equipo Enmurallado", cc_race_equipo_surcanubes: "Equipo Surcanubes",
+    cc_dismiss: "Despedir", cc_dis_t: "¿Despedir a {n}?", cc_dis_ok: "Se va con lo puesto y sin rencores (los suyos, al menos). No vuelve.", cc_dis_res: "Su objeto ({o}) pasa a la reserva.", cc_dis_lost: "La reserva está llena: su objeto ({o}) se perderá para siempre. ¿Seguro?", cc_dis_go: "Despedir", cc_dis_no: "Cancelar",
     cc_unit_item: "OBJETO", cc_item_none: "Sin objeto equipado", cc_item_swap: "Cambiar por:", cc_item_empty: "Fabrica algo en la Forja, la Sastrería o la Alquimia y equípalo desde aquí.",
     
     cc_loot_mats: "Materiales", cc_roster_lost: "Tu plantilla se ha perdido con la caída.", cc_roster_kept: "Tu plantilla descansa en el campamento.",
@@ -95,6 +96,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     
     
     
+    cc_dismiss: "Dismiss", cc_dis_t: "Dismiss {n}?", cc_dis_ok: "They leave with the clothes on their back and no hard feelings (theirs, at least). They won't be back.", cc_dis_res: "Their item ({o}) goes to the reserve.", cc_dis_lost: "The reserve is full: their item ({o}) will be lost forever. Are you sure?", cc_dis_go: "Dismiss", cc_dis_no: "Cancel",
     cc_unit_item: "ITEM", cc_item_none: "No item equipped", cc_item_swap: "Swap for:", cc_item_empty: "Craft something at the Forge, Tailor or Alchemy and equip it from here.",
     cc_joyeria: "Jewelry", cc_joyeria_d: "Gems and talismans: the only thing that gives perks forever.", cc_up_j: "More talisman slots and stronger jewels.", cc_h_hire: "RECRUIT", cc_hire_d: "Unlock units from other races and hire them. 5 in your roster at most. Luxury gnomes are not cheap.", cc_hire: "Hire", cc_unlock: "Unlock", cc_race_mushboom_forest: "Mushboom Forest", cc_race_colinas_rockntroll: "Rock'n'Troll Hills", cc_race_equipo_enmurallado: "Walled Team", cc_race_equipo_surcanubes: "Skyclouds Team",
     cc_loot_mats: "Materials", cc_roster_lost: "Your roster was lost with the fall.", cc_roster_kept: "Your roster rests at the camp.",
@@ -224,7 +226,7 @@ const CampaignCamp = {
     const mats = r.mats || {};
     CAMPAIGN_MATS.forEach((k) => {
       const n = mats[k] || 0;
-      got[k] = kind === "fallen" ? Math.floor(n * saveR) : kind === "timeout" ? Math.floor(n * 0.1 * lvP) : n;
+      got[k] = kind === "retreat" ? Math.floor(n * CAMPAIGN_RETREAT_KEEP) : kind === "fallen" ? Math.floor(n * saveR) : kind === "timeout" ? Math.floor(n * 0.1 * lvP) : n;
     });
     if (kind === "boss" && !r.depleted) { const b = this.roll("boss"); Object.keys(b).forEach((k) => { if (CAMPAIGN_MATS.includes(k)) got[k] = (got[k] || 0) + b[k]; else if (CAMPAIGN_RES.includes(k)) got[k] = (got[k] || 0); }); }
     if (r.depleted) CAMPAIGN_MATS.forEach((k) => { got[k] = 0; });
@@ -238,7 +240,7 @@ const CampaignCamp = {
     if (kind === "fallen" || kind === "timeout") { this._saveRoster([]); r.rosterLost = true; return; }
     const out = [];
     const brought = r.brought || 0;
-    const stay = (r.stay || []);
+    const stay = (r.squad ? r.squad.filter((d) => !d.spawned).map((d) => ({ t: d.t, hurt: d.hurt, xp: d.xp, st: d.st, xh: d.xh, item: d.item || null })) : (r.stay || []));
     if (typeof CampaignCraft !== "undefined") CampaignCraft.returnPotions(); // las pociones que no bebiste vuelven a la reserva
     Units.list.filter((u) => u.team === "player" && u.hp > 0 && !u.gnome).forEach((u) => {
       const xs = u.xpStats || {}, max = this._maxHp(u.typeId, u.xpHp) + (u.gearHp || 0);
@@ -258,26 +260,51 @@ const CampaignCamp = {
     const list = this.roster(), adj = Obelisks._adjacentFreeTiles(ob);
     const r = Campaign.run;
     const n = Math.min(list.length, Math.max(1, Campaign.popLimit()), adj.length);
-    r.stay = list.slice(n);
+    // La plantilla del capítulo: quien sale ya desplegado y quien se queda en el campamento (se puede reclutar en el obelisco). Más abajo
+    // `spawned` marca a quien ya estuvo en el tablero (si cae, solo se recupera pagando en el obelisco).
+    r.squad = list.map((d) => Object.assign({}, d, { spawned: false }));
     const spawned = []; CampaignCraft._squad = [];
     for (let i = 0; i < n; i++) {
-      const sp = adj.splice(Math.floor(Math.random() * adj.length), 1)[0], d = list[i];
-      const u = Units.spawnUnit({ typeId: d.t, row: sp.row, col: sp.col, team: "player" });
-      if (!u) continue;
-      spawned.push(u);
-      if (u.xpStats) {
-        ["aguante", "movimiento", "fuerza", "agilidad", "percepcion"].forEach((k, j) => { u.xpStats[k] = d.st[j]; });
-        u.xp = d.xp; u.lvl = this.unitLvl(d); u.xpHp = d.xh;
-        if (typeof UnitXP !== "undefined" && UnitXP._paint) UnitXP._paint(u);
-      }
-      u.maxHp += d.xh; u.hp = Math.max(1, u.maxHp - d.hurt);
-      if (d.item) { const res = CampaignCraft.applyToUnit(u, d.item); if (res === "kept") u._potKept = d.item; }
-      if (Units.updateHpBar) Units.updateHpBar(u);
-      if (typeof Fog !== "undefined" && Fog.revealForUnit) Fog.revealForUnit(u);
+      const sp = adj.splice(Math.floor(Math.random() * adj.length), 1)[0];
+      const u = this._spawnOne(r.squad[i], i, sp.row, sp.col, false);
+      if (u) spawned.push(u);
     }
     CampaignCraft.applySquad(spawned);
     r.brought = n;
     return n;
+  },
+  // Pone en el tablero a una unidad de la plantilla (la vida y la experiencia que traía; si es una revivida, con la vida llena y sin objeto).
+  _spawnOne(d, ix, row, col, revive) {
+    const u = Units.spawnUnit({ typeId: d.t, row, col, team: "player" });
+    if (!u) return null;
+    u.rosterIx = ix; d.spawned = true;
+    if (u.xpStats) {
+      ["aguante", "movimiento", "fuerza", "agilidad", "percepcion"].forEach((k, j) => { u.xpStats[k] = d.st[j]; });
+      u.xp = d.xp; u.lvl = this.unitLvl(d); u.xpHp = d.xh;
+      if (typeof UnitXP !== "undefined" && UnitXP._paint) UnitXP._paint(u);
+    }
+    u.maxHp += d.xh; u.hp = revive ? u.maxHp : Math.max(1, u.maxHp - d.hurt);
+    if (d.item && !revive) { const res = CampaignCraft.applyToUnit(u, d.item); if (res === "kept") u._potKept = d.item; }
+    d.item = null;
+    if (Units.updateHpBar) Units.updateHpBar(u);
+    if (typeof Fog !== "undefined" && Fog.revealForUnit) Fog.revealForUnit(u);
+    return u;
+  },
+  // Obelisco (reclutar en partida): solo se ofrecen las unidades de TU plantilla que no están en el tablero (revivirlas cuesta su precio normal).
+  recruitOptions() {
+    const r = Campaign.run; if (!r || !r.squad) return null;
+    const alive = Units.list.filter((u) => u.team === "player" && !u.gnome && u.hp > 0), live = new Set(alive.map((u) => u.rosterIx));
+    const opts = [];
+    r.squad.forEach((d, i) => { if (!live.has(i)) opts.push({ id: "r" + i, typeId: d.t, price: Units.recruitPriceFor(d.t), entry: i, revive: d.spawned }); });
+    return opts;
+  },
+  // Coloca la unidad elegida en el obelisco (devuelve la unidad).
+  spawnOption(opt, row, col) {
+    const r = Campaign.run; if (!r || !r.squad || !opt) return null;
+    const ix = opt.entry, d = r.squad[ix];
+    if (!d) return null;
+    const u = this._spawnOne(d, ix, row, col, !!d.spawned);
+    CampaignCraft._squad = []; return u;
   },
   // El jugador sale: asigna las pociones que llevan las unidades de la plantilla (las gasta del stock al asignarlas).
 
@@ -570,6 +597,29 @@ const CampaignCamp = {
   _unlCost(t) { const p = Units.recruitPriceFor(t); return { roca: p * 4, metal: p * 2, colmillo: p + 1, seda: Math.ceil(p / 2) }; },
   _hireCost(t) { const p = Units.recruitPriceFor(t); return { madera: p * 6, metal: p * 2, colmillo: p, lana: p * 2 }; },
   unlock(t) { if (this._isUnl(t) || !this._paid(this._unlCost(t))) return; const i = this._allTypes().indexOf(t); this._up().unl = this._unl() + Math.pow(2, i); this._done("buy"); },
+  // Despedir: la unidad se va y su objeto pasa a la reserva; si no cabe, se avisa de que se perderá.
+  askDismiss(i) {
+    const list = this.campUnits(), r = list[i]; if (!r || r.virtual) return;
+    const t = (k, v) => this.t(k, v), C = CampaignCraft, d = r.item && C.byCode(r.item.c), fits = !d || C.reserve().length < C.reserveMax();
+    document.querySelectorAll(".cc-modal").forEach((e) => e.remove());
+    const msg = !d ? t("cc_dis_ok") : fits ? t("cc_dis_ok") + " " + t("cc_dis_res", { o: C.name(d) }) : t("cc_dis_lost", { o: C.name(d) });
+    const m = document.createElement("div"); m.className = "cc-modal";
+    m.innerHTML = `<div class="cc-modal__box"><h4 class="cc-h"><i class="ph-fill ${fits ? "ph-sign-out" : "ph-warning"}"></i> ${t("cc_dis_t", { n: UNIT_TYPES[r.t].name })}</h4><p class="cc-note">${msg}</p>`
+      + (d ? `<div class="cc-modal__new">${C.ic(d)}<span>${C.name(d)} · ${t("cr_lvl", { n: r.item.l })}</span></div>` : "")
+      + `<div class="cc-modal__btns"><button type="button" class="camp-up__buy" data-go="1"><i class="ph-fill ph-sign-out"></i> ${t("cc_dis_go")}</button><button type="button" class="camp-up__buy" data-go="0"><i class="ph-fill ph-x"></i> ${t("cc_dis_no")}</button></div></div>`;
+    document.body.appendChild(m);
+    const fin = (go) => { m.remove(); if (typeof SFX !== "undefined" && SFX.click) SFX.click(); if (go) this.dismiss(i); };
+    m.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); fin(b.dataset.go === "1"); }));
+    m.addEventListener("click", (ev) => { if (ev.target === m) fin(false); });
+  },
+  dismiss(i) {
+    const list = this.campUnits(), r = list[i]; if (!r || r.virtual) return;
+    const C = CampaignCraft;
+    if (r.item) { const res = C.reserve(); if (res.length < C.reserveMax()) { res.push(r.item); C._saveReserve(res); } }
+    list.splice(i, 1); this._saveRoster(list);
+    this.sel = null; if (this._sc) { this._sc.classList.remove("cc-open"); const p = this._sc.querySelector("#cc-panel"); if (p) p.classList.remove("cc-panel--on"); }
+    this._done("dropFail");
+  },
   hire(t) {
     if (!this._isUnl(t) || this.campUnits().length >= this.rosterMax() || !this._paid(this._hireCost(t))) return;
     const list = this.campUnits(); list.forEach((r) => delete r.virtual); list.push({ t, hurt: 0, xp: 0, st: [0, 0, 0, 0, 0], xh: 0, item: null });
@@ -643,7 +693,7 @@ const CampaignCamp = {
     const picks = res.map((e, k) => { const d = C.byCode(e.c); return `<button type="button" class="cc-pk" data-cr-equip="${k}">${C.ic(d)}<span>${C.name(d)} · ${t("cr_lvl", { n: e.l })}</span></button>`; });
     const pick = picks.length ? `<p class="cc-note">${r.item ? t("cc_item_swap") : t("cc_unit_pick")}</p><div class="cc-picks">${picks.join("")}</div>` : (r.item ? "" : `<p class="cc-note">${t("cc_item_empty")}</p>`);
     const pot = cur + pick;
-    const body = (r.virtual ? `<p class="cc-note">${t("cc_recruit_d")}</p>` : "") + `<div class="cc-stats">${stats}</div>${xp}${heal}<h4 class="cc-h"><i class="ph-fill ph-backpack"></i> ${t("cc_unit_item")}</h4>${pot}`;
+    const body = (r.virtual ? `<p class="cc-note">${t("cc_recruit_d")}</p>` : "") + `<div class="cc-stats">${stats}</div>${xp}${heal}<h4 class="cc-h"><i class="ph-fill ph-backpack"></i> ${t("cc_unit_item")}</h4>${pot}` + (r.virtual ? "" : `<div class="cc-dismiss">${this._btn(`<i class="ph-fill ph-sign-out"></i> ${t("cc_dismiss")}`, `data-cc-dismiss="${i}"`, false)}</div>`);
     return this._head("", type.spriteUrl, type.name, `<p class="cc-sub">${t("cc_unit")} · <b class="cc-lvb cc-lvb--in">${t("cc_lv", { n: lvl + 1 })}</b> · ${hp}/${max}</p>`) + this._sw() + `<div class="cc-body" id="cc-body">${body}</div>`;
   },
   _bindPanel(p) {
@@ -659,6 +709,7 @@ const CampaignCamp = {
     on("[data-cr-equip]", (b) => CampaignCraft.equip(+this.sel.slice(1), +b.dataset.crEquip));
     on("[data-cr-unequip]", () => CampaignCraft.unequip(+this.sel.slice(1)));
     on("[data-cc-hire]", (b) => this.hire(b.dataset.ccHire));
+    on("[data-cc-dismiss]", (b) => this.askDismiss(+b.dataset.ccDismiss));
     on("[data-cc-unl]", (b) => this.unlock(b.dataset.ccUnl));
     on("[data-cc-heal]", (b) => this.heal(+b.dataset.ccHeal));
     if (typeof CampaignGear !== "undefined") {
