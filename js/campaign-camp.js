@@ -275,6 +275,8 @@ const CampaignCamp = {
   },
   // Pone en el tablero a una unidad de la plantilla (la vida y la experiencia que traía; si es una revivida, con la vida llena y sin objeto).
   _spawnOne(d, ix, row, col, revive) {
+    // Revivir en el obelisco: vuelve como una unidad nueva (nivel 1, sin experiencia ni objeto equipado).
+    if (revive) { d.st = [0, 0, 0, 0, 0]; d.xp = 0; d.xh = 0; d.hurt = 0; d.item = null; }
     const u = Units.spawnUnit({ typeId: d.t, row, col, team: "player" });
     if (!u) return null;
     u.rosterIx = ix; d.spawned = true;

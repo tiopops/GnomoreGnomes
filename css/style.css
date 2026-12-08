@@ -13122,3 +13122,7 @@ html, body { overflow: hidden; }
 .mv-pts .or-chip__in b img { width: 26px; height: 26px; margin: -3px 0; }
 .backpack-slot--out { transition: transform 0.3s cubic-bezier(0.5, -0.4, 0.8, 0.4), opacity 0.3s; transform: scale(0.2) rotate(-14deg); opacity: 0; }
 .obelisk__menu-btn--off { opacity: 0.38 !important; filter: grayscale(1) !important; cursor: not-allowed; transform: scale(1) !important; }
+
+/* El menú del Obelisco (y el del tótem propio) nunca queda bajo la niebla: al seleccionarlo, todo el elemento
+   sube por encima del lienzo superior de niebla (2000), por debajo de los marcadores (5000). */
+.obelisk--selected, .village--selected { z-index: 3500 !important; }

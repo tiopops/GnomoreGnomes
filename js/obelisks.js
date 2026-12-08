@@ -1491,7 +1491,7 @@ const Obelisks = {
           : "") +
         `</div>`;
     } else {
-      this._descEl.textContent = this._recOpts ? "Todos tus gnomos siguen en pie. De momento." : "";
+      this._descEl.textContent = this._recOpts ? "Todas tus unidades siguen en pie. De momento." : "";
     }
 
     if (this._recruitBtnEl) {

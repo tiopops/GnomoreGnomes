@@ -12,10 +12,12 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001719";
+const GG_VERSION = "v.001721";
 
 const GG_CHANGELOG = [
-  { v: "v.001719", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+  { v: "v.001721", date: "07/12/2026", title: "Campamento: fabricar, gemas y reserva", items: [
+      "Los menús del Obelisco (y del tótem propio) ya no quedan nunca bajo la niebla",
+      "Campaña: una unidad revivida en el obelisco vuelve como nueva (nivel 1, sin experiencia ni objeto equipado); y el aviso de Reclutar habla de «unidades», no de «gnomos»",
       "Campaña: nuevo icono Malvender en el menú del Obelisco (solo en campaña): vende objetos y pociones de la mochila por puntos de gloria, con confirmación, POP del contador y sonido",
       "Campaña: Retirarse en Ajustes: te vas del capítulo con la mitad del botín (recursos, materiales y puntos) y con tu plantilla viva",
       "Campaña: si te quedas sin gnomos, sin puntos para revivir a nadie y sin nada que malvender, el obelisco te da un ingreso de consuelo de +1 punto por turno (en vez de perder la partida); sale en el desglose de Puntos de Gloria. Sustituye a la recluta de emergencia",
