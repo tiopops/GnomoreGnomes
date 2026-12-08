@@ -855,8 +855,8 @@
 .unit-say__in::after { inset: 3px; background: #3b2f48; }
 .unit-say__nm { position: absolute; top: -13px; left: 12px; isolation: isolate; padding: 2px 12px; color: #1a1a1a; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: .72rem; transform: rotate(-3deg); }
 .unit-say__nm::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #ffcf3f; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
-.unit-say__tail { position: absolute; left: 50%; bottom: -13px; width: 26px; height: 16px; margin-left: -13px; background: #ffcf3f; clip-path: polygon(0 0, 100% 0, 58% 100%); }
-.unit-say__tail::after { content: ""; position: absolute; left: 3px; top: 0; right: 3px; bottom: 3px; background: #3b2f48; clip-path: polygon(0 0, 100% 0, 56% 100%); }
+.unit-say__tail { position: absolute; left: 50%; bottom: -13px; width: 26px; height: 19px; margin-left: -13px; background: #ffcf3f; clip-path: polygon(0 6px, 100% 6px, 58% 100%); }
+.unit-say__tail::after { content: ""; position: absolute; left: 3px; top: 0; right: 3px; bottom: 3px; background: #3b2f48; clip-path: polygon(0 0, 100% 0, 100% 7px, 56% 100%, 0 7px); }
 .unit-say--pop { animation: usPop .45s cubic-bezier(.34, 1.7, .64, 1) both; transform-origin: 50% 100%; }
 @keyframes usPop { 0% { transform: translate(-50%, -100%) scale(.35, .2); } 60% { transform: translate(-50%, -100%) scale(1.07, .94); } 100% { transform: translate(-50%, -100%) scale(1); } }
 .unit-say--out { opacity: 0; transition: opacity .25s; }

@@ -12,10 +12,13 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001726";
+const GG_VERSION = "v.001729";
 
 const GG_CHANGELOG = [
-  { v: "v.001726", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
+  { v: "v.001729", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
+      "Malvender: ahora se puede vender TODO lo de la mochila: objetos y pociones, cartas del Oráculo, reliquias, materiales de campaña y recursos del nivel (estos de uno en uno, con su cantidad en la casilla), cada uno con su descripción del tendero",
+      "Globo de las unidades: el pico ya no queda cortado por la línea amarilla del borde; se funde con el interior del texto",
+      "Campamento en móvil (vertical): el óvalo grande del suelo vuelve a ser apaisado (más ancho que alto), aunque el marco de la interfaz recorte sus lados",
       "Campaña: la ventana de Retirarse (y otras confirmaciones pequeñas) ya no se ve alargada en vertical en escritorio; el texto usa todo el ancho del panel",
       "Móvil: el campamento ya no se apelotona: sprites, placas de nombre, avisos y recursos un poco más pequeños y mejor repartidos, y el círculo grande del suelo no se achata contra el marco de la escena (también en apaisado)",
       "Campaña: los capítulos 2, 3 y 4 empiezan con Nizak contando un trozo de la historia (los gritos del bosque) y una unidad comentándolo en un globo; tras la primera vez se puede saltar. Los textos se editan en debug/editar-dialogos-nizak.html",
