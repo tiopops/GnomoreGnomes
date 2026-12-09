@@ -850,13 +850,12 @@
 /* Globo de una unidad que comenta lo que dice Nizak (js/campaign-story.js): mismo marco que la burbuja de Nizak, más pequeño y con rabillo hacia la unidad */
 .unit-say { position: fixed; z-index: 98950; width: min(300px, 70vw); transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.55)); }
 .unit-say__in { position: relative; isolation: isolate; padding: 16px 18px 18px; color: #f4f2f8; font-weight: 700; font-size: clamp(.9rem, 2.2vw, 1rem); line-height: 1.3; }
-.unit-say__in::before, .unit-say__in::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(2% 0, 100% 4%, 98% 100%, 0 95%); }
-.unit-say__in::before { inset: 0; background: #ffcf3f; }
-.unit-say__in::after { inset: 3px; background: #3b2f48; }
+.unit-say__in::before, .unit-say__in::after { content: ""; position: absolute; z-index: -1; }
+/* El pico forma parte del MISMO polígono que el bocadillo (borde amarillo y relleno), así no hay costura entre ambos */
+.unit-say__in::before { inset: 0 0 -13px 0; background: #ffcf3f; clip-path: polygon(2% 0, 100% 4%, 98% calc(100% - 16px), calc(var(--tx, 50%) + 13px) calc(100% - 16px), calc(var(--tx, 50%) + 2px) 100%, calc(var(--tx, 50%) - 13px) calc(100% - 16px), 0 calc(100% - 21px)); }
+.unit-say__in::after { inset: 3px 3px -10px 3px; background: #3b2f48; clip-path: polygon(2% 0, 100% 4%, 98% calc(100% - 13px), calc(var(--tx, 50%) + 10px) calc(100% - 13px), calc(var(--tx, 50%) + 2px) calc(100% - 4px), calc(var(--tx, 50%) - 10px) calc(100% - 13px), 0 calc(100% - 18px)); }
 .unit-say__nm { position: absolute; top: -13px; left: 12px; isolation: isolate; padding: 2px 12px; color: #1a1a1a; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: .72rem; transform: rotate(-3deg); }
 .unit-say__nm::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #ffcf3f; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
-.unit-say__tail { position: absolute; left: 50%; bottom: -13px; width: 26px; height: 19px; margin-left: -13px; background: #ffcf3f; clip-path: polygon(0 6px, 100% 6px, 58% 100%); }
-.unit-say__tail::after { content: ""; position: absolute; left: 3px; top: 0; right: 3px; bottom: 3px; background: #3b2f48; clip-path: polygon(0 0, 100% 0, 100% 7px, 56% 100%, 0 7px); }
 .unit-say--pop { animation: usPop .45s cubic-bezier(.34, 1.7, .64, 1) both; transform-origin: 50% 100%; }
 @keyframes usPop { 0% { transform: translate(-50%, -100%) scale(.35, .2); } 60% { transform: translate(-50%, -100%) scale(1.07, .94); } 100% { transform: translate(-50%, -100%) scale(1); } }
 .unit-say--out { opacity: 0; transition: opacity .25s; }

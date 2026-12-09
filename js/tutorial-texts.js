@@ -885,26 +885,26 @@ const TUTORIAL_TEXTS = {
  ],
  "story3": [
   {
-   "say": "Por las noches se oyen gritos desde lo hondo del bosque. Gritos de los que no piden ayuda, sino el finiquito.",
-   "unit": "Yo no oigo nada. Es mi pulso. En las orejas. Muy fuerte.",
+   "say": "Por la noche se oyen gritos desde lo más profundo del bosque, justo del sitio del que surgieron los gnomos.",
+   "unit": "Justo del sitio del que no tengo ningún interés en investigar...",
    "button": "Continuar",
    "mood": "grunon",
    "en": {
-    "say": "Every night there are screams from deep in the forest. The kind that don't ask for help, but for severance pay.",
-    "unit": "I don't hear a thing. That's my pulse. In my ears. Very loud.",
+    "say": "At night there are screams from deep in the forest, right from the place the gnomes came from.",
+    "unit": "Right from the place I have zero interest in investigating...",
     "button": "Continue"
    }
   }
  ],
  "story4": [
   {
-   "say": "Los gritos ya suenan más cerca y los árboles más apretados. Lo que sea que grite ahí abajo no sufre: avisa.",
-   "unit": "Si en cinco minutos nadie dice nada, yo me quedo en el obelisco. Por voto de calidad.",
+   "say": "Los gritos ya suenan más fuertes. Lo que sea que esté dando esos berridos tiene unas cuerdas vocales de gama alta.",
+   "unit": "Si en cinco minutos no he regresado al obelisco, llamar a los guardabosques.",
    "button": "Continuar",
    "mood": "grunon",
    "en": {
-    "say": "The screams sound closer now and the trees feel tighter. Whatever is screaming down there isn't suffering: it's warning us.",
-    "unit": "If nobody says anything in five minutes, I'm staying at the obelisk. Casting vote.",
+    "say": "The screams are getting louder. Whatever is bellowing like that has top-of-the-line vocal cords.",
+    "unit": "If I'm not back at the obelisk in five minutes, call the park rangers.",
     "button": "Continue"
    }
   }

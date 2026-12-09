@@ -12,10 +12,13 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001730";
+const GG_VERSION = "v.001731";
 
 const GG_CHANGELOG = [
-  { v: "v.001730", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
+  { v: "v.001731", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
+      "Cuenta de pruebas: también entra al jefe del primer mundo (el Gnomogro) sin necesitar las hadas; el candado del mapa desaparece",
+      "Globo de las unidades: el pico y el bocadillo son ahora una sola pieza (sin costura amarilla) y el pico sigue a la unidad",
+      "Introducciones de los capítulos 3 y 4: nuevos textos de Nizak y de la unidad (los gritos del bosque, justo de donde surgieron los gnomos)",
       "Cuenta de pruebas: el perfil del desarrollador tiene toda la campaña desbloqueada (jefe incluido) y recursos, materiales, gemas y puntos infinitos en el modo campaña",
       "Malvender: ahora se puede vender TODO lo de la mochila: objetos y pociones, cartas del Oráculo, reliquias, materiales de campaña y recursos del nivel (estos de uno en uno, con su cantidad en la casilla), cada uno con su descripción del tendero",
       "Globo de las unidades: el pico ya no queda cortado por la línea amarilla del borde; se funde con el interior del texto",

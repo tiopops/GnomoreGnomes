@@ -63,7 +63,7 @@ const CampaignStory = {
         const r = speaker.el.getBoundingClientRect(), w = say.offsetWidth, m = 8;
         const x = Math.max(w / 2 + m, Math.min(window.innerWidth - w / 2 - m, r.left + r.width / 2));
         say.style.left = x + "px"; say.style.top = Math.max(say.offsetHeight + m + 14, r.top + r.height * .12) + "px";
-        const tail = say.querySelector(".unit-say__tail"); if (tail) tail.style.left = Math.max(18, Math.min(w - 18, w / 2 + (r.left + r.width / 2 - x))) + "px";
+        say.style.setProperty("--tx", Math.max(22, Math.min(w - 22, w / 2 + (r.left + r.width / 2 - x))) + "px"); // posición del pico
       };
       const hideSay = () => { clearTimeout(sayT); if (say) { const e = say; say = null; e.classList.add("unit-say--out"); setTimeout(() => e.remove(), 260); } };
       const showSay = (txt) => {
@@ -71,7 +71,7 @@ const CampaignStory = {
         const nm = (typeof UNIT_TYPES !== "undefined" && UNIT_TYPES[speaker.typeId] && UNIT_TYPES[speaker.typeId].name) || "";
         say = document.createElement("div");
         say.className = "unit-say unit-say--pop";
-        say.innerHTML = `<div class="unit-say__in"><span class="unit-say__nm">${nm}</span>${tr(txt)}</div><i class="unit-say__tail"></i>`;
+        say.innerHTML = `<div class="unit-say__in"><span class="unit-say__nm">${nm}</span>${tr(txt)}</div>`;
         document.body.appendChild(say);
         place();
         sfx("talk");

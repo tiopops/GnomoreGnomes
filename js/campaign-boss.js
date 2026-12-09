@@ -19,8 +19,8 @@
    gradualmente como en partida rápida". */
 
 const CAMPAIGN_BOSS = {
-  // Capítulos cuya Hada hace falta: las 4 (estrellas turquesas = las 3 estrellas + el hada rescatada). Se añade un
-  // número aquí si algún día hay más niveles antes del jefe.
+  // Capítulos cuya Hada hace falta (estrellas turquesas = las 3 estrellas + el hada rescatada). Se añade un número
+  // aquí si algún día hay más niveles antes del jefe.
   needs: [1, 2, 3, 4],
   // Turnos: el GnomOgro tarda unos 12 en llegar andando (una casilla por turno) y hacen falta otros ~14 para
   // desgastarlo con tótems, golpes y gnomos. Las mejoras de turnos de la Campaña se suman a esto.
@@ -37,7 +37,7 @@ const CAMPAIGN_BOSS = {
 
 (function registerBossStrings() {
   const es = {
-    cmp_boss_lock: "El GnomOgro está hambriento, le encantan las hadas para desayunar y tú tienes tres. Para plantarle cara necesitas las 4 hadas, una por cada nivel anterior: estrellas turquesas en los 4 niveles.",
+    cmp_boss_lock: "El GnomOgro odia a las hadas, y a ti te van a ver pasar con una a cuestas. Para plantarle cara necesitas el hada de CADA nivel anterior: estrellas turquesas en todos.",
     cmp_boss_open: "Candado fuera. El GnomOgro te espera con el estómago vacío y las hadas en el menú.",
     cmp_boss_t_hp: "VIDA", cmp_boss_t_fairy: "HADAS", cmp_boss_t_f1: "HADA",
     cmp_boss_skip: "Saltar historia",
@@ -48,7 +48,7 @@ const CAMPAIGN_BOSS = {
     cmp_res_boss_again: "Ya lo habías derrotado: esta vez solo la gloria. Y la gloria no se come.",
   };
   const en = {
-    cmp_boss_lock: "The GnomOgre is starving, he loves fairies for breakfast and you've got three. To face him you need all 4 fairies, one from each previous level: turquoise stars on all 4 levels.",
+    cmp_boss_lock: "The GnomOgre hates fairies, and you'll be walking in with one on your back. To face him you need the fairy from EVERY previous level: turquoise stars on all of them.",
     cmp_boss_open: "Padlock gone. The GnomOgre is waiting with an empty stomach and fairies on the menu.",
     cmp_boss_t_hp: "HEALTH", cmp_boss_t_fairy: "FAIRIES", cmp_boss_t_f1: "FAIRY",
     cmp_boss_skip: "Skip story",
@@ -75,7 +75,7 @@ const CampaignBoss = {
 
   // ---------- Desbloqueo y candado del mapa ----------
   missing() { return CAMPAIGN_BOSS.needs.filter((n) => !Campaign.perfect(n)); },
-  ready() { return this.missing().length === 0; },
+  ready() { return Campaign.tester() || this.missing().length === 0; }, // la cuenta de pruebas entra siempre
 
   // Una ficha por nivel necesario: turquesa (con estrella) si ya tienes su hada, apagada (con candado) si no.
   reqHtml() {
@@ -88,7 +88,7 @@ const CampaignBoss = {
 
   // El candado sobre la isla del jefe: se ve hasta que se abre por primera vez.
   lockHtml() {
-    if (!Campaign.s || Campaign.s.done.l5) return "";
+    if (!Campaign.s || Campaign.s.done.l5 || Campaign.tester()) return "";
     const L = CAMPAIGN_BOSS.lock;
     const img = (cls, src, icon) => `<img class="cmp-lock__img ${cls}" src="${src}" alt="" draggable="false" onerror="CampaignBoss._lockFallback(this,'${icon}')">`;
     return `<span class="cmp-lock"><span class="cmp-lock__in">${img("cmp-lock__img--closed", L.closed, "ph-lock-simple")}${img("cmp-lock__img--open", L.open, "ph-lock-simple-open")}</span></span>`;
@@ -106,7 +106,7 @@ const CampaignBoss = {
   // Cuando por fin tienes todas las hadas: el candado rebota, se abre y se desvanece (una sola vez).
   maybeUnlock(tries = 0) {
     const s = Campaign.s;
-    if (!s || s.done.l5 || !this.ready() || this._unlocking || tries > 60) return;
+    if (!s || s.done.l5 || this.missing().length || Campaign.tester() || this._unlocking || tries > 60) return;
     const lock = document.querySelector(".cmp-isle--boss .cmp-lock");
     const screen = document.getElementById("screen-campaign");
     if (!lock || lock.offsetParent === null || !screen || !screen.classList.contains("screen--active") || Campaign.tab === "up") {
