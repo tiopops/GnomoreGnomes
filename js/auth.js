@@ -23,6 +23,15 @@ const Account = {
   _body: null,
   _mode: "login", // "login" | "register" | "reset"
   _user: null,
+  // Cuenta de pruebas del desarrollador (Gmail ignora puntos y +etiquetas): desbloquea toda la campaña y da recursos infinitos (ver Campaign.tester).
+  TESTER_MAIL: "jesuslor85@gmail.com",
+  isTester() {
+    const m = this._user && this._user.email ? String(this._user.email).toLowerCase().trim() : "";
+    const [loc, dom] = m.split("@");
+    if (!loc || !dom) return false;
+    const norm = (dom === "gmail.com" || dom === "googlemail.com") ? loc.split("+")[0].replace(/\./g, "") + "@gmail.com" : m;
+    return norm === this.TESTER_MAIL;
+  },
   _profile: null,
   _auth: null,
   _db: null,

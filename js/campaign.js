@@ -236,7 +236,18 @@ const Campaign = {
     return !!(s && (s.gnomes > 0 || s.pts > 0 || s.earnedRes > 0 || s.seenTut || Object.keys(s.done).length || Object.keys(s.up).length || CAMPAIGN_RES.some((k) => s.res[k] > 0)));
   },
   // Herramienta de pruebas: abrir el juego con ?recursos99 sube a 99 (como mínimo) todos los recursos, materiales y puntos.
+  // Cuenta de pruebas (Account.isTester): todos los capítulos abiertos (jefe incluido) y recursos, materiales, gemas y puntos infinitos.
+  tester() { return typeof Account !== "undefined" && !!Account.isTester && Account.isTester(); },
+  _testerTop() {
+    if (!this.s || !this.tester()) return;
+    const BIG = 99999;
+    CAMPAIGN_RES.forEach((k) => { this.s.res[k] = BIG; });
+    CAMPAIGN_MATS.forEach((k) => { this.s.up["m_" + k] = 999; }); // 999 = tope de lo que guarda la base de datos
+    this.s.pts = BIG;
+    if (typeof CampaignCraft !== "undefined") this._gems().forEach((g) => { const d = 99 - CampaignCraft.gem(g); if (d > 0) CampaignCraft.addGem(g, d); });
+  },
   _cheat99() {
+    this._testerTop();
     if (!/(?:^|[?&])recursos99(?:=|&|$)/.test(location.search) || !this.s) return;
     CAMPAIGN_RES.forEach((k) => { this.s.res[k] = Math.max(99, this.s.res[k] || 0); });
     CAMPAIGN_MATS.forEach((k) => { this.s.up["m_" + k] = Math.max(99, this.s.up["m_" + k] || 0); });
@@ -336,6 +347,7 @@ const Campaign = {
   _starsHtml(n, cls) { return `<span class="camp-stars ${cls || ""}${this.perfect(n) ? " camp-stars--fairy" : ""}">${this.starFlags(n).map((on) => `<i class="ph-fill ph-star camp-star${on ? " camp-star--on" : ""}"></i>`).join("")}</span>`; },
   remaining(n) { const ch = this.ch(n); return ch ? Math.max(0, campaignChapterGnomes(ch) - ((this.s.got && this.s.got[n]) || 0)) : 0; },
   pay(cost) {
+    if (this.tester()) { this._testerTop(); return; } // cuenta de pruebas: nada se gasta
     CAMPAIGN_RES.forEach((r) => { this.s.res[r] -= cost[r] || 0; });
     CAMPAIGN_MATS.forEach((r) => { if (cost[r]) { this.s.up["m_" + r] = Math.max(0, (this.s.up["m_" + r] || 0) - cost[r]); if (!this.s.up["m_" + r]) delete this.s.up["m_" + r]; } });
     this._gems().forEach((g) => { if (cost[g]) CampaignCraft.addGem(g, -cost[g]); });
@@ -344,7 +356,7 @@ const Campaign = {
   totalRes() { return CAMPAIGN_RES.reduce((a, r) => a + (this.s.res[r] || 0), 0); },
 
   unlocked(n) {
-    if (n === 1) return true;
+    if (n === 1 || this.tester()) return true;
     const c = this.ch(n);
     if (c && c.boss) return CampaignBoss.ready(); // el jefe se abre con el Hada de todos los niveles anteriores
     return !!(this.s.done[n - 1] && this.s.gnomes >= c.req.gnomes && this.s.earnedRes >= c.req.res);
