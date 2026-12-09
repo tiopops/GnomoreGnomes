@@ -72,6 +72,7 @@ const GNOMOGRO_MAX_HP = 30;
 const GNOMOGRO_ATTACK = 10; // daño real de su golpe (unidades y Obelisco)
 const GNOMOGRO_PERCEPTION_RADIUS = 1;
 const GNOMOGRO_ATTACK_RANGE = 1;
+const GNOMOGRO_BOSS_OBELISK_DMG = 3; // jefe de la Campaña: lo que quita a un Obelisco por golpe
 
 const GNOMOGRO_SPRITES = {
   idle: "assets/gnomogro/gnomo_ogro.png", // sprite base (las poses de ataque solo se usan al atacar)
@@ -420,10 +421,12 @@ const GnomOgro = {
       if (target.hp <= 0) dead.push(target);
     });
     const hitObelisks = [];
+    const oDmg = g.isCampaignBoss ? GNOMOGRO_BOSS_OBELISK_DMG : GNOMOGRO_ATTACK;
     obelisks.forEach((o) => {
-      o.hp = Math.max(0, o.hp - GNOMOGRO_ATTACK);
+      const odealt = Math.min(o.hp, oDmg);
+      o.hp = Math.max(0, o.hp - oDmg);
       Units.updateHpBar(o);
-      Units.spawnFloatingText(o, `-${GNOMOGRO_ATTACK}`, { className: "dmg-popup" });
+      Units.spawnFloatingText(o, `-${odealt}`, { className: "dmg-popup" });
       Units.playShake(o);
       if (o.hp <= 0) hitObelisks.push(o);
     });

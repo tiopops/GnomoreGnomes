@@ -22,7 +22,7 @@ const RELIC_TYPES = {
     iconUrl: "assets/iconos/reliquia_acariciagnomos.png",
     durability: 5,
     description:
-      "Un puño americano con pinchos dorados, para acariciar gnomos. Tus unidades hacen +1 de daño al pegarles (cada puño suma otro +1).",
+      "Un puño americano con pinchos dorados, para acariciar gnomos. Tus unidades hacen +1 de daño al pegarles (cada puño suma otro +1). En la Campaña, cada golpe carga +2 en vez de +1.",
   },
   ferognomas: {
     name: "FeroGnomas",

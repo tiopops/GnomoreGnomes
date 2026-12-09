@@ -287,10 +287,10 @@ const CampaignCamp = {
     this.addTombs((r.squad || []).map((d, ix) => (deaths[ix] && d.spawned ? tomb(d, ix, deaths[ix].cause) : null)).filter(Boolean));
   },
   // Al empezar una fase: la plantilla sale con vida y experiencia; lo que no cabe en la población se queda en el campamento.
-  spawnRoster(ob) {
+  spawnRoster(ob, all) { // all: sale TODA la plantilla (fase del jefe), sin el tope de población
     const list = this.roster(), adj = Obelisks._adjacentFreeTiles(ob);
     const r = Campaign.run;
-    const n = Math.min(list.length, Math.max(1, Campaign.popLimit()), adj.length);
+    const n = Math.min(list.length, all ? CAMP_ROSTER_MAX : Math.max(1, Campaign.popLimit()), adj.length);
     // La plantilla del capítulo: quien sale ya desplegado y quien se queda en el campamento (se puede reclutar en el obelisco). Más abajo
     // `spawned` marca a quien ya estuvo en el tablero (si cae, solo se recupera pagando en el obelisco).
     r.squad = list.map((d) => Object.assign({}, d, { spawned: false }));

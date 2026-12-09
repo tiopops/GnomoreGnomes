@@ -16,12 +16,17 @@ const GG_VERSION = "v.001732";
 
 const GG_CHANGELOG = [
   { v: "v.001732", date: "09/12/2026", title: "Campaña: el jefe Gnomogro", items: [
+      "Campaña: con la reliquia AcariciaGnomos, cada golpe al gnomo carga +2 en vez de +1 (+1 más por cada puño extra)",
+      "Jefe: el Gnomogro también golpea a nuestro obelisco cuando lo tiene al lado, quitándole 3 de vida por golpe",
+      "Jefe: sale toda la plantilla del campamento (hasta 5, sin el tope de población) y solo 4 unidades al azar llevan hada",
+      "Botones de compra (Desbloquear, Contratar, Mejorar…): reaccionan al pasar el ratón (se levantan y se aclaran) y se hunden al pulsar",
+      "Globo de las unidades: vuelve la franja amarilla del borde inferior, ahora también bajo el pico",
       "Jefe: la isla del Gnomogro ya no se ve desaturada cuando se puede acceder a ella",
       "Jefe: la calavera de la interfaz es ahora la del juego (la de golpe mortal) en vez del icono Phosphor",
       "Jefe: diálogos de Nizak reescritos, y nuevo diálogo del remate final",
       "Jefe: empiezas con todo el campamento reclutado, todos con hada; si el portador cae, el hada queda libre por el mapa y hay que cazarla de nuevo; los reclutados después empiezan sin hada",
       "Jefe: «Pasar gnomo» también sirve para sacrificarlo contra el Gnomogro, quitándole vida igual a la carga del gnomo",
-      "Jefe: el Gnomogro tiene el doble de vida (60)",
+      "Jefe: el Gnomogro tiene 40 de vida (la partida normal, 30)",
       "Jefe: los tótems se reparten de forma irregular teniendo en cuenta la línea entre el nacimiento del Gnomogro y tu obelisco",
       "Campaña: pasar un gnomo lo carga exactamente +2",
       "Jefe: al morir el Gnomogro la cámara se acerca y hay 10 segundos para machacarlo a toques (con barra, sangre y sprite aplastado); deja un charco de sangre y da entre 5 y 10 de cada recurso según los toques (100 = máximo)",

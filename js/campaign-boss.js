@@ -2,7 +2,7 @@
    Regla de oro: un archivo por mecánica. Este archivo SOLO sabe:
      - Cuándo se desbloquea la fase (hace falta el Hada de TODOS los niveles anteriores: las estrellas turquesas),
        el candado del mapa y su animación de apertura.
-     - Preparar la partida del jefe: TODA la plantilla del campamento sale con Hada (si cae un portador, su hada queda
+     - Preparar la partida del jefe: TODA la plantilla del campamento sale (como mucho 4, al azar, con Hada) (si cae un portador, su hada queda
        suelta por el mapa y hay que cazarla otra vez; las unidades que se recluten después salen sin ella), tótems
        neutrales de 5 cargas repartidos junto al camino del GnomOgro, gnomos que van apareciendo, y el GnomOgro
        (js/gnomogro.js) con el doble de vida.
@@ -29,7 +29,7 @@ const CAMPAIGN_BOSS = {
   // Turnos: el GnomOgro tarda unos 12 en llegar andando (una casilla por turno) y hacen falta otros ~14 para
   // desgastarlo con tótems, golpes y gnomos. Las mejoras de turnos de la Campaña se suman a esto.
   turns: 26,
-  hp: 60,             // vida del GnomOgro: el doble que el de una partida normal (30)
+  hp: 40, maxFairies: 4,             // vida del GnomOgro: más que una partida normal (30)
   totems: 5,          // tótems neutrales repartidos
   beatSecs: 10,       // duración de la paliza final
   beatMax: 100,       // pulsaciones que cuentan como máximo
@@ -193,7 +193,7 @@ const CampaignBoss = {
     // 2) TODA la plantilla del campamento, pegada al Obelisco y con Hada (+1 a todo). Se bendice cuando ya está en pie
     //    con su vida y experiencia (si no, la plantilla le pisaría el bonus de aguante).
     this._starting = true;
-    const brought = typeof CampaignCamp !== "undefined" ? CampaignCamp.spawnRoster(ob) : 0;
+    const brought = typeof CampaignCamp !== "undefined" ? CampaignCamp.spawnRoster(ob, true) : 0;
     if (!brought) {
       const roster = Object.keys(UNIT_TYPES).filter((k) => UNIT_TYPES[k].raceId === "mushboom_forest");
       roster.sort((a, b) => Units.recruitPriceFor(a) - Units.recruitPriceFor(b));
@@ -204,7 +204,10 @@ const CampaignBoss = {
         if (u && typeof Fog !== "undefined" && Fog.revealForUnit) Fog.revealForUnit(u);
       }
     }
-    Units.list.filter((u) => u.team === "player" && !u.gnome && u.el).forEach((u) => { if (typeof Fairy !== "undefined" && Fairy.bless) Fairy.bless(u, true); });
+    // Hada: como mucho 4 unidades (al azar) la llevan; el resto sale sin ella.
+    const mine = Units.list.filter((u) => u.team === "player" && !u.gnome && u.el);
+    for (let i = mine.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mine[i], mine[j]] = [mine[j], mine[i]]; }
+    mine.slice(0, CAMPAIGN_BOSS.maxFairies).forEach((u) => { if (typeof Fairy !== "undefined" && Fairy.bless) Fairy.bless(u, true); });
     this._starting = false;
 
     // 3) Tótems neutrales de 5 cargas, repartidos de forma irregular pero cerca del camino del GnomOgro (la línea que va
@@ -527,8 +530,11 @@ const CampaignBoss = {
     const follow = this._follow(g);
     await follow.start();
     const adjacent = mine.filter((u) => near(u) <= 1).sort((a, b) => (b.fairyBoss ? 1 : 0) - (a.fairyBoss ? 1 : 0) || byDist(a, b));
+    const ob = Obelisks.byTeam("player");
     if (adjacent.length) {
-      await GnomOgro._attackUnit(adjacent[0]);
+      await GnomOgro._attackUnit(adjacent[0]); // el golpe de área también alcanza a un Obelisco pegado
+    } else if (ob && ob.el && this._cheb(ob, g) <= 1) {
+      await GnomOgro._attackObelisk(ob); // sin nadie al lado, descarga contra nuestro Obelisco (3 de vida por golpe)
     } else {
       const seen = mine.filter((u) => !(typeof Bushes !== "undefined" && Bushes.isHidingUnit(u)));
       const withFairy = seen.filter((u) => u.fairyBoss);

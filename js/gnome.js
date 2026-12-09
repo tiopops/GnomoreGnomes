@@ -760,8 +760,9 @@ function createGnomeInstance() {
         (typeof UnitXP !== "undefined" ? UnitXP.bonus(unit, "fuerza") : 0) +
         (typeof Armory !== "undefined" ? Armory.attackBonus(unit.team) : 0) +
         (typeof Relics !== "undefined" ? Relics.gnomeHitBonus(unit.team) : 0);
-      // Campaña: cada golpe suma SIEMPRE 1 punto (sin importar la fuerza ni los bonus); la fuerza solo cambia la animación.
-      const pts = typeof Campaign !== "undefined" && Campaign.active ? 1 : dmg;
+      // Campaña: cada golpe suma SIEMPRE 1 punto (sin importar la fuerza ni los bonus; la fuerza solo cambia la animación),
+      // salvo la reliquia AcariciaGnomos: con ella el golpe carga +2 (+1 más por cada puño extra).
+      const pts = typeof Campaign !== "undefined" && Campaign.active ? 1 + (typeof Relics !== "undefined" ? Relics.gnomeHitBonus(unit.team) : 0) : dmg;
       this._hitting = true;
       this._playHit(unit, dmg, pts).finally(() => { this._hitting = false; });
     },

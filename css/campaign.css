@@ -853,7 +853,7 @@
 .unit-say__in::before, .unit-say__in::after { content: ""; position: absolute; z-index: -1; }
 /* El pico forma parte del MISMO polígono que el bocadillo (borde amarillo y relleno), así no hay costura entre ambos */
 .unit-say__in::before { inset: 0 0 -13px 0; background: #ffcf3f; clip-path: polygon(2% 0, 100% 4%, 98% calc(100% - 16px), calc(var(--tx, 50%) + 13px) calc(100% - 16px), calc(var(--tx, 50%) + 2px) 100%, calc(var(--tx, 50%) - 13px) calc(100% - 16px), 0 calc(100% - 21px)); }
-.unit-say__in::after { inset: 3px 3px -10px 3px; background: #3b2f48; clip-path: polygon(2% 0, 100% 4%, 98% calc(100% - 13px), calc(var(--tx, 50%) + 10px) calc(100% - 13px), calc(var(--tx, 50%) + 2px) calc(100% - 4px), calc(var(--tx, 50%) - 10px) calc(100% - 13px), 0 calc(100% - 18px)); }
+.unit-say__in::after { inset: 3px 3px -10px 3px; background: #3b2f48; clip-path: polygon(2% 0, 100% 4%, 98% calc(100% - 16px), calc(var(--tx, 50%) + 10px) calc(100% - 16px), calc(var(--tx, 50%) + 2px) calc(100% - 7px), calc(var(--tx, 50%) - 10px) calc(100% - 16px), 0 calc(100% - 21px)); }
 .unit-say__nm { position: absolute; top: -13px; left: 12px; isolation: isolate; padding: 2px 12px; color: #1a1a1a; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: .72rem; transform: rotate(-3deg); }
 .unit-say__nm::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #ffcf3f; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
 .unit-say--pop { animation: usPop .45s cubic-bezier(.34, 1.7, .64, 1) both; transform-origin: 50% 100%; }
@@ -881,3 +881,13 @@ body.boss-finale #board-viewport .gnomogro, body.boss-finale #board-viewport .gn
 .boss-beat__n { transition: transform .08s; }
 .boss-tap-hint { position: absolute; left: 50%; top: -92px; font-size: 2.6rem; color: #ffcf3f; margin-left: -1.3rem; pointer-events: none; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.7)); animation: boss-tap-hint .6s ease-in-out infinite alternate; }
 @keyframes boss-tap-hint { from { transform: translateY(0) scale(1); } to { transform: translateY(10px) scale(.88); } }
+
+/* Reacción de los botones de compra (Desbloquear, Contratar, Mejorar…): se levantan, se aclaran y
+   la sombra dura crece; al pulsar se hunden. Transición pura (sin keyframes) para no pelearse con transform. */
+.camp-up__buy { transition: transform .12s ease, filter .12s ease; }
+.camp-up__buy:hover:not([disabled]), .camp-up__buy:focus-visible:not([disabled]) { --tone: #ffe27a; transform: translate(-2px, -3px) scale(1.06); filter: drop-shadow(6px 7px 0 rgba(0,0,0,.6)); }
+.camp-card .camp-up__buy:hover:not([disabled]), .camp-card .camp-up__buy:focus-visible:not([disabled]),
+.camp-rinfo__act .camp-up__buy:hover:not([disabled]) { transform: skewX(-6deg) translate(-2px, -3px) scale(1.06); }
+.camp-up__buy:active:not([disabled]) { transform: translate(2px, 2px) scale(.97); filter: drop-shadow(1px 1px 0 rgba(0,0,0,.6)); }
+.camp-card .camp-up__buy:active:not([disabled]), .camp-rinfo__act .camp-up__buy:active:not([disabled]) { transform: skewX(-6deg) translate(2px, 2px) scale(.97); }
+.camp-up__buy--on:hover:not([disabled]) { --tone: #8ff08f; }
