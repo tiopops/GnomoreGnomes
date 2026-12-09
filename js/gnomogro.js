@@ -105,10 +105,12 @@ const GnomOgro = {
 
   // Llamado desde Altar._collapse justo cuando su barra llega a 30/30.
   // `team` es el bando de quien dio el golpe de gracia (pedido explícito).
-  spawn(team, row, col) {
+  // opts.hp: vida máxima propia (el jefe de la Campaña tiene el doble, ver js/campaign-boss.js).
+  spawn(team, row, col, opts = {}) {
     if (this.current) return; // ya hay uno vivo (no debería poder pasar, defensivo)
     const otherTeam = team === "player" ? "enemy" : "player"; // (objetivo concreto se decide por unidad)
 
+    const maxHp = opts.hp || GNOMOGRO_MAX_HP;
     const el = document.createElement("div");
     el.className = "unit gnomogro";
 
@@ -135,7 +137,7 @@ const GnomOgro = {
     const hpBarEl = document.createElement("div");
     hpBarEl.className = "unit__hpbar gnomogro__hpbar";
     const hpSegmentEls = [];
-    for (let i = 0; i < GNOMOGRO_MAX_HP; i++) {
+    for (let i = 0; i < maxHp; i++) {
       const seg = document.createElement("div");
       seg.className = "unit__hpbar-segment unit__hpbar-segment--filled";
       hpBarEl.appendChild(seg);
@@ -161,8 +163,8 @@ const GnomOgro = {
       row,
       col,
       facing: "right",
-      hp: GNOMOGRO_MAX_HP,
-      maxHp: GNOMOGRO_MAX_HP,
+      hp: maxHp,
+      maxHp,
       targetTeam: null,
       el,
       flipEl,
@@ -489,6 +491,72 @@ const GnomOgro = {
     }
   },
 
+  // ---------- Sacrificio a distancia (jefe de la Campaña) ----------
+  // Pedido explícito: "al pulsar pasar gnomo también se podrá sacrificar contra el gnomogro, lo cual le quitará vida igual
+  // a la carga del gnomo". Sale entre los destinos del pase (js/gnome.js, _startPassAim) solo en la fase del jefe.
+  addThrowMarker(unit, gnome) {
+    const g = this.current;
+    if (!g || !g.isCampaignBoss || typeof Fog !== "undefined" && Fog.isFogged(g.row, g.col)) return;
+    const dist = Math.max(Math.abs(g.row - unit.row), Math.abs(g.col - unit.col));
+    if (dist < 1 || dist > GNOME_THROW_MAX_RANGE) return;
+    Units.addMarker({
+      className: "pass-marker gnomogro-throw-marker",
+      row: g.row, col: g.col, zOffset: 12,
+      visibleClass: "pass-marker--visible",
+      owner: "gnome", alwaysOnTop: true,
+      buildContent: (marker) => {
+        const icon = document.createElement("i");
+        icon.className = "ph ph-paper-plane-tilt pass-marker__icon";
+        icon.style.transform = "translateY(-70px)"; // a la altura del pecho de la criatura, no a sus pies
+        marker.appendChild(icon);
+      },
+      onClick: () => this.throwGnome(unit, gnome),
+    });
+  },
+
+  async throwGnome(holder, gnome) {
+    const g = this.current;
+    if (!g || gnome.heldBy !== holder.id || gnome.busy) return;
+    if (typeof Turns !== "undefined" && !Turns.canAct(holder)) return;
+    if (typeof Turns !== "undefined") Turns.useAction(holder);
+    Units.clearRangeOverlays();
+    gnome.passing = false;
+    gnome.busy = true;
+    gnome.hideBadge();
+    try {
+      Units.faceTowardsTile(holder, g.row, g.col);
+      gnome.row = holder.row;
+      gnome.col = holder.col;
+      Units.faceTowardsTile(gnome, g.row, g.col);
+      if (holder.el) {
+        holder.el.classList.remove("unit--throwing");
+        void holder.spriteEl.offsetWidth;
+        holder.el.classList.add("unit--throwing");
+        setTimeout(() => holder.el && holder.el.classList.remove("unit--throwing"), 380);
+      }
+      const damage = gnome.points;
+      gnome.detachFrom();
+      gnome.spriteEl.src = GNOME_ASSETS.grita;
+      await gnome.animateThrowTo(holder.row, holder.col, g.row, g.col);
+      if (this.current !== g) { Gnome.destroyInstance(gnome); return; }
+      // Impacto: el gnomo se desintegra y le quita tanta vida como carga llevaba.
+      g.hp = Math.max(0, g.hp - damage);
+      Units.updateHpBar(g);
+      Units.spawnFloatingText(g, `-${damage}`, { className: "dmg-popup" });
+      Units.playShake(g);
+      if (typeof SFX !== "undefined") SFX.hit();
+      this._shakeViewport(false);
+      if (g.spriteEl && g.spriteEl.animate) g.spriteEl.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.1,.88)", offset: 0.3 }, { transform: "scale(.97,1.04)", offset: 0.65 }, { transform: "scale(1,1)" }], { duration: 360, easing: "ease-out" });
+      Gnome.destroyInstance(gnome);
+      if (typeof BloodSplat !== "undefined") BloodSplat.spawnAt(g.row, g.col, { scale: 1.4 });
+      if (typeof Campaign !== "undefined" && Campaign.run && Campaign.run.boss) Campaign._refreshHud();
+      if (g.hp <= 0) await this._die(holder.team);
+    } finally {
+      if (gnome) gnome.busy = false;
+      if (holder.el && Units.list.includes(holder)) Units.refreshRange(holder);
+    }
+  },
+
   onClear() {
     if (this.current && this.current.el) this.current.el.classList.remove("gnomogro--targeted");
   },
@@ -585,6 +653,11 @@ const GnomOgro = {
     const g = this.current;
     if (!g) return;
     this.current = null;
+    // Jefe de la Campaña: antes de caer del todo, la paliza final (js/campaign-boss.js, CampaignBoss.finale).
+    if (g.isCampaignBoss && killerTeam === "player" && typeof CampaignBoss !== "undefined" && CampaignBoss.finale) {
+      const taps = await CampaignBoss.finale(g);
+      if (typeof Campaign !== "undefined" && Campaign.run) Campaign.run.bossTaps = taps;
+    }
     if (killerTeam === "player" && typeof Avatars !== "undefined") { try { Avatars.onGnomogroKilled(); } catch (e) {} }
     if (typeof Glory !== "undefined") Glory.queueKillBonus(killerTeam);
     if (typeof SFX !== "undefined") {
@@ -594,7 +667,7 @@ const GnomOgro = {
     this._shakeViewport(true);
     // Charco de sangre del doble de tamaño donde cae el GnomOgro.
     if (typeof BloodSplat !== "undefined") {
-      BloodSplat.spawnAt(g.row, g.col, { scale: 2, lifetime: 4000 });
+      BloodSplat.spawnAt(g.row, g.col, { scale: 2, lifetime: g.isCampaignBoss ? 600000 : 4000 }); // el del jefe se queda hasta el final
     }
     g.el.classList.remove("gnomogro--targeted");
     g.el.style.transition = "opacity 0.6s ease, transform 0.6s ease";
@@ -615,6 +688,7 @@ const GnomOgro = {
       }
     }
     if (typeof Fog !== "undefined") Fog.applyVisibility();
+    if (inCampaign && g.isCampaignBoss && killerTeam === "player") await sleep(1100); // se ve el charco antes de la pantalla de resultados
     if (inCampaign && typeof Campaign.onBossKilled === "function") Campaign.onBossKilled(killerTeam); // jefe de la Campaña (js/campaign-boss.js)
   },
 };

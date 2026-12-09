@@ -661,7 +661,7 @@
 @keyframes cmp-float { 50% { transform: translateY(-9px); } }
 .cmp-isle__img { display: block; width: 100%; height: auto; filter: drop-shadow(5px 5px 0 rgba(0,0,0,.5)); pointer-events: none; }
 .cmp-isle--locked .cmp-isle__img { filter: grayscale(1) brightness(.32) drop-shadow(5px 5px 0 rgba(0,0,0,.5)); }
-.cmp-isle--boss .cmp-isle__img { filter: grayscale(1) brightness(.2) hue-rotate(300deg) drop-shadow(5px 5px 0 rgba(0,0,0,.5)); }
+.cmp-isle--boss.cmp-isle--locked .cmp-isle__img { filter: grayscale(1) brightness(.2) hue-rotate(300deg) drop-shadow(5px 5px 0 rgba(0,0,0,.5)); } /* a color normal en cuanto se puede entrar */
 .cmp-shadow { position: absolute; left: 50%; top: calc(100% + 14px); width: 62%; height: 16px; transform: translateX(-50%); background: rgba(0,0,0,.35); border-radius: 50%; }
 .cmp-isle--sel .cmp-shadow { background: none; border: 4px solid #ffcf3f; width: 74%; height: 22px; }
 .cmp-skull { position: absolute; left: 0; right: 0; top: 18%; display: flex; justify-content: center; font-size: 3.6rem; color: rgba(255,255,255,.4); pointer-events: none; }
@@ -859,3 +859,25 @@
 .unit-say--pop { animation: usPop .45s cubic-bezier(.34, 1.7, .64, 1) both; transform-origin: 50% 100%; }
 @keyframes usPop { 0% { transform: translate(-50%, -100%) scale(.35, .2); } 60% { transform: translate(-50%, -100%) scale(1.07, .94); } 100% { transform: translate(-50%, -100%) scale(1); } }
 .unit-say--out { opacity: 0; transition: opacity .25s; }
+
+/* ---------- Jefe: nuestra calavera (la de "este golpe lo mata") en vez del glifo ---------- */
+.camp-skull-img { display: inline-block; height: 1.3em; width: auto; vertical-align: middle; object-fit: contain; pointer-events: none; }
+.cmp-skull .camp-skull-img { height: 3.4rem; opacity: .95; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.5)); }
+.cmp-tile .camp-skull-img { height: 1.5rem; }
+.camp-hud__item .camp-skull-img { height: 1.5rem; }
+.res-row .camp-skull-img { height: 1.6rem; }
+
+/* ---------- Jefe: paliza final al GnomOgro (CampaignBoss.finale) ---------- */
+body.boss-finale .end-turn-btn { pointer-events: none; }
+body.boss-finale #board-viewport * { pointer-events: none !important; }
+body.boss-finale #board-viewport .gnomogro, body.boss-finale #board-viewport .gnomogro * { pointer-events: auto !important; cursor: pointer; }
+.boss-beat { position: fixed; top: 74px; left: 50%; z-index: 98900; width: min(420px, 84vw); transform: translate(-50%, -16px); opacity: 0; transition: opacity .25s, transform .25s; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.boss-beat--on { opacity: 1; transform: translate(-50%, 0); }
+.boss-beat__time { flex: 1; height: 22px; background: #14121a; border: 3px solid #ffcf3f; transform: skewX(-8deg); box-shadow: 4px 4px 0 rgba(0,0,0,.55); overflow: hidden; }
+.boss-beat__time i { display: block; width: 100%; height: 100%; background: #e0262a; transform-origin: 0 50%; }
+.boss-beat__n { display: inline-flex; align-items: center; gap: 7px; min-width: 96px; justify-content: center; padding: 4px 14px; background: #14121a; border: 3px solid #ffcf3f; color: #fff; font-family: "Russo One", sans-serif; font-size: 1.35rem; transform: skewX(-8deg); box-shadow: 4px 4px 0 rgba(0,0,0,.55); }
+.boss-beat__n i { color: #ffcf3f; font-size: 1.3rem; }
+.boss-beat--pop .boss-beat__n { transform: skewX(-8deg) scale(1.12); }
+.boss-beat__n { transition: transform .08s; }
+.boss-tap-hint { position: absolute; left: 50%; top: -92px; font-size: 2.6rem; color: #ffcf3f; margin-left: -1.3rem; pointer-events: none; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.7)); animation: boss-tap-hint .6s ease-in-out infinite alternate; }
+@keyframes boss-tap-hint { from { transform: translateY(0) scale(1); } to { transform: translateY(10px) scale(.88); } }

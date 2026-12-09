@@ -816,56 +816,56 @@ const TUTORIAL_TEXTS = {
  ],
  "boss": [
   {
-   "say": "Vaya, vaya. El de las hadas. Cuatro niveles, cuatro hadas en el bolsillo y la dignidad por los suelos. Siéntate, que lo que viene te lo cuento una sola vez, y con todo mi cariño. Que es poco.",
+   "say": "Mira quién ha venido: el coleccionista de hadas. Cuatro niveles, cuatro hadas en el bolsillo y ni una pizca de vergüenza. Siéntate, que esto te lo cuento una sola vez, y con todo mi cariño. Que viene a ser poco.",
    "button": "Soy todo oídos",
    "mood": "grunon",
    "en": {
-    "say": "Well, well. The fairy collector. Four levels, four fairies in your pocket and your dignity in the gutter. Sit down, because I'll only tell you this once, and with all my affection. Which is not much.",
+    "say": "Look who's here: the fairy collector. Four levels, four fairies in your pocket and not a shred of shame. Sit down, because I'll only tell you this once, and with all my affection. Which amounts to very little.",
     "button": "I'm all ears"
    }
   },
   {
-   "say": "¿Notas cómo tiembla el suelo? Ese es el GnomOgro. Un señor de mal despertar, peor dieta y cero respeto por la propiedad privada. Antes de que llegara, este claro era un sitio precioso. Ahora es un solar con vistas.",
+   "say": "¿Notas cómo tiembla el suelo? No es un terremoto: es el GnomOgro de buen humor. Mal despertar, peor dieta y un concepto muy personal de la propiedad privada: si está en pie, la pisa. Este claro era un sitio precioso. Hoy es un solar con vistas.",
    "button": "¿Quién?",
    "mood": "normal",
    "en": {
-    "say": "Feel the ground shaking? That's the GnomOgre. A fellow with a bad temper, a worse diet and zero respect for private property. Before he showed up, this clearing was lovely. Now it's a building plot with a view.",
+    "say": "Feel the ground shaking? That's no earthquake: that's the GnomOgre in a good mood. Bad temper, worse diet and a very personal take on private property: if it's standing, he stomps it. This clearing used to be lovely. Today it's a building plot with a view.",
     "button": "Who?"
    }
   },
   {
-   "say": "Cuenta la leyenda —me la acabo de inventar, pero suena bien— que de pequeño le cayó un hada en la sopa. Desde entonces las odia. Y se las come. Con alas, polvo de hada y remordimientos incluidos.",
+   "say": "Cuenta la leyenda —me la acabo de inventar, pero suena bien— que de pequeño le cayó un hada en la sopa. Desde entonces las odia, las busca y se las come. Con alas, con polvo de hada y sin dar las gracias.",
    "button": "No me gusta adónde va esto",
    "mood": "grunon",
    "en": {
-    "say": "Legend has it —I just made it up, but it sounds good— that as a kid a fairy fell into his soup. He's hated them ever since. And he eats them. Wings, fairy dust and regrets included.",
+    "say": "Legend has it —I just made it up, but it sounds good— that as a kid a fairy fell into his soup. Ever since, he hates them, hunts them and eats them. Wings, fairy dust and no thank-yous included.",
     "button": "I don't like where this is going"
    }
   },
   {
-   "say": "Y ahora la parte divertida: tus tres unidades llevan un hada encima. Tres canapés con patas. El GnomOgro va a por ellas y, de paso, se llevará por delante todo lo que se cruce, que normalmente serás tú.",
+   "say": "Ahora lo bueno: TODA tu plantilla sale con un hada pegada al lomo. Para él sois una bandeja de canapés con patas. Si pierdes a un portador, su hada se queda suelta y asustada por el mapa: o la cazas otra vez, o te las apañas sin ella. Los refuerzos que reclutes después llegarán sin hada: aquí las alas escasean.",
    "button": "Qué alegría",
    "mood": "normal",
    "en": {
-    "say": "And now the fun part: your three units each carry a fairy. Three canapés on legs. The GnomOgre is coming for them and, on the way, he'll flatten whatever gets in the middle, which is usually you.",
+    "say": "Now the good part: your WHOLE squad starts with a fairy glued to its back. To him you're a tray of canapés on legs. If you lose a carrier, its fairy is left loose and terrified somewhere on the map: either you hunt it down again or you make do without. Reinforcements you recruit later arrive fairy-less: wings are scarce around here.",
     "button": "Lovely"
    }
   },
   {
-   "say": "¿Cómo se gana? Le pegas, le estampas gnomos bien cargados en la cabeza o capturas tótems: los neutrales aguantan 5 cargas y los tuyos le disparan flechas si lo tienen a 2 casillas o menos. Ojo: el bruto pisa los tótems neutrales y los deja hechos puré.",
+   "say": "¿Cómo se gana? Le pegas, le lanzas gnomos cargados (cada pase suma +2, ni uno más ni uno menos) y, si se los lanzas a la cabeza, le quitan tanta vida como carga lleven: sí, es un sacrificio, y no, el gnomo no estaba de acuerdo. O capturas tótems: los neutrales aguantan 5 cargas y los tuyos le disparan flechas si lo tienen a 2 casillas. Ojo: el bruto pisa los tótems neutrales y los deja hechos puré.",
    "button": "Vale, vale",
    "mood": "normal",
    "en": {
-    "say": "How do you win? Punch him, slam well-charged gnomes onto his head, or capture totems: neutral ones hold 5 charges and yours shoot arrows at him when he's 2 tiles away or closer. Careful: the brute stomps neutral totems into paste.",
+    "say": "How do you win? You punch him, you throw charged gnomes (each pass adds +2, no more, no less) and if you throw them at his head they take off as much health as they're carrying: yes, it's a sacrifice, and no, the gnome didn't agree to it. Or you capture totems: neutral ones hold 5 charges and yours shoot arrows at him when he's 2 tiles away. Careful: the brute stomps neutral totems into paste.",
     "button": "Okay, okay"
    }
   },
   {
-   "say": "Si cae uno de tus portadores de hada, la próxima unidad que reclutes heredará el hada, hasta tener otras tres. Los gnomos irán saliendo poco a poco. Acaba con él antes de que se agoten los turnos o la gente. Suerte… la vas a necesitar. Y yo, un sitio muy lejos de aquí.",
+   "say": "Los gnomos irán saliendo poco a poco. Aquí no hay extracción por el obelisco: o cae él, o caéis vosotros. Y cuando por fin esté de rodillas, ya te diré yo qué hacer. Suerte… la vas a necesitar. Y yo, un sitio muy lejos de aquí.",
    "button": "¡A por él!",
    "mood": "aplaude",
    "en": {
-    "say": "If one of your fairy carriers falls, the next unit you recruit will inherit the fairy, until you have three again. Gnomes will show up little by little. Finish him before you run out of turns or people. Good luck… you'll need it. And I need somewhere very far from here.",
+    "say": "Gnomes will show up little by little. There's no extraction at the obelisk here: either he falls, or you do. And when he's finally on his knees, I'll tell you what to do. Good luck… you'll need it. And I need somewhere very far from here.",
     "button": "Let's get him!"
    }
   }
@@ -906,6 +906,17 @@ const TUTORIAL_TEXTS = {
     "say": "The screams are getting louder. Whatever is bellowing like that has top-of-the-line vocal cords.",
     "unit": "If I'm not back at the obelisk in five minutes, call the park rangers.",
     "button": "Continue"
+   }
+  }
+ ],
+ "bossend": [
+  {
+   "say": "¡El GnomOgro está en las últimas! Ahora es el momento de machacarlo: pulsa sobre él sin parar durante diez segundos y cóbrate hasta el último recurso. Él habría hecho lo mismo contigo, y con menos cortesía.",
+   "button": "¡A machacar!",
+   "mood": "aplaude",
+   "en": {
+    "say": "The GnomOgre is on his last legs! Now's the time to pound him: tap on him non-stop for ten seconds and collect every last resource. He'd have done the same to you, with far less courtesy.",
+    "button": "Let's pound him!"
    }
   }
  ]

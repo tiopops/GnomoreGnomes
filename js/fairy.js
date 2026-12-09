@@ -267,7 +267,7 @@ const Fairy = {
   // ---------- Coger (mira con la mano, igual que el gnomo) ----------
   showFor(unit) {
     const i = this.inst;
-    if (!i || !i.el || i.carrier || i.busy || unit.team !== "player") return;
+    if (!i || !i.el || i.carrier || i.busy || unit.team !== "player" || unit.fairyBoss) return;
     if (typeof Turns !== "undefined" && !Turns.canAct(unit)) return;
     if (this.isHeldBy(unit.id) || i.el.classList.contains("unit--fog-hidden")) return;
     if (typeof Mushrooms !== "undefined" && Mushrooms.isHeldBy && Mushrooms.isHeldBy(unit.id)) return;
@@ -333,6 +333,7 @@ const Fairy = {
     i.el.style.display = "none";
     i.el.style.transition = "";
     this._markCarrier(unit, true);
+    if (i.boss) unit.fairyBoss = true; // jefe de la Campaña: la IA del GnomOgro la prioriza
     this._applyBuff(unit, i.level || 1);
     this._burst(to.x, to.y - 90, 10, "#fff1a8", 72, 520);
     this._ring(to.x, to.y);
@@ -489,7 +490,7 @@ const Fairy = {
     this.refreshFog();
     // Si quien selecciona una unidad tiene la mira de coger a la vista, se actualiza con la nueva posición.
     const sel = Units.list.find((u) => u.id === Units.selectedId);
-    if (sel && typeof Units.refreshProviderFor === "function") Units.refreshProviderFor(sel, this, "fairy");
+    if (sel && typeof Units.refreshProviderFor === "function") Units.refreshProviderFor(sel, Fairy, "fairy");
   },
 
   _hop(row, col) {
@@ -554,6 +555,43 @@ const Fairy = {
     Units.container.appendChild(e);
     e.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(9)", opacity: 0 }], { duration: 600, easing: "ease-out" }).onfinish = () => e.remove();
   },
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// Varias hadas a la vez (jefe de la Campaña, js/campaign-boss.js): cada portador de hada que cae libera SU hada, que
+// queda suelta por el mapa y hay que cazarla de nuevo. Cada hada extra es un objeto que hereda de FairyCore (la copia
+// de los métodos de arriba) y lleva su propia `inst`; la hada de siempre (Fairy.inst) sigue siendo una sola por fase.
+// Los métodos públicos que el resto del juego llama sobre `Fairy` se reenvían a todas.
+// ---------------------------------------------------------------------------------------------------------------
+const FairyCore = Object.assign({}, Fairy);
+Fairy.herd = [];
+["isAt", "isHeldBy", "visible"].forEach((m) => {
+  Fairy[m] = function (...a) { return FairyCore[m].apply(this, a) || this.herd.some((h) => FairyCore[m].apply(h, a)); };
+});
+["refreshFog", "showFor"].forEach((m) => {
+  Fairy[m] = function (...a) { FairyCore[m].apply(this, a); this.herd.forEach((h) => FairyCore[m].apply(h, a)); };
+});
+Fairy.reactToPlayerMove = async function (mover) {
+  await Promise.all([FairyCore.reactToPlayerMove.call(this, mover)].concat(this.herd.map((h) => FairyCore.reactToPlayerMove.call(h, mover))));
+};
+Fairy.resetAll = function () {
+  this.herd.forEach((h) => { if (h.inst && h.inst.el) h.inst.el.remove(); });
+  this.herd = [];
+  FairyCore.resetAll.call(this);
+};
+// Si moría quien llevaba un hada: se libera la suya (la de siempre, una de las sueltas que había cazado o la que le tocó al empezar el jefe).
+Fairy.onUnitDying = async function (unit) {
+  if (this.inst && this.inst.carrier === unit.id) return FairyCore.onUnitDying.call(this, unit);
+  const held = this.herd.find((h) => h.inst && h.inst.carrier === unit.id);
+  if (held) return FairyCore.onUnitDying.call(held, unit);
+  if (!unit.fairyBoss || !unit.el) return;
+  const f = Object.create(FairyCore);
+  f.inst = null;
+  f._spawn(unit.row, unit.col);
+  Object.assign(f.inst, { mode: "campaign", level: 1, boss: true, carrier: unit.id });
+  f.inst.el.style.display = "none";
+  this.herd.push(f);
+  return FairyCore.onUnitDying.call(f, unit);
 };
 
 if (typeof Units !== "undefined") Units.registerRangeProvider(Fairy);

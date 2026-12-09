@@ -2,8 +2,12 @@
    Regla de oro: un archivo por mecánica. Este archivo SOLO sabe:
      - Cuándo se desbloquea la fase (hace falta el Hada de TODOS los niveles anteriores: las estrellas turquesas),
        el candado del mapa y su animación de apertura.
-     - Preparar la partida del jefe: 3 unidades con Hada (y que las siguientes que se recluten la hereden hasta
-       volver a tener 3), tótems neutrales de 5 cargas, gnomos que van apareciendo, y el GnomOgro (js/gnomogro.js).
+     - Preparar la partida del jefe: TODA la plantilla del campamento sale con Hada (si cae un portador, su hada queda
+       suelta por el mapa y hay que cazarla otra vez; las unidades que se recluten después salen sin ella), tótems
+       neutrales de 5 cargas repartidos junto al camino del GnomOgro, gnomos que van apareciendo, y el GnomOgro
+       (js/gnomogro.js) con el doble de vida.
+     - La paliza final: al caer el GnomOgro, la cámara se acerca, Nizak avisa y durante 10 segundos hay que pulsar sobre
+       él sin parar; las pulsaciones (máximo 100) deciden el botín (de 5 a 10 de cada recurso).
      - La IA del GnomOgro de la Campaña (lento pero agresivo, va a por las unidades con Hada, pisa los tótems
        neutrales) y las flechas de los tótems capturados cuando lo tienen a 2 casillas o menos.
      - La historia que cuenta Nizak al empezar (textos en js/tutorial-texts.js, escenario "boss").
@@ -25,13 +29,16 @@ const CAMPAIGN_BOSS = {
   // Turnos: el GnomOgro tarda unos 12 en llegar andando (una casilla por turno) y hacen falta otros ~14 para
   // desgastarlo con tótems, golpes y gnomos. Las mejoras de turnos de la Campaña se suman a esto.
   turns: 26,
-  fairyUnits: 3,      // unidades con Hada a la vez
+  hp: 60,             // vida del GnomOgro: el doble que el de una partida normal (30)
   totems: 5,          // tótems neutrales repartidos
+  beatSecs: 10,       // duración de la paliza final
+  beatMax: 100,       // pulsaciones que cuentan como máximo
+  rewardMin: 5,       // de CADA recurso con 0 pulsaciones
+  rewardMax: 10,      // de CADA recurso con 100 pulsaciones
   totemHp: 5,         // = las 5 cargas de un gnomo
   arrowRange: 2,      // casillas a las que un tótem propio dispara al GnomOgro
   arrowDmg: 1,
   captureGlory: 5,    // puntos al capturar un tótem neutral: lo mismo que estampar un gnomo cargado, y los tótems son solo 5
-  reward: 10,         // de CADA recurso, solo la primera vez
   lock: { closed: "assets/campana/candado_cerrado.png?v=1", open: "assets/campana/candado_abierto.png?v=1" },
 };
 
@@ -44,7 +51,7 @@ const CAMPAIGN_BOSS = {
     cmp_hud_boss: "GnomOgro {a}/{b}",
     cmp_res_boss_ok: "¡GNOMOGRO FUERA DE JUEGO!",
     cmp_res_boss_k: "GnomOgro derrotado", cmp_res_boss_t: "Turnos usados",
-    cmp_res_boss_note: "Diez de cada recurso por quitarle el apetito a un gigante. Nizak aún no sabe si aplaudirte o salir corriendo.",
+    cmp_res_boss_note: "De cinco a diez de cada recurso, según lo a conciencia que fuera la paliza. Nizak aún no sabe si aplaudirte o salir corriendo.",
     cmp_res_boss_again: "Ya lo habías derrotado: esta vez solo la gloria. Y la gloria no se come.",
   };
   const en = {
@@ -55,7 +62,7 @@ const CAMPAIGN_BOSS = {
     cmp_hud_boss: "GnomOgre {a}/{b}",
     cmp_res_boss_ok: "GNOMOGRE DOWN!",
     cmp_res_boss_k: "GnomOgre defeated", cmp_res_boss_t: "Turns used",
-    cmp_res_boss_note: "Ten of every resource for ruining a giant's appetite. Nizak can't decide whether to applaud or run away.",
+    cmp_res_boss_note: "Five to ten of every resource, depending on how thorough the beating was. Nizak can't decide whether to applaud or run away.",
     cmp_res_boss_again: "You'd already beaten him: glory only this time. And glory isn't edible.",
   };
   Object.assign(STRINGS.es, es);
@@ -143,15 +150,8 @@ const CampaignBoss = {
   },
 
   // ---------- Preparar la partida ----------
-  // Unidades con Hada: las que se crean mientras haya menos de 3 portadoras vivas nacen con ella.
-  onUnitSpawn(unit) {
-    if (!this.on() || !unit || unit.team !== "player") return;
-    const have = Units.list.filter((u) => u !== unit && u.team === "player" && u.fairyBoss).length;
-    if (have >= CAMPAIGN_BOSS.fairyUnits) return;
-    if (typeof Fairy === "undefined" || !Fairy.bless) return;
-    Fairy.bless(unit, this._starting);
-    if (!this._starting && typeof FairySFX !== "undefined") FairySFX.catch();
-  },
+  // Las unidades que se reclutan durante la partida salen SIN hada (la plantilla del principio la lleva toda, ver setup).
+  onUnitSpawn() {},
 
   // Tótem neutral capturado: puntos de golpe que vuelan al marcador (sirven para reclutar y se extraen como el resto).
   onCapture(village) {
@@ -169,29 +169,61 @@ const CampaignBoss = {
     return true;
   },
 
+  // Distancia (en casillas) de un punto al segmento A-B y posición relativa (0 = A, 1 = B) de su proyección.
+  _segDist(p, A, B) {
+    const dx = B.col - A.col, dy = B.row - A.row, L2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((p.col - A.col) * dx + (p.row - A.row) * dy) / L2));
+    return { t, d: Math.hypot(p.col - (A.col + t * dx), p.row - (A.row + t * dy)) };
+  },
+
   setup(size, ob) {
     this._bossSpawned = false;
     this._bossSpot = null;
-    // 1) Las 3 unidades con Hada, pegadas al Obelisco.
-    this._starting = true;
-    const roster = Object.keys(UNIT_TYPES).filter((k) => UNIT_TYPES[k].raceId === "mushboom_forest");
-    roster.sort((a, b) => Units.recruitPriceFor(a) - Units.recruitPriceFor(b));
-    const adj = Obelisks._adjacentFreeTiles(ob);
-    for (let i = 0; i < CAMPAIGN_BOSS.fairyUnits && adj.length; i++) {
-      const spot = adj.splice(Math.floor(Math.random() * adj.length), 1)[0];
-      const u = Units.spawnUnit({ typeId: roster[i % roster.length], row: spot.row, col: spot.col, team: "player" });
-      if (typeof Fog !== "undefined" && Fog.revealForUnit) Fog.revealForUnit(u);
+
+    // 1) Dónde nacerá el GnomOgro: lejos del Obelisco (aparece durante la historia de Nizak).
+    const cands = [];
+    for (let r = 1; r < size - 1; r++) for (let c = 1; c < size - 1; c++) {
+      if (!this._freeTile(r, c, size) || Obelisks.isAdjacent(r, c)) continue;
+      cands.push({ row: r, col: c, d: Campaign._cheb({ row: r, col: c }, ob) });
     }
+    cands.sort((a, b) => b.d - a.d);
+    const top = cands.slice(0, 8);
+    this._bossSpot = top.length ? top[Math.floor(Math.random() * top.length)] : { row: size - 2, col: size - 2 };
+
+    // 2) TODA la plantilla del campamento, pegada al Obelisco y con Hada (+1 a todo). Se bendice cuando ya está en pie
+    //    con su vida y experiencia (si no, la plantilla le pisaría el bonus de aguante).
+    this._starting = true;
+    const brought = typeof CampaignCamp !== "undefined" ? CampaignCamp.spawnRoster(ob) : 0;
+    if (!brought) {
+      const roster = Object.keys(UNIT_TYPES).filter((k) => UNIT_TYPES[k].raceId === "mushboom_forest");
+      roster.sort((a, b) => Units.recruitPriceFor(a) - Units.recruitPriceFor(b));
+      const adj = Obelisks._adjacentFreeTiles(ob);
+      if (adj.length) {
+        const spot = adj[Math.floor(Math.random() * adj.length)];
+        const u = Units.spawnUnit({ typeId: roster[0], row: spot.row, col: spot.col, team: "player" });
+        if (u && typeof Fog !== "undefined" && Fog.revealForUnit) Fog.revealForUnit(u);
+      }
+    }
+    Units.list.filter((u) => u.team === "player" && !u.gnome && u.el).forEach((u) => { if (typeof Fairy !== "undefined" && Fairy.bless) Fairy.bless(u, true); });
     this._starting = false;
 
-    // 2) Tótems neutrales de 5 cargas, repartidos (separados entre sí y del Obelisco).
+    // 3) Tótems neutrales de 5 cargas, repartidos de forma irregular pero cerca del camino del GnomOgro (la línea que va
+    //    de donde nace hasta nuestro Obelisco): cuanto más cerca de esa línea, más probable. Separados entre sí y del Obelisco.
+    const A = this._bossSpot, pool = [];
+    for (let r = 1; r < size - 1; r++) for (let c = 1; c < size - 1; c++) {
+      const p = { row: r, col: c };
+      if (!this._freeTile(r, c, size) || Obelisks.isAdjacent(r, c) || Campaign._cheb(p, ob) < 4 || Campaign._cheb(p, A) < 3) continue;
+      const sd = this._segDist(p, A, ob);
+      pool.push({ row: r, col: c, w: Math.exp(-Math.pow(sd.d / 3.2, 2)) * (sd.t > 0.08 && sd.t < 0.95 ? 1 : 0.2) + 0.015 });
+    }
     const placed = [];
-    for (let a = 0; a < 900 && placed.length < CAMPAIGN_BOSS.totems; a++) {
-      const r = 1 + Math.floor(Math.random() * (size - 2)), c = 1 + Math.floor(Math.random() * (size - 2));
-      if (!this._freeTile(r, c, size) || Obelisks.isAdjacent(r, c)) continue;
-      const sep = a < 450 ? 4 : 3;
-      if (Campaign._cheb({ row: r, col: c }, ob) < 4 || placed.some((p) => this._cheb(p, { row: r, col: c }) < sep)) continue;
-      placed.push({ row: r, col: c });
+    for (let k = 0; k < CAMPAIGN_BOSS.totems; k++) {
+      const sep = k < 3 ? 4 : 3;
+      const ok = pool.filter((q) => !placed.some((p) => this._cheb(p, q) < sep));
+      if (!ok.length) break;
+      let roll = Math.random() * ok.reduce((a, q) => a + q.w, 0), pick = ok[ok.length - 1];
+      for (const q of ok) { roll -= q.w; if (roll <= 0) { pick = q; break; } }
+      placed.push({ row: pick.row, col: pick.col });
     }
     placed.forEach((p) => {
       const v = Villages._create(p.row, p.col);
@@ -201,18 +233,8 @@ const CampaignBoss = {
       Units.updateHpBar(v);
     });
 
-    // 3) Gnomos sueltos al empezar (luego van apareciendo solos, como en partida rápida: Gnome.ensureLooseGnome).
+    // 4) Gnomos sueltos al empezar (luego van apareciendo solos, como en partida rápida: Gnome.ensureLooseGnome).
     if (typeof Gnome !== "undefined") for (let i = 0; i < 3; i++) Gnome.spawnNear(Math.floor(Math.random() * size), Math.floor(Math.random() * size));
-
-    // 4) Dónde nacerá el GnomOgro: lejos del Obelisco (aparece durante la historia de Nizak).
-    const cands = [];
-    for (let r = 1; r < size - 1; r++) for (let c = 1; c < size - 1; c++) {
-      if (!this._freeTile(r, c, size) || Obelisks.isAdjacent(r, c)) continue;
-      cands.push({ row: r, col: c, d: Campaign._cheb({ row: r, col: c }, ob) });
-    }
-    cands.sort((a, b) => b.d - a.d);
-    const top = cands.slice(0, 8);
-    this._bossSpot = top.length ? top[Math.floor(Math.random() * top.length)] : { row: size - 2, col: size - 2 };
     if (typeof Fog !== "undefined" && Fog.applyVisibility) Fog.applyVisibility();
   },
 
@@ -220,7 +242,7 @@ const CampaignBoss = {
     if (this._bossSpawned || !this._bossSpot || typeof GnomOgro === "undefined") return;
     this._bossSpawned = true;
     GnomOgro.resetAll();
-    GnomOgro.spawn("enemy", this._bossSpot.row, this._bossSpot.col);
+    GnomOgro.spawn("enemy", this._bossSpot.row, this._bossSpot.col, { hp: CAMPAIGN_BOSS.hp });
     const g = GnomOgro.current;
     if (g) { g.isCampaignBoss = true; GnomOgro._shakeViewport(true); }
     if (typeof Campaign !== "undefined") Campaign._refreshHud();
@@ -325,6 +347,150 @@ const CampaignBoss = {
       if (sk) sk.addEventListener("click", () => { sfx("back"); finish(); });
       show(0);
     });
+  },
+
+  // ---------- La paliza final ----------
+  // Botín por recurso según las pulsaciones: 5 con 0, 10 con 100 (o más), proporcional en medio.
+  reward(taps) {
+    const k = Math.max(0, Math.min(CAMPAIGN_BOSS.beatMax, taps | 0)) / CAMPAIGN_BOSS.beatMax;
+    return Math.round(CAMPAIGN_BOSS.rewardMin + (CAMPAIGN_BOSS.rewardMax - CAMPAIGN_BOSS.rewardMin) * k);
+  },
+
+  // Una sola frase de Nizak con el mismo marco que la historia. Se cumple al pulsar el botón (o Intro/Espacio).
+  _nizakLine(key) {
+    const tx = typeof TUTORIAL_TEXTS !== "undefined" && TUTORIAL_TEXTS[key] && TUTORIAL_TEXTS[key][0];
+    if (!tx) return Promise.resolve();
+    if (tx.en && typeof I18N !== "undefined" && I18N.addTr) ["say", "button"].forEach((k) => { if (tx[k] && tx.en[k]) I18N.addTr(tx[k], tx.en[k]); });
+    return new Promise((resolve) => {
+      const panel = document.createElement("div");
+      panel.className = "tut-panel tut-panel--pop boss-intro boss-intro--finale";
+      panel.innerHTML = `
+        <div class="tut-portrait">${Object.keys(TUTORIAL_GUIDE_IMGS).map((k) => `<img class="tut-portrait__img" data-mood="${k}" src="${TUTORIAL_GUIDE_IMGS[k]}" alt="${TUTORIAL_GUIDE_NAME}">`).join("")}</div>
+        <div class="tut-main"><div class="tut-bubble"><div class="tut-name">${TUTORIAL_GUIDE_NAME}</div><p class="tut-text"></p><button type="button" class="tut-btn"></button></div></div>`;
+      document.body.appendChild(panel);
+      const portrait = panel.querySelector(".tut-portrait"), textEl = panel.querySelector(".tut-text"), btn = panel.querySelector(".tut-btn");
+      const tr = (t) => (typeof I18N !== "undefined" && I18N.tr ? I18N.tr(t) : t);
+      portrait.querySelectorAll(".tut-portrait__img").forEach((img) => img.classList.toggle("tut-portrait__img--on", img.dataset.mood === (tx.mood || "aplaude")));
+      btn.textContent = tr(tx.button) || "OK";
+      const text = tr(tx.say);
+      let n = 0, typing = true, timer = 0, over = false;
+      const done = () => { typing = false; portrait.classList.remove("tut-portrait--talk"); };
+      portrait.classList.add("tut-portrait--talk");
+      const tick = () => {
+        n += 3;
+        textEl.textContent = text.slice(0, n);
+        if (typeof SFX !== "undefined" && SFX.talk && (n / 3) % 2 === 1 && text[n - 1] !== " ") SFX.talk();
+        if (n < text.length) timer = setTimeout(tick, 20); else done();
+      };
+      const finish = () => {
+        if (over) return;
+        over = true;
+        clearTimeout(timer);
+        document.removeEventListener("keydown", key);
+        panel.classList.add("boss-intro--out");
+        setTimeout(() => panel.remove(), 320);
+        resolve();
+      };
+      const next = () => {
+        if (typing) { clearTimeout(timer); textEl.textContent = text; done(); return; }
+        if (typeof SFX !== "undefined" && SFX.click) SFX.click();
+        finish();
+      };
+      const key = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } };
+      document.addEventListener("keydown", key);
+      panel.querySelector(".tut-bubble").addEventListener("click", next);
+      tick();
+    });
+  },
+
+  // Gotas de sangre (color plano, sin contorno) que saltan del GnomOgro al recibir una pulsación.
+  _bloodBurst(g, n) {
+    const { x, y } = getTileCenter(g.row, g.col, Units.boardSize);
+    const cols = ["#b3122a", "#8f0d1f", "#d4202e"];
+    for (let k = 0; k < n; k++) {
+      const e = document.createElement("i");
+      const sz = 5 + Math.random() * 7, ox = (Math.random() - 0.5) * 90, oy = -60 - Math.random() * 90;
+      e.style.cssText = `position:absolute;left:${x + ox}px;top:${y + oy}px;width:${sz}px;height:${sz}px;border-radius:50%;background:${cols[k % 3]};pointer-events:none;z-index:${(g.row + g.col) * 10 + 9}`;
+      Units.container.appendChild(e);
+      const dx = (Math.random() - 0.5) * 120, up = 20 + Math.random() * 50, down = 40 + Math.random() * 60, dur = 480 + Math.random() * 300;
+      const a = e.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${dx * 0.55}px,${-up}px)`, opacity: 1, offset: 0.4 }, { transform: `translate(${dx}px,${down}px)`, opacity: 0 }], { duration: dur, easing: "ease-in" });
+      a.onfinish = () => e.remove();
+    }
+  },
+
+  // El GnomOgro ya está a 0: la cámara se acerca, Nizak avisa y hay que pulsarle encima durante 10 segundos.
+  // Devuelve el número de pulsaciones que cuentan (máximo 100).
+  async finale(g) {
+    if (!g || !g.el) return 0;
+    const sleep = (ms) => this._sleep(ms);
+    const bv = typeof BoardView !== "undefined" ? BoardView : null;
+    document.body.classList.add("boss-finale"); // solo se puede tocar al GnomOgro (ver campaign.css)
+    if (typeof Units.clearRangeOverlays === "function") Units.clearRangeOverlays();
+    if (typeof Fog !== "undefined" && Fog.revealAround) Fog.revealAround(g.row, g.col, 4, true); // se ve el espectáculo aunque haya caído bajo la niebla
+    if (typeof Fog !== "undefined" && Fog.applyVisibility) Fog.applyVisibility();
+    g.el.classList.remove("unit--fog-hidden");
+    if (g.hpBarEl) g.hpBarEl.style.opacity = "0";
+    g.el.classList.remove("gnomogro--targeted");
+    // De rodillas: encogido y agachado, y se queda así hasta el final.
+    if (g.spriteEl && g.spriteEl.animate) g.spriteEl.animate([{ transform: "scale(1,1) translateY(0)" }, { transform: "scale(1.06,.9) translateY(6px)" }], { duration: 600, easing: "ease-out", fill: "forwards" });
+    if (typeof SFX !== "undefined" && SFX.explosion) SFX.explosion();
+    GnomOgro._shakeViewport(true);
+    // Cámara: se centra en él y se acerca.
+    this._panTo(g.row, g.col);
+    await sleep(500);
+    if (bv && bv._zoomAt) { // el zoom se ancla en el propio GnomOgro (si está en un borde del mapa, la cámara no puede centrarlo)
+      const r = (g.spriteEl || g.el).getBoundingClientRect();
+      bv._zoomAt(r.left + r.width / 2, r.top + r.height * 0.55, 1.75);
+    }
+    await sleep(700);
+    await this._nizakLine("bossend");
+
+    // La paliza.
+    const bar = document.createElement("div");
+    bar.className = "boss-beat";
+    bar.innerHTML = '<div class="boss-beat__time"><i></i></div><div class="boss-beat__n"><i class="ph-fill ph-fist"></i><b>0</b></div>';
+    document.body.appendChild(bar);
+    requestAnimationFrame(() => bar.classList.add("boss-beat--on"));
+    const fill = bar.querySelector(".boss-beat__time i"), num = bar.querySelector(".boss-beat__n b");
+    const hint = document.createElement("i");
+    hint.className = "ph-fill ph-hand-tap boss-tap-hint";
+    g.el.appendChild(hint);
+    let taps = 0, live = true;
+    const hit = () => {
+      if (!live) return;
+      taps++;
+      if (hint.isConnected) hint.remove();
+      if (taps <= CAMPAIGN_BOSS.beatMax) num.textContent = String(taps);
+      bar.classList.remove("boss-beat--pop"); void bar.offsetWidth; bar.classList.add("boss-beat--pop");
+      if (g.spriteEl && g.spriteEl.animate) {
+        const rot = (Math.random() - 0.5) * 5;
+        g.spriteEl.animate([{ transform: "scale(1.06,.9) translateY(6px) rotate(0deg)" }, { transform: `scale(1.2,.74) translateY(10px) rotate(${rot}deg)`, offset: 0.3 }, { transform: `scale(.97,1) translateY(4px) rotate(${-rot / 2}deg)`, offset: 0.7 }, { transform: "scale(1.06,.9) translateY(6px) rotate(0deg)" }], { duration: 170, easing: "ease-out" });
+      }
+      this._bloodBurst(g, 3 + Math.floor(Math.random() * 3));
+      if (typeof SFX !== "undefined" && SFX.hit) SFX.hit();
+      if (taps % 10 === 0) GnomOgro._shakeViewport(false);
+    };
+    const onPointer = (e) => { e.preventDefault(); e.stopPropagation(); hit(); };
+    const onKey = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } };
+    g.el.addEventListener("pointerdown", onPointer, true);
+    document.addEventListener("keydown", onKey);
+    const t0 = performance.now(), total = CAMPAIGN_BOSS.beatSecs * 1000;
+    await new Promise((resolve) => {
+      const step = () => {
+        const k = Math.min(1, (performance.now() - t0) / total);
+        fill.style.transform = `scaleX(${(1 - k).toFixed(4)})`;
+        if (k < 1) requestAnimationFrame(step); else resolve();
+      };
+      step();
+    });
+    live = false;
+    g.el.removeEventListener("pointerdown", onPointer, true);
+    document.removeEventListener("keydown", onKey);
+    if (hint.isConnected) hint.remove();
+    bar.classList.remove("boss-beat--on");
+    setTimeout(() => bar.remove(), 360);
+    document.body.classList.remove("boss-finale");
+    return Math.min(CAMPAIGN_BOSS.beatMax, taps);
   },
 
   // ---------- La IA del GnomOgro ----------

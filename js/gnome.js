@@ -920,6 +920,7 @@ function createGnomeInstance() {
       if (typeof Egg !== "undefined") Egg.addThrowMarker(unit, this); // lanzar contra el huevo (js/egg.js)
       if (typeof Crane !== "undefined") Crane.addThrowMarker(unit, this); // espantar a la grulla (js/crane.js)
       if (typeof Reliquia !== "undefined") Reliquia.addThrowMarker(unit, this); // lanzar al altar de la Reliquia (js/reliquia.js)
+      if (typeof GnomOgro !== "undefined" && GnomOgro.addThrowMarker) GnomOgro.addThrowMarker(unit, this); // sacrificar el gnomo contra el GnomOgro del jefe (js/gnomogro.js)
       if (typeof Sacrifice !== "undefined") Sacrifice.addThrowMarkers(unit, this); // agua, charcos de lava, setas y cepos (js/sacrifice.js)
       const movimiento = Units.moveRangeOf(unit);
       const tiles = this._throwableTiles(unit).filter((t) => !(typeof Sacrifice !== "undefined" && Sacrifice.isSacrificeTile(unit, t.row, t.col)));
@@ -1100,7 +1101,7 @@ function createGnomeInstance() {
         this.col = target.col;
         this.attachTo(target);
         let gained = this.computePassPoints(distance, holderType.movimiento);
-        if (typeof Campaign !== "undefined" && Campaign.active) gained = Math.max(gained, 2); // Campaña: un pase con éxito carga +2 (pegarle da +1)
+        if (typeof Campaign !== "undefined" && Campaign.active) gained = 2; // Campaña: un pase con éxito carga exactamente +2 (pegarle da +1)
         this._addPoints(gained);
         // Mismo feedback que un golpe (regla de oro: toda acción necesita
         // sonido Y texto/animación) — antes un pase con éxito no mostraba
@@ -1173,7 +1174,7 @@ function createGnomeInstance() {
 
       if (success) {
         let gained = this.computePassPoints(distance, holderType.movimiento);
-        if (typeof Campaign !== "undefined" && Campaign.active) gained = Math.max(gained, 2); // Campaña: un pase con éxito carga +2 (pegarle da +1)
+        if (typeof Campaign !== "undefined" && Campaign.active) gained = 2; // Campaña: un pase con éxito carga exactamente +2 (pegarle da +1)
         this._addPoints(gained);
         await this.landAt(end, { sound: () => SFX.gnomeLandSoft() });
         Units.spawnFloatingText(this, `+${gained}`, { className: "dmg-popup gnome-points-popup" });

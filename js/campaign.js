@@ -65,6 +65,8 @@ const CAMPAIGN_UPGRADES = [
 CAMPAIGN_UPGRADES.forEach((u) => u.cost.forEach((c) => { ["madera", "roca", "metal"].forEach((k) => { if (c[k]) c[k] = Math.round(c[k] * 1.3); }); }));
 // Coste en puntos de cada nivel de mejora (además de los recursos): 2, 4, 6... (vision cuesta el doble).
 CAMPAIGN_UPGRADES.forEach((u) => u.cost.forEach((c, i) => { c.p = (u.id === "vision" ? 4 : 2) * (i + 1); }));
+// Nuestra calavera (la de "este golpe lo mata", ver units.js) en vez de la de Phosphor: para el jefe y todo lo suyo.
+const CAMPAIGN_SKULL = '<img class="camp-skull-img" src="assets/iconos/calavera_miedo.png" alt="" draggable="false">';
 const CAMPAIGN_RES = ["madera", "roca", "metal"];
 // Materiales de botín de enemigos (los consumen las profesiones del campamento, js/campaign-camp.js). Iconos Phosphor de relleno hasta tener las imágenes.
 const CAMPAIGN_MATS = ["lana", "seda", "hierba", "colmillo"];
@@ -418,7 +420,7 @@ const Campaign = {
       return `<div class="${cls}" style="--x:${p[0]}%;--y:${p[1]}%;--mx:${p[2]}%;--my:${p[3]}%;--w:${p[4] || 170}px;--wm:${p[5] || 120}px;--d:${i * .1}s;--fd:${-i * 1.1}s">
         <button type="button" class="cmp-isle__btn" data-n="${c.n}" aria-label="${name}">
           <i class="ph-fill ph-caret-down cmp-arrow"></i>
-          <span class="cmp-isle__float">${here}<img class="cmp-isle__img" src="assets/niveles/isla_mushboom_forest.png" alt="">${c.boss ? (CampaignBoss.lockHtml() || '<span class="cmp-skull"><i class="ph-fill ph-skull"></i></span>') : ""}<span class="cmp-num"><span>${c.n}</span></span>${badge}</span>
+          <span class="cmp-isle__float">${here}<img class="cmp-isle__img" src="assets/niveles/isla_mushboom_forest.png" alt="">${c.boss ? (CampaignBoss.lockHtml() || `<span class="cmp-skull">${CAMPAIGN_SKULL}</span>`) : ""}<span class="cmp-num"><span>${c.n}</span></span>${badge}</span>
           <span class="cmp-shadow"></span><span class="cmp-name">${name}</span>${stars}
         </button></div>`;
     }).join("");
@@ -444,8 +446,8 @@ const Campaign = {
       action = `<button class="p5-banner p5-banner--action camp-play" data-play="${sel.n}"><span class="p5-banner__label">${t("cmp_play")}</span></button>`;
     }
 
-    const tile = (ic, val, lb, cls) => `<span class="cmp-tile${cls ? " " + cls : ""}"><i class="ph-fill ${ic}"></i><b>${val}</b><small>${lb}</small></span>`;
-    const tiles = sel.boss ? (CampaignBoss.ready() ? `<div class="cmp-tiles">${tile("ph-skull", GNOMOGRO_MAX_HP, t("cmp_boss_t_hp"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-sparkle", CAMPAIGN_BOSS.fairyUnits, t("cmp_boss_t_fairy"))}</div>` : CampaignBoss.reqHtml()) : `<div class="cmp-tiles">${tile("ph-users-three", sel.goal, t("cmp_stat_gnomes"))}${tile("ph-hammer", campaignChapterGnomes(sel) - this.remaining(sel.n) + "/" + campaignChapterGnomes(sel), t("cmp_stat_stamped"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-tent", this.campsBest(sel.n) + "/" + sel.camps, t("cmp_stat_camps"))}${sel.foe && sel.foe.arma ? tile("ph-sword", "+" + sel.foe.arma, t("cmp_stat_foeatk"), "cmp-tile--foe") : ""}${sel.foe && sel.foe.armadura ? tile("ph-shield", "+" + sel.foe.armadura, t("cmp_stat_foedef"), "cmp-tile--foe") : ""}</div>`;
+    const tile = (ic, val, lb, cls) => `<span class="cmp-tile${cls ? " " + cls : ""}">${ic === "ph-skull" ? CAMPAIGN_SKULL : `<i class="ph-fill ${ic}"></i>`}<b>${val}</b><small>${lb}</small></span>`;
+    const tiles = sel.boss ? (CampaignBoss.ready() ? `<div class="cmp-tiles">${tile("ph-skull", CAMPAIGN_BOSS.hp, t("cmp_boss_t_hp"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-sparkle", "×" + (typeof CampaignCamp !== "undefined" ? Math.max(1, CampaignCamp.roster().length) : 1), t("cmp_boss_t_fairy"))}</div>` : CampaignBoss.reqHtml()) : `<div class="cmp-tiles">${tile("ph-users-three", sel.goal, t("cmp_stat_gnomes"))}${tile("ph-hammer", campaignChapterGnomes(sel) - this.remaining(sel.n) + "/" + campaignChapterGnomes(sel), t("cmp_stat_stamped"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-tent", this.campsBest(sel.n) + "/" + sel.camps, t("cmp_stat_camps"))}${sel.foe && sel.foe.arma ? tile("ph-sword", "+" + sel.foe.arma, t("cmp_stat_foeatk"), "cmp-tile--foe") : ""}${sel.foe && sel.foe.armadura ? tile("ph-shield", "+" + sel.foe.armadura, t("cmp_stat_foedef"), "cmp-tile--foe") : ""}</div>`;
     const stars = sel.boss || !this.unlocked(sel.n) ? "" : this._starsHtml(sel.n, "cmp-strip__stars");
     const gearChips = typeof CampaignGear !== "undefined" && (sel.boss ? CampaignBoss.ready() : this.unlocked(sel.n)) ? CampaignGear.stripHtml() : "";
     const nav = (d, ic) => `<button type="button" class="cmp-nav cmp-nav--${d < 0 ? "prev" : "next"}" data-nav="${d}" ${(d < 0 && sel.n <= 1) || (d > 0 && sel.n >= CAMPAIGN_CHAPTERS.length) ? "disabled" : ""} aria-label="${d < 0 ? "‹" : "›"}"><i class="ph-fill ${ic}"></i></button>`;
@@ -704,7 +706,7 @@ const Campaign = {
     if (!ob || !ob.el) return;
     ob.el.classList.add("obelisk--campaign");
     const menu = ob.el.querySelector(".obelisk__menu");
-    if (!menu || menu.querySelector(".obelisk__menu-btn--extract")) return;
+    if (!menu || menu.querySelector(".obelisk__menu-btn--extract") || (this.run && this.run.boss)) return; // en el jefe no se extrae desde el obelisco
     const btn = document.createElement("button");
     btn.className = "obelisk__menu-btn obelisk__menu-btn--extract";
     btn.setAttribute("aria-label", this.t("cmp_extract"));
@@ -728,7 +730,7 @@ const Campaign = {
     this._hud.classList.toggle("camp-hud--ok", !r.boss && r.delivered >= r.goal);
     const left = r.maxTurns ? Math.max(0, r.maxTurns - ((typeof Turns !== "undefined" && Turns.roundNumber) || 1) + 1) : 0;
     const og = r.boss && typeof GnomOgro !== "undefined" ? GnomOgro.current : null;
-    const first = r.boss ? `<span data-tip="GnomOgro" class="camp-hud__item${og ? "" : " camp-hud__item--dim"}"><i class="ph-fill ph-skull"></i> ${this.t("cmp_hud_boss", { a: og ? og.hp : (r.over ? 0 : GNOMOGRO_MAX_HP), b: GNOMOGRO_MAX_HP })}</span>` : `<span class="camp-hud__item" data-tip="${this.t("cmp_hud_t_g")}"><i class="ph-fill ph-users-three"></i> ${this.t("cmp_hud", { a: r.delivered, b: r.goal })}</span>`;
+    const first = r.boss ? `<span data-tip="GnomOgro" class="camp-hud__item${og ? "" : " camp-hud__item--dim"}">${CAMPAIGN_SKULL} ${this.t("cmp_hud_boss", { a: og ? og.hp : (r.over ? 0 : CAMPAIGN_BOSS.hp), b: CAMPAIGN_BOSS.hp })}</span>` : `<span class="camp-hud__item" data-tip="${this.t("cmp_hud_t_g")}"><i class="ph-fill ph-users-three"></i> ${this.t("cmp_hud", { a: r.delivered, b: r.goal })}</span>`;
     this._hud.innerHTML = first +
       (r.maxTurns ? `<span data-tip="${this.t("cmp_hud_t_turns")}" class="camp-hud__item${left <= 3 && r.delivered < r.goal ? " camp-hud__item--warn" : ""}"><i class="ph-fill ph-hourglass-medium"></i> ${this.t("cmp_hud_turns", { a: left })}</span>` : "") + (typeof CampaignGear !== "undefined" ? CampaignGear.hudHtml() : "");
   },
@@ -889,14 +891,14 @@ const Campaign = {
     if (ob.hp <= 0) await Obelisks._destroy(ob);
   },
 
-  // Sin salida: ninguna unidad viva, nadie de la plantilla que puedas revivir con tus puntos y nada que malvender.
+  // Sin salida: ninguna unidad viva, nadie de la plantilla que puedas revivir con tus puntos más lo que consigas malvendiendo.
   // Antes era derrota; ahora el obelisco te da un ingreso de consuelo (+1 punto por turno) hasta que puedas reclutar.
   // Se ve en el desglose de Puntos de Gloria. (De momento solo existe en campaña.)
   isDesperate() {
     if (!this.active || !this.run || this.run.over || this.run.tutorial) return false;
     if (Units.list.some((u) => u.team === "player" && !u.gnome && u.hp > 0)) return false;
-    if (typeof Malvender !== "undefined" && Malvender.hasSellable()) return false;
-    const pts = (typeof Glory !== "undefined" && Glory.points && Glory.points.player) || 0;
+    // Lo que puedes reunir: tus puntos más todo lo que se pueda malvender (ahora también recursos y materiales, que valen poco).
+    const pts = ((typeof Glory !== "undefined" && Glory.points && Glory.points.player) || 0) + (typeof Malvender !== "undefined" && Malvender.totalValue ? Malvender.totalValue() : 0);
     if (typeof CampaignCamp !== "undefined" && this.run.squad) return !(CampaignCamp.recruitOptions() || []).some((o) => o.price <= pts);
     const cheapest = Math.min(...Object.keys(UNIT_TYPES).filter((k) => UNIT_TYPES[k].raceId === "mushboom_forest").map((k) => Units.recruitPriceFor(k)));
     return pts < cheapest;
@@ -994,7 +996,7 @@ const Campaign = {
     // Puntos sobrantes de la partida: también se extraen (con las mismas reglas de prórroga y red de seguridad que los recursos).
     const leftPts = this.netPts();
     got.pts = retreat ? Math.floor(leftPts * CAMPAIGN_RETREAT_KEEP) : fallen ? Math.floor(leftPts * saveR) : timeout ? Math.floor(leftPts * 0.1 * lvP) : leftPts;
-    if (killed && !r.depleted) CAMPAIGN_RES.forEach((k) => { got[k] += CAMPAIGN_BOSS.reward; }); // premio de la primera victoria sobre el jefe
+    if (killed && !r.depleted) CAMPAIGN_RES.forEach((k) => { got[k] += CampaignBoss.reward(r.bossTaps || 0); }); // premio de la primera victoria sobre el jefe: de 5 a 10 de cada recurso según las pulsaciones de la paliza final
     // Nivel agotado (ya no quedan gnomos): se puede jugar, pero no da botín.
     if (r.depleted) { got.pts = 0; CAMPAIGN_RES.forEach((k) => { got[k] = 0; }); }
     this.s.pts = (this.s.pts || 0) + got.pts;
@@ -1052,7 +1054,7 @@ const Campaign = {
     const note0 = retreat ? this.t("cmp_res_retn") : boss && completed ? this.t(again ? "cmp_res_boss_again" : "cmp_res_boss_note") : fairyNote ? fairyNote : fallen ? ((r.saveR || 0) > 0 ? this.t("cmp_res_ins", { p: Math.round(r.saveR * 100) }) : this.t("cmp_res_half"))
       : timeout ? (this.upLevel("prorroga") ? this.t("cmp_res_tprc", { p: 10 * this.upLevel("prorroga") }) : this.t("cmp_res_timeup")) : "";
     const note = (note0 + (r.keptGnomes ? " " + this.t("cmp_g_kept", { n: r.keptGnomes }) : "")).trim();
-    const row = (icon, label, val, small, i) => `<div class="res-row${bad ? " res-row--bad" : ""}" style="animation-delay:${0.1 + i * 0.12}s"><i class="ph-fill ${icon}"></i><span class="res-row__label">${label}</span><span class="res-row__val">${val}${small ? `<small> / ${small}</small>` : ""}</span></div>`;
+    const row = (icon, label, val, small, i) => `<div class="res-row${bad ? " res-row--bad" : ""}" style="animation-delay:${0.1 + i * 0.12}s">${icon === "ph-skull" && boss ? CAMPAIGN_SKULL : `<i class="ph-fill ${icon}"></i>`}<span class="res-row__label">${label}</span><span class="res-row__val">${val}${small ? `<small> / ${small}</small>` : ""}</span></div>`;
     const loot = [[CAMPAIGN_PTS_ICON, got.pts || 0, "pts"]].concat(CAMPAIGN_RES.map((k) => [CAMPAIGN_RES_ICON[k], got[k] || 0, k]));
     const lost = loot.every((x) => !x[1]);
     ov.innerHTML = `<div class="p5-banner res-card"><div class="res-body">

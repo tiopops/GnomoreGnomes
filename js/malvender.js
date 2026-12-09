@@ -65,6 +65,8 @@ const Malvender = {
   },
 
   hasSellable() { return this.entries().length > 0; },
+  // Puntos que sacarías vendiéndolo TODO (los recursos y materiales valen por unidad).
+  totalValue() { return this.entries().reduce((n, e) => n + this.priceOf(e) * (e.count || 1), 0); },
 
   _name(entry) {
     if (entry.kind === "resource") return RESOURCE_TYPES[entry.resourceId].name;

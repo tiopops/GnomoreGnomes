@@ -12,9 +12,24 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001731";
+const GG_VERSION = "v.001732";
 
 const GG_CHANGELOG = [
+  { v: "v.001732", date: "09/12/2026", title: "Campaña: el jefe Gnomogro", items: [
+      "Jefe: la isla del Gnomogro ya no se ve desaturada cuando se puede acceder a ella",
+      "Jefe: la calavera de la interfaz es ahora la del juego (la de golpe mortal) en vez del icono Phosphor",
+      "Jefe: diálogos de Nizak reescritos, y nuevo diálogo del remate final",
+      "Jefe: empiezas con todo el campamento reclutado, todos con hada; si el portador cae, el hada queda libre por el mapa y hay que cazarla de nuevo; los reclutados después empiezan sin hada",
+      "Jefe: «Pasar gnomo» también sirve para sacrificarlo contra el Gnomogro, quitándole vida igual a la carga del gnomo",
+      "Jefe: el Gnomogro tiene el doble de vida (60)",
+      "Jefe: los tótems se reparten de forma irregular teniendo en cuenta la línea entre el nacimiento del Gnomogro y tu obelisco",
+      "Campaña: pasar un gnomo lo carga exactamente +2",
+      "Jefe: al morir el Gnomogro la cámara se acerca y hay 10 segundos para machacarlo a toques (con barra, sangre y sprite aplastado); deja un charco de sangre y da entre 5 y 10 de cada recurso según los toques (100 = máximo)",
+      "Jefe: no se puede extraer desde el obelisco en este nivel",
+      "Ingreso de consuelo: ahora también se activa con 0 puntos, sin unidades y sin nada que valga la pena vender en la mochila",
+      "Malvender compra todo lo de la mochila, incluidos recursos, materiales y reliquias",
+      "Cuenta de pruebas: acceso a todos los capítulos y recursos infinitos",
+  ] },
   { v: "v.001731", date: "08/12/2026", title: "Campaña: Malvender, retirada y reclutar", items: [
       "Cuenta de pruebas: también entra al jefe del primer mundo (el Gnomogro) sin necesitar las hadas; el candado del mapa desaparece",
       "Globo de las unidades: el pico y el bocadillo son ahora una sola pieza (sin costura amarilla) y el pico sigue a la unidad",
