@@ -672,6 +672,11 @@ const Campaign = {
     if (fresh) Gnome.spawnNear(Math.min(size - 1, ob.row + (ob.row < size / 2 ? 4 : -4)), Math.min(size - 1, ob.col + (ob.col < size / 2 ? 3 : -3)));
     // El Hada: una por fase, escondida en un sitio distinto cada vez.
     if (typeof Fairy !== "undefined" && !this.run.tutorial) Fairy.place(size, ob, (r, c) => this._free(r, c, size));
+    // Las unidades que salen del obelisco al empezar "aparecen" igual que si acabaran de llegar andando: si el hada las ve, huye.
+    if (typeof Fairy !== "undefined" && !this.run.tutorial) setTimeout(() => {
+      if (!this.run || this.run.over || typeof Units === "undefined") return;
+      Units.list.filter((u) => u.team === "player" && !u.gnome).forEach((u) => Fairy.reactToPlayerMove(u));
+    }, 900);
     if (typeof Obelisks.refreshAll === "function") Obelisks.refreshAll();
     this._showHud();
   },
@@ -996,7 +1001,7 @@ const Campaign = {
     // Puntos sobrantes de la partida: también se extraen (con las mismas reglas de prórroga y red de seguridad que los recursos).
     const leftPts = this.netPts();
     got.pts = retreat ? Math.floor(leftPts * CAMPAIGN_RETREAT_KEEP) : fallen ? Math.floor(leftPts * saveR) : timeout ? Math.floor(leftPts * 0.1 * lvP) : leftPts;
-    if (killed && !r.depleted) CAMPAIGN_RES.forEach((k) => { got[k] += CampaignBoss.reward(r.bossTaps || 0); }); // premio de la primera victoria sobre el jefe: de 5 a 10 de cada recurso según las pulsaciones de la paliza final
+    if (killed && !r.depleted) { r.bossLoot = CampaignBoss.rollReward(r.bossTaps || 0); CAMPAIGN_RES.forEach((k) => { got[k] += r.bossLoot[k] || 0; }); } // premio de la primera victoria sobre el jefe: de 5 a 10 de cada recurso según las pulsaciones de la paliza final
     // Nivel agotado (ya no quedan gnomos): se puede jugar, pero no da botín.
     if (r.depleted) { got.pts = 0; CAMPAIGN_RES.forEach((k) => { got[k] = 0; }); }
     this.s.pts = (this.s.pts || 0) + got.pts;
@@ -1040,7 +1045,7 @@ const Campaign = {
   onBossKilled(killerTeam) {
     const r = this.run;
     if (!r || !r.boss || r.over) return;
-    if (killerTeam === "player") { r.kills++; this._finish("boss"); }
+    if (killerTeam === "player") { r.kills++; this._finish("boss"); this._refreshHud(); }
   },
 
   _showResult({ completed, fallen, timeout, retreat, got, rescued, newFairy, bonus, boss, again }) {

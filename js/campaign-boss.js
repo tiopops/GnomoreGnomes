@@ -33,8 +33,8 @@ const CAMPAIGN_BOSS = {
   totems: 5,          // tótems neutrales repartidos
   beatSecs: 10,       // duración de la paliza final
   beatMax: 100,       // pulsaciones que cuentan como máximo
-  rewardMin: 5,       // de CADA recurso con 0 pulsaciones
-  rewardMax: 10,      // de CADA recurso con 100 pulsaciones
+  rewardMin: 5,       // tope bajo del rango de CADA recurso con 100 pulsaciones (con menos, el rango baja en proporción)
+  rewardMax: 10,      // tope alto del rango con 100 pulsaciones
   totemHp: 5,         // = las 5 cargas de un gnomo
   arrowRange: 2,      // casillas a las que un tótem propio dispara al GnomOgro
   arrowDmg: 1,
@@ -51,7 +51,7 @@ const CAMPAIGN_BOSS = {
     cmp_hud_boss: "GnomOgro {a}/{b}",
     cmp_res_boss_ok: "¡GNOMOGRO FUERA DE JUEGO!",
     cmp_res_boss_k: "GnomOgro derrotado", cmp_res_boss_t: "Turnos usados",
-    cmp_res_boss_note: "De cinco a diez de cada recurso, según lo a conciencia que fuera la paliza. Nizak aún no sabe si aplaudirte o salir corriendo.",
+    cmp_res_boss_note: "De todo un poco, y más cuanto más a conciencia fuera la paliza: hasta diez de cada uno. Nizak aún no sabe si aplaudirte o salir corriendo.",
     cmp_res_boss_again: "Ya lo habías derrotado: esta vez solo la gloria. Y la gloria no se come.",
   };
   const en = {
@@ -62,7 +62,7 @@ const CAMPAIGN_BOSS = {
     cmp_hud_boss: "GnomOgre {a}/{b}",
     cmp_res_boss_ok: "GNOMOGRE DOWN!",
     cmp_res_boss_k: "GnomOgre defeated", cmp_res_boss_t: "Turns used",
-    cmp_res_boss_note: "Five to ten of every resource, depending on how thorough the beating was. Nizak can't decide whether to applaud or run away.",
+    cmp_res_boss_note: "A bit of everything, and the more thorough the beating the more you get: up to ten of each. Nizak can't decide whether to applaud or run away.",
     cmp_res_boss_again: "You'd already beaten him: glory only this time. And glory isn't edible.",
   };
   Object.assign(STRINGS.es, es);
@@ -354,9 +354,16 @@ const CampaignBoss = {
 
   // ---------- La paliza final ----------
   // Botín por recurso según las pulsaciones: 5 con 0, 10 con 100 (o más), proporcional en medio.
-  reward(taps) {
+  // Botín de la paliza: TODOS los recursos del campamento (madera, roca, metal y los materiales), cada uno con una cantidad
+  // al azar dentro de un rango que sube con las pulsaciones: con 100 sale de 5 a 10 de cada uno; con menos, el rango baja en proporción.
+  range(taps) {
     const k = Math.max(0, Math.min(CAMPAIGN_BOSS.beatMax, taps | 0)) / CAMPAIGN_BOSS.beatMax;
-    return Math.round(CAMPAIGN_BOSS.rewardMin + (CAMPAIGN_BOSS.rewardMax - CAMPAIGN_BOSS.rewardMin) * k);
+    return [Math.max(1, Math.round(CAMPAIGN_BOSS.rewardMin * k)), Math.max(2, Math.round(CAMPAIGN_BOSS.rewardMax * k))];
+  },
+  rollReward(taps) {
+    const [lo, hi] = this.range(taps), out = {};
+    CAMPAIGN_RES.concat(CAMPAIGN_MATS).forEach((k) => { out[k] = lo + Math.floor(Math.random() * (hi - lo + 1)); });
+    return out;
   },
 
   // Una sola frase de Nizak con el mismo marco que la historia. Se cumple al pulsar el botón (o Intro/Espacio).

@@ -674,7 +674,7 @@ const Gnomoteca = {
     this._toastBusy = true;
     const el = document.createElement("div");
     el.className = "gnomo-toast" + (o.gold ? " gnomo-toast--gold" : "");
-    el.innerHTML = `<i class="ph-bold ph-${this._esc(o.icon)} gnomo-toast__ico"></i><span class="gnomo-toast__tx"><small>${o.gold ? "Logro desbloqueado" : "Gnomoteca"}</small>${o.name ? `<strong>${this._esc(o.name)}</strong>` : ""}</span><em class="gnomo-toast__xp"><b>+${o.xp}</b> XP</em>`;
+    el.innerHTML = `<i class="ph-bold ph-${this._esc(o.icon)} gnomo-toast__ico"></i><span class="gnomo-toast__tx"><small>${o.gold ? "Logro desbloqueado" : "Gnomoteca"}</small>${o.name ? `<strong>${this._esc(o.name)}</strong>` : ""}</span>${o.xp != null ? `<em class="gnomo-toast__xp"><b>+${o.xp}</b> XP</em>` : ""}`;
     document.body.appendChild(el);
     try { if (typeof SFX !== "undefined" && SFX.enabled) (SFX.missionDone || SFX.click).call(SFX); } catch (e) {}
     const done = () => { el.remove(); setTimeout(() => this._nextToast(), 250); };

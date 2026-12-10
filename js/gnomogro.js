@@ -691,7 +691,7 @@ const GnomOgro = {
       }
     }
     if (typeof Fog !== "undefined") Fog.applyVisibility();
-    if (inCampaign && g.isCampaignBoss && killerTeam === "player") await sleep(1100); // se ve el charco antes de la pantalla de resultados
+    if (inCampaign && g.isCampaignBoss && killerTeam === "player") await new Promise((res) => setTimeout(res, 1100)); // se ve el charco antes de la pantalla de resultados
     if (inCampaign && typeof Campaign.onBossKilled === "function") Campaign.onBossKilled(killerTeam); // jefe de la Campaña (js/campaign-boss.js)
   },
 };

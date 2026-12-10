@@ -251,7 +251,7 @@ const CampaignCamp = {
       const n = mats[k] || 0;
       got[k] = kind === "retreat" ? Math.floor(n * CAMPAIGN_RETREAT_KEEP) : kind === "fallen" ? Math.floor(n * saveR) : kind === "timeout" ? Math.floor(n * 0.1 * lvP) : n;
     });
-    if (kind === "boss" && !r.depleted) { const b = this.roll("boss"); Object.keys(b).forEach((k) => { if (CAMPAIGN_MATS.includes(k)) got[k] = (got[k] || 0) + b[k]; else if (CAMPAIGN_RES.includes(k)) got[k] = (got[k] || 0); }); }
+    if (kind === "boss" && !r.depleted) { const b = r.bossLoot || CampaignBoss.rollReward(r.bossTaps || 0); CAMPAIGN_MATS.forEach((k) => { got[k] = (got[k] || 0) + (b[k] || 0); }); } // botín de la paliza (ver CampaignBoss.rollReward)
     if (r.depleted) CAMPAIGN_MATS.forEach((k) => { got[k] = 0; });
     CAMPAIGN_MATS.forEach((k) => this.addMat(k, got[k] || 0));
     return got;

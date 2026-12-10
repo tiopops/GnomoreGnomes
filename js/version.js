@@ -16,6 +16,10 @@ const GG_VERSION = "v.001732";
 
 const GG_CHANGELOG = [
   { v: "v.001732", date: "09/12/2026", title: "Campaña: el jefe Gnomogro", items: [
+      "Jefe: el botín de la paliza incluye todos los recursos y materiales del campamento, cada uno con una cantidad al azar dentro de un rango que sube con los golpes (con 100, de 5 a 10 de cada uno)",
+      "Gnomoteca: el aviso de una imagen de perfil nueva ya no dice «+undefined XP»",
+      "Hada: las unidades que salen del obelisco al empezar la partida también la espantan si la tienen a la vista, como si acabaran de llegar andando",
+      "Jefe: al morir el Gnomogro, tras ver el charco de sangre, la fase termina con la pantalla de victoria y los recursos conseguidos (el marcador de vida queda a 0)",
       "Campaña: con la reliquia AcariciaGnomos, cada golpe al gnomo carga +2 en vez de +1 (+1 más por cada puño extra)",
       "Jefe: el Gnomogro también golpea a nuestro obelisco cuando lo tiene al lado, quitándole 3 de vida por golpe",
       "Jefe: sale toda la plantilla del campamento (hasta 5, sin el tope de población) y solo 4 unidades al azar llevan hada",
