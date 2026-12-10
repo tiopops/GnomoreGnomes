@@ -111,8 +111,12 @@ const Music = {
     }
   },
 
+  // Fuerza una pista (p. ej. "menu") y su ritmo; forceTrack(null) devuelve el control.
+  forceTrack(k, rate) { this._force = k || null; this.setTempo(rate || 1); this._refresh(); },
+
   _wanted() {
     if (!this.enabled) return null;
+    if (this._force) return this._force;
     const board = document.getElementById("screen-board");
     if (!(board && board.classList.contains("screen--active"))) {
       const cs = document.getElementById("screen-campaign");

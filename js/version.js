@@ -16,6 +16,10 @@ const GG_VERSION = "v.001732";
 
 const GG_CHANGELOG = [
   { v: "v.001732", date: "09/12/2026", title: "Campaña: el jefe Gnomogro", items: [
+      "Fogata: da +1 de población y de plantilla en los niveles 1, 3 y 5 (el obelisco de campaña ya respeta ese tope) y abarata las curas en los niveles 2 y 4",
+      "Campamento: quitada la frase «Fichar gnomos de lujo sale caro» y los números que cambian con el nivel de cada profesión salen en amarillo",
+      "Jefe: durante la paliza final suena la música del menú acelerada",
+      "Resultado de fase: los materiales usan los iconos nuevos, y el aviso «¡Ya puedes comprar!» ya no repite siempre el mismo objeto",
       "Hada (campaña): quien la lleva suma +1 extra a la carga del gnomo al pegarle y al lanzarlo; actualizados el tutorial, la Gnomoteca y el diálogo del jefe",
       "Jefe: si una seta explota junto al Gnomogro (p. ej. al matar a su portador) también le hace daño a él, además de a los demás",
       "Jefe: el Gnomogro marcha hacia tu obelisco y le quita 5 por golpe; solo se desvía por un portador de hada a 3 casillas o menos (o lo machaca si lo tiene al lado)",

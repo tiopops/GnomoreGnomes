@@ -51,7 +51,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_fogata: "Fogata", cc_forja: "Forja", cc_sastreria: "Sastrería", cc_alquimia: "Alquimia",
     cc_fogata_d: "El corazón del campamento: la plantilla, las curas y los nuevos reclutas.", cc_forja_d: "Garrotes y corazas: objetos para tus unidades.", cc_sastreria_d: "Capas, fajines, sacos de dormir y ropa acolchada.", cc_alquimia_d: "Pociones: las llevas en la mochila y las bebes cuando quieras.",
     cc_unbuilt: "Sin construir", cc_build: "Construir", cc_build_t: "Construir {n}", cc_build_d: "Se levanta en un momento y siempre estará en tu campamento.", cc_build_p: "Construye este puesto con recursos para empezar a usarlo.",
-    cc_up_t: "Mejorar {n} a nivel {l}", cc_up_fogata: "Más sitio en la plantilla y curas más baratas.", cc_up_forja: "Sus objetos salen más potentes y duran más capítulos.", cc_up_sastreria: "Sus prendas salen más potentes y duran más capítulos.", cc_up_alquimia: "Sus pociones salen más potentes y duran más turnos.", cc_up_joyeria: "Más gemas por fundición, más ranuras y talismanes de nivel más alto.", cc_h_forja: "ARMAS Y ARMADURAS", cc_h_sastreria: "PRENDAS", cc_h_alquimia: "POCIONES", cc_h_bag: "BOLSA DE CAMPAMENTO", cc_up: "Mejorar", cc_get: "Conseguir", cc_max: "MÁX.",
+    cc_up_t: "Mejorar {n} a nivel {l}", cc_up_fogata: "Niveles impares: +1 de población y de plantilla. Niveles pares: curas un 25 % más baratas.", cc_up_forja: "Sus objetos salen más potentes y duran más capítulos.", cc_up_sastreria: "Sus prendas salen más potentes y duran más capítulos.", cc_up_alquimia: "Sus pociones salen más potentes y duran más turnos.", cc_up_joyeria: "Más gemas por fundición, más ranuras y talismanes de nivel más alto.", cc_h_forja: "ARMAS Y ARMADURAS", cc_h_sastreria: "PRENDAS", cc_h_alquimia: "POCIONES", cc_h_bag: "BOLSA DE CAMPAMENTO", cc_up: "Mejorar", cc_get: "Conseguir", cc_max: "MÁX.",
     cc_need: "Sube {n} a nivel {l}", cc_next: "Siguiente",
     
     cc_slots: "Equipas hasta {n} talismanes. Sube la joyería para llevar más.", cc_free: "Libre", cc_slot_lock: "Joyería nivel {n}", cc_remove: "quitar",
@@ -68,7 +68,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_stat_aguante: "Aguante", cc_stat_movimiento: "Movimiento", cc_stat_fuerza: "Fuerza", cc_stat_agilidad: "Agilidad", cc_stat_percepcion: "Percepción",
     
     
-    cc_joyeria: "Joyería", cc_joyeria_d: "Gemas y talismanes: lo único que da ventajas para siempre.", cc_up_j: "Más ranuras de talismán y joyas más potentes.", cc_h_hire: "RECLUTAR", cc_hire_d: "Desbloquea unidades de otras razas y contrátalas. Como máximo, 5 en tu plantilla. Fichar gnomos de lujo sale caro.", cc_hire: "Contratar", cc_unlock: "Desbloquear", cc_race_mushboom_forest: "Bosque de Setas", cc_race_colinas_rockntroll: "Colinas Rock'n'Troll", cc_race_equipo_enmurallado: "Equipo Enmurallado", cc_race_equipo_surcanubes: "Equipo Surcanubes",
+    cc_joyeria: "Joyería", cc_joyeria_d: "Gemas y talismanes: lo único que da ventajas para siempre.", cc_up_j: "Más ranuras de talismán y joyas más potentes.", cc_h_hire: "RECLUTAR", cc_hire_d: "Desbloquea unidades de otras razas y contrátalas. Como máximo, 5 en tu plantilla.", cc_hire: "Contratar", cc_unlock: "Desbloquear", cc_race_mushboom_forest: "Bosque de Setas", cc_race_colinas_rockntroll: "Colinas Rock'n'Troll", cc_race_equipo_enmurallado: "Equipo Enmurallado", cc_race_equipo_surcanubes: "Equipo Surcanubes",
     cc_dismiss: "Despedir", cc_dis_t: "¿Despedir a {n}?", cc_dis_ok: "Se va con lo puesto y sin rencores (los suyos, al menos). No vuelve.", cc_dis_res: "Su objeto ({o}) pasa a la reserva.", cc_dis_lost: "La reserva está llena: su objeto ({o}) se perderá para siempre. ¿Seguro?", cc_dis_go: "Despedir", cc_dis_no: "Cancelar",
     cc_unit_item: "OBJETO", cc_item_none: "Sin objeto equipado", cc_item_swap: "Cambiar por:", cc_item_empty: "Fabrica algo en la Forja, la Sastrería o la Alquimia y equípalo desde aquí.",
     
@@ -79,7 +79,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_fogata: "Campfire", cc_forja: "Forge", cc_sastreria: "Tailor", cc_alquimia: "Alchemy",
     cc_fogata_d: "The heart of the camp: the roster, healing and new recruits.", cc_forja_d: "Clubs and cuirasses: items for your units.", cc_sastreria_d: "Capes, sashes, sleeping bags and padded clothes.", cc_alquimia_d: "Potions: carried in the backpack and drunk whenever you want.",
     cc_unbuilt: "Not built", cc_build: "Build", cc_build_t: "Build {n}", cc_build_d: "It goes up in a moment and will always be in your camp.", cc_build_p: "Build this station with resources to start using it.",
-    cc_up_t: "Upgrade {n} to level {l}", cc_up_fogata: "More roster room and cheaper healing.", cc_up_forja: "Its items come out stronger and last more chapters.", cc_up_sastreria: "Its garments come out stronger and last more chapters.", cc_up_alquimia: "Its potions come out stronger and last more turns.", cc_up_joyeria: "More gems per smelt, more slots and higher-level talismans.", cc_h_forja: "WEAPONS AND ARMOR", cc_h_sastreria: "GARMENTS", cc_h_alquimia: "POTIONS", cc_h_bag: "CAMP BAG", cc_up: "Upgrade", cc_get: "Get", cc_max: "MAX",
+    cc_up_t: "Upgrade {n} to level {l}", cc_up_fogata: "Odd levels: +1 population and roster room. Even levels: healing 25% cheaper.", cc_up_forja: "Its items come out stronger and last more chapters.", cc_up_sastreria: "Its garments come out stronger and last more chapters.", cc_up_alquimia: "Its potions come out stronger and last more turns.", cc_up_joyeria: "More gems per smelt, more slots and higher-level talismans.", cc_h_forja: "WEAPONS AND ARMOR", cc_h_sastreria: "GARMENTS", cc_h_alquimia: "POTIONS", cc_h_bag: "CAMP BAG", cc_up: "Upgrade", cc_get: "Get", cc_max: "MAX",
     cc_need: "Raise {n} to level {l}", cc_next: "Next",
     
     cc_slots: "You equip up to {n} talismans. Upgrade the jewelry to carry more.", cc_free: "Free", cc_slot_lock: "Jewelry level {n}", cc_remove: "remove",
@@ -99,7 +99,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     
     cc_dismiss: "Dismiss", cc_dis_t: "Dismiss {n}?", cc_dis_ok: "They leave with the clothes on their back and no hard feelings (theirs, at least). They won't be back.", cc_dis_res: "Their item ({o}) goes to the reserve.", cc_dis_lost: "The reserve is full: their item ({o}) will be lost forever. Are you sure?", cc_dis_go: "Dismiss", cc_dis_no: "Cancel",
     cc_unit_item: "ITEM", cc_item_none: "No item equipped", cc_item_swap: "Swap for:", cc_item_empty: "Craft something at the Forge, Tailor or Alchemy and equip it from here.",
-    cc_joyeria: "Jewelry", cc_joyeria_d: "Gems and talismans: the only thing that gives perks forever.", cc_up_j: "More talisman slots and stronger jewels.", cc_h_hire: "RECRUIT", cc_hire_d: "Unlock units from other races and hire them. 5 in your roster at most. Luxury gnomes are not cheap.", cc_hire: "Hire", cc_unlock: "Unlock", cc_race_mushboom_forest: "Mushboom Forest", cc_race_colinas_rockntroll: "Rock'n'Troll Hills", cc_race_equipo_enmurallado: "Walled Team", cc_race_equipo_surcanubes: "Skyclouds Team",
+    cc_joyeria: "Jewelry", cc_joyeria_d: "Gems and talismans: the only thing that gives perks forever.", cc_up_j: "More talisman slots and stronger jewels.", cc_h_hire: "RECRUIT", cc_hire_d: "Unlock units from other races and hire them. 5 in your roster at most.", cc_hire: "Hire", cc_unlock: "Unlock", cc_race_mushboom_forest: "Mushboom Forest", cc_race_colinas_rockntroll: "Rock'n'Troll Hills", cc_race_equipo_enmurallado: "Walled Team", cc_race_equipo_surcanubes: "Skyclouds Team",
     cc_loot_mats: "Materials", cc_roster_lost: "Your roster was lost with the fall.", cc_roster_kept: "Your roster rests at the camp.",
   };
   Object.assign(STRINGS.es, es);
@@ -121,8 +121,8 @@ const CampaignCamp = {
   roman(n) { return ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][n] || String(n); },
   lv(st) { return Math.min(CAMP_MAXLV, Math.max(st === "fogata" ? 1 : 0, this._up()["st_" + st] || 0)); },
   slots() { return Math.min(4, 1 + Math.max(1, this.lv("joyeria"))); }, // la Joyería decide cuántos talismanes de ranura llevas (2 a 4)
-  rosterMax() { return Math.min(CAMP_ROSTER_MAX, 2 + this.lv("fogata")); }, // la Fogata decide cuántos caben en la plantilla
-  healCost(hurt) { return Math.max(1, Math.ceil(hurt * [1, .85, .7, .55, .4][this.lv("fogata") - 1])); }, // y lo barato que sale curarlos
+  rosterMax() { return Math.min(CAMP_ROSTER_MAX, CAMPAIGN_BASE_POP + Campaign.fogataPop()); }, // la Fogata decide cuántos caben en la plantilla
+  healCost(hurt) { return Math.max(1, Math.ceil(hurt * [1, .7, .7, .45, .45][this.lv("fogata") - 1])); }, // y lo barato que sale curarlos
 
   // ---------- Objetos de la plantilla (los fabrica js/campaign-craft.js) ----------
   // Fila "objeto equipado" para la ficha de unidad durante la partida (js/unitinfo.js).
@@ -601,7 +601,10 @@ const CampaignCamp = {
   },
   _sw() { return `<div class="cc-sw">${CAMP_ORDER.map((k) => `<button type="button" data-cc-sw="${k}" class="${this.sel === k ? "on" : ""}${this.lv(k) ? "" : " dim"}" aria-label="${this.t("cc_" + k)}"><i class="ph-fill ${CAMP_STATIONS[k].icon}"></i><span>${this.t("cc_" + k)}</span></button>`).join("")}</div>`; },
   _pips(l, m) { return `<span class="camp-pips">${Array.from({ length: m }, (_, i) => `<i class="camp-pip${i < l ? " camp-pip--on" : ""}"></i>`).join("")}</span>`; },
+  // Los números de las descripciones (los que cambian con el nivel) salen en amarillo.
+  _nums(h) { return String(h == null ? "" : h).split(/(<[^>]*>)/).map((p) => (p.startsWith("<") ? p : p.replace(/\d+(?:[.,]\d+)?(?:\s?%)?/g, (m) => `<b class="cc-num">${m}</b>`))).join(""); },
   _card({ icon, ic, acc, n, d, nx, foot, lock, on, img }) {
+    d = this._nums(d); nx = nx ? this._nums(nx) : nx;
     return `<div class="camp-card camp-card--rel cc-card${on ? " camp-card--on" : ""}${lock ? " cc-card--lock" : ""}" style="--acc:${acc || "#ffcf3f"}"><div class="camp-card__head"><span class="camp-card__badge${ic ? " camp-card__badge--img" : ""}">${ic || `<i class="ph-fill ${icon} camp-card__icon"></i>`}</span><div class="camp-card__txt"><b>${n}</b><span>${d}</span>${nx ? `<span class="gear-next"><b>${this.t("cc_next")}:</b> ${nx}</span>` : ""}</div></div>${foot ? `<div class="camp-card__foot">${foot}</div>` : ""}</div>`;
   },
   _btn(label, attrs, dis, cls) { return `<button type="button" class="camp-up__buy ${cls || ""}" ${attrs} ${dis ? "disabled" : ""}>${label}</button>`; },

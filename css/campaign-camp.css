@@ -402,3 +402,5 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 .cc-scene[data-lay=port] .cc-ubody .cc-lvb { position: absolute; left: 4%; top: 2%; z-index: 5; font-size: .8rem; line-height: 1.2; padding: 1px 6px 0; box-shadow: 2px 2px 0 rgba(0,0,0,.6); transform: skewX(-8deg); }
 .cc-scene[data-lay=port] .cc-badge { width: 32px; height: 32px; font-size: 1.2rem; border-width: 3px; top: -4px; right: -2px; }
 .cc-scene[data-lay=port] .cc-pot { width: 28px; height: 28px; font-size: .95rem; top: -6px; right: -6px; }
+
+.cc-card .camp-card__txt .cc-num { color: #ffcf3f; font-weight: 900; }

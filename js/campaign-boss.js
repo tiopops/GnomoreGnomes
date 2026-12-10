@@ -454,6 +454,7 @@ const CampaignBoss = {
     }
     await sleep(700);
     await this._nizakLine("bossend");
+    if (typeof Music !== "undefined" && Music.forceTrack) Music.forceTrack("menu", 1.35);
 
     // La paliza.
     const bar = document.createElement("div");
@@ -500,6 +501,7 @@ const CampaignBoss = {
     bar.classList.remove("boss-beat--on");
     setTimeout(() => bar.remove(), 360);
     document.body.classList.remove("boss-finale");
+    if (typeof Music !== "undefined" && Music.forceTrack) Music.forceTrack(null, 1);
     return Math.min(CAMPAIGN_BOSS.beatMax, taps);
   },
 

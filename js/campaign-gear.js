@@ -203,7 +203,7 @@ const CampaignGear = {
 
   // ---------- Próxima meta (efecto de gradiente de meta: lo siguiente siempre está cerca) ----------
   _goal() {
-    const s = Campaign.s, best = { f: 2, cost: 1e9 };
+    const s = Campaign.s, best = { f: 2, cost: 1e9 }, ready = [];
     let pick = null;
     const consider = (name, icon, cost) => {
       if (!cost) return;
@@ -213,10 +213,14 @@ const CampaignGear = {
       if (!total) return;
       const miss = keys.reduce((a, k) => a + Math.max(0, (cost[k] || 0) - have(k)), 0);
       const f = miss / total;
+      const cand = { name, icon, cost, miss: keys.reduce((o, k) => { o[k] = Math.max(0, (cost[k] || 0) - have(k)); return o; }, {}), now: miss === 0 };
+      if (miss === 0) ready.push(cand); // varias cosas ya al alcance: se elige una distinta cada vez
       if (f < best.f || (f === best.f && total < best.cost)) { best.f = f; best.cost = total; pick = { name, icon, cost, miss: keys.reduce((o, k) => { o[k] = Math.max(0, (cost[k] || 0) - have(k)); return o; }, {}), now: miss === 0 }; }
     };
     CAMPAIGN_UPGRADES.forEach((u) => { const lv = Campaign.upLevel(u.id); if (lv < u.max) consider(this.t("cmp_up_" + u.id), u.icon, u.cost[lv]); });
     GEAR_DEFS.forEach((d) => { if (!this.available(d)) return; const lv = this.level(d.id); if (lv < d.max) consider(this.t("cmp_g_" + d.id + "_n"), d.icon, d.cost[lv]); });
+    if (ready.length > 1) { const last = this._lastGoal; const opts = ready.filter((c) => c.name !== last); pick = opts[Math.floor(Math.random() * opts.length)]; }
+    if (pick) this._lastGoal = pick.name;
     return pick;
   },
   goalHtml(where) {

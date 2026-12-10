@@ -326,7 +326,11 @@ const Campaign = {
   _gb(id) { return typeof CampaignGear !== "undefined" ? CampaignGear.bonus(id) : 0; },
   // Veteranía de los neutrales del capítulo en juego (arma / armadura); 0 fuera de Campaña y en el tutorial.
   foeBonus(id) { if (!this.active || !this.run) return 0; const ch = this.ch(this.run.n); return (ch && ch.foe && ch.foe[id]) || 0; },
-  popLimit() { return CAMPAIGN_BASE_POP + this.upLevel("pop") + this._gb("pop"); },
+  fogataPop() { // la Fogata da +1 de población en sus niveles 1, 3 y 5
+    const lv = typeof CampaignCamp !== "undefined" && CampaignCamp.lv ? CampaignCamp.lv("fogata") : 1;
+    return Math.floor((Math.max(1, lv) - 1) / 2);
+  },
+  popLimit() { return CAMPAIGN_BASE_POP + this.fogataPop() + this.upLevel("pop") + this._gb("pop"); },
   gnomeCap() { return CAMPAIGN_BASE_CARRY + (typeof CampaignCraft !== "undefined" ? CampaignCraft.paddedBonus() : 0); },
   _gems() { return typeof CampaignCraft !== "undefined" ? CampaignCraft.GEM_IDS : []; },
   _have(k) { return CAMPAIGN_MATS.includes(k) ? (this.s.up["m_" + k] || 0) : this._gems().includes(k) ? CampaignCraft.gem(k) : (this.s.res[k] || 0); },
@@ -1067,7 +1071,7 @@ const Campaign = {
       ${boss ? "" : `<div class="res-stars${this.perfect(r.n) ? " res-stars--fairy" : ""}">${this.starFlags(r.n).map((on) => `<i class="ph-fill ph-star res-star${on ? " res-star--on" : ""}"></i>`).join("")}</div>`}
       <div class="res-rows">${boss ? `${row("ph-skull", this.t("cmp_res_boss_k"), completed ? "✔" : "✘", 0, 0)}${row("ph-hourglass-medium", this.t("cmp_res_boss_t"), Math.min((typeof Turns !== "undefined" && Turns.roundNumber) || 1, r.maxTurns || 99), r.maxTurns || 0, 1)}` : `${row("ph-flag-banner", this.t("cmp_res_g"), r.delivered, r.goal, 0)}${row("ph-skull", this.t("cmp_res_k"), r.kills, 0, 1)}${row("ph-tent", this.t("cmp_stat_camps"), r.campsCleared || 0, maxCamps, 2)}`}</div>
       <div class="res-loot-h">${this.t(lost && bad ? "cmp_res_lost" : "cmp_res_loot")}</div>
-      <div class="res-loot">${loot.map((x, i) => `<div data-tip="${this._rn(x[2])}" class="res-tile${x[1] ? "" : " res-tile--zero"}" style="animation-delay:${0.5 + i * 0.09}s"><img src="${x[0]}" alt=""><b>+${x[1]}</b></div>`).join("")}${CAMPAIGN_MATS.filter((k) => got.mats && got.mats[k]).map((k, i) => `<div data-tip="${this._rn(k)}" class="res-tile" style="animation-delay:${0.9 + i * 0.09}s"><i class="ph-fill ${CAMPAIGN_MAT_ICON[k].i}" style="color:${CAMPAIGN_MAT_ICON[k].c}"></i><b>+${got.mats[k]}</b></div>`).join("")}</div>
+      <div class="res-loot">${loot.map((x, i) => `<div data-tip="${this._rn(x[2])}" class="res-tile${x[1] ? "" : " res-tile--zero"}" style="animation-delay:${0.5 + i * 0.09}s"><img src="${x[0]}" alt=""><b>+${x[1]}</b></div>`).join("")}${CAMPAIGN_MATS.filter((k) => got.mats && got.mats[k]).map((k, i) => `<div data-tip="${this._rn(k)}" class="res-tile" style="animation-delay:${0.9 + i * 0.09}s"><img src="${CAMPAIGN_MAT_ICON[k].img}" alt=""><b>+${got.mats[k]}</b></div>`).join("")}</div>
       ${typeof CampaignGear !== "undefined" ? CampaignGear.goalHtml("res") : ""}
       ${note ? `<p class="res-note${fairyNote ? " res-note--fairy" : ""}">${note}</p>` : ""}
       <div class="res-foot"><button type="button" class="p5-banner p5-banner--action res-go"><span class="p5-banner__label"><i class="ph-fill ph-map-trifold"></i> ${this.t("cmp_back_map")}</span></button></div></div></div>`;
