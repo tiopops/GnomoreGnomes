@@ -72,7 +72,7 @@ const GNOMOGRO_MAX_HP = 30;
 const GNOMOGRO_ATTACK = 10; // daño real de su golpe (unidades y Obelisco)
 const GNOMOGRO_PERCEPTION_RADIUS = 1;
 const GNOMOGRO_ATTACK_RANGE = 1;
-const GNOMOGRO_BOSS_OBELISK_DMG = 3; // jefe de la Campaña: lo que quita a un Obelisco por golpe
+const GNOMOGRO_BOSS_OBELISK_DMG = 5; // jefe de la Campaña: lo que quita a un Obelisco por golpe
 
 const GNOMOGRO_SPRITES = {
   idle: "assets/gnomogro/gnomo_ogro.png", // sprite base (las poses de ataque solo se usan al atacar)
@@ -650,6 +650,18 @@ const GnomOgro = {
     if (typeof Campaign !== "undefined" && Campaign.active && Campaign.run && Campaign.run.boss) Campaign._refreshHud(); // jefe de Campaña: su vida está en el marcador
     if (g.hp <= 0) await this._die(unit.team);
     Units.refreshRange(unit);
+  },
+
+  // Explosión de una seta (js/mushrooms.js, blastAt): si la criatura está en una casilla adyacente al estallido, también se lleva el daño.
+  async hitByBlast(damage, team) {
+    const g = this.current; if (!g) return;
+    const dealt = Math.min(g.hp, damage);
+    g.hp = Math.max(0, g.hp - damage);
+    Units.updateHpBar(g);
+    Units.spawnFloatingText(g, `-${dealt}`, { className: "dmg-popup" });
+    Units.playShake(g);
+    if (typeof Campaign !== "undefined" && Campaign.active && Campaign.run && Campaign.run.boss) Campaign._refreshHud();
+    if (g.hp <= 0) await this._die(team === "player" ? "player" : team);
   },
 
   async _die(killerTeam) {

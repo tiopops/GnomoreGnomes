@@ -843,11 +843,11 @@ const TUTORIAL_TEXTS = {
    }
   },
   {
-   "say": "Ahora lo bueno: sale toda tu plantilla y cuatro de vosotros, elegidos al azar, llevan un hada pegada al lomo. Para él sois una bandeja de canapés con patas, y quien lleva hada es el entrante: irá a por esos primero. Si pierdes a un portador, su hada se queda suelta y asustada por el mapa: o la cazas otra vez, o te las apañas sin ella. Quien se quede sin hada, o los refuerzos que reclutes después, irán sin ella: aquí las alas escasean.",
+   "say": "Ahora lo bueno: sale toda tu plantilla y cuatro de vosotros, elegidos al azar, llevan un hada pegada al lomo. Para él sois una bandeja de canapés con patas, y quien lleva hada es el entrante: él va a por tu obelisco, pero si pasas cerca con un hada se desvía a por ti. Si pierdes a un portador, su hada se queda suelta y asustada por el mapa: o la cazas otra vez, o te las apañas sin ella. Quien se quede sin hada, o los refuerzos que reclutes después, irán sin ella: aquí las alas escasean.",
    "button": "Qué alegría",
    "mood": "normal",
    "en": {
-    "say": "Now the good part: your whole squad shows up and four of you, picked at random, carry a fairy glued to their back. To him you're a tray of canapés on legs, and whoever carries a fairy is the appetizer: he'll go for those first. If you lose a carrier, its fairy is left loose and terrified somewhere on the map: either you hunt it down again or you make do without. Anyone left without one, and reinforcements you recruit later, go fairy-less: wings are scarce around here.",
+    "say": "Now the good part: your whole squad shows up and four of you, picked at random, carry a fairy glued to their back. To him you're a tray of canapés on legs, and whoever carries a fairy is the appetizer: he's marching on your obelisk, but if you pass near with a fairy he'll veer off after you. If you lose a carrier, its fairy is left loose and terrified somewhere on the map: either you hunt it down again or you make do without. Anyone left without one, and reinforcements you recruit later, go fairy-less: wings are scarce around here.",
     "button": "Lovely"
    }
   },

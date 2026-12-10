@@ -17,14 +17,15 @@ const GG_VERSION = "v.001732";
 const GG_CHANGELOG = [
   { v: "v.001732", date: "09/12/2026", title: "Campaña: el jefe Gnomogro", items: [
       "Hada (campaña): quien la lleva suma +1 extra a la carga del gnomo al pegarle y al lanzarlo; actualizados el tutorial, la Gnomoteca y el diálogo del jefe",
-      "Jefe: el Gnomogro prioriza por encima de todo a quien lleva hada: la machaca si la tiene al lado y, si no, avanza hacia el portador más cercano",
+      "Jefe: si una seta explota junto al Gnomogro (p. ej. al matar a su portador) también le hace daño a él, además de a los demás",
+      "Jefe: el Gnomogro marcha hacia tu obelisco y le quita 5 por golpe; solo se desvía por un portador de hada a 3 casillas o menos (o lo machaca si lo tiene al lado)",
       "Campamento en móvil (vertical): sprites mucho más grandes en dos arcos alrededor de la hoguera, cielo más bajo, óvalo a todo el ancho, placas compactas (nombre y vida juntos, nivel pegado al sprite) y puestos en forma de V más grandes",
       "Jefe: el botín de la paliza incluye todos los recursos y materiales del campamento, cada uno con una cantidad al azar dentro de un rango que sube con los golpes (con 100, de 5 a 10 de cada uno)",
       "Gnomoteca: el aviso de una imagen de perfil nueva ya no dice «+undefined XP»",
       "Hada: las unidades que salen del obelisco al empezar la partida también la espantan si la tienen a la vista, como si acabaran de llegar andando",
       "Jefe: al morir el Gnomogro, tras ver el charco de sangre, la fase termina con la pantalla de victoria y los recursos conseguidos (el marcador de vida queda a 0)",
       "Campaña: con la reliquia AcariciaGnomos, cada golpe al gnomo carga +2 en vez de +1 (+1 más por cada puño extra)",
-      "Jefe: el Gnomogro también golpea a nuestro obelisco cuando lo tiene al lado, quitándole 3 de vida por golpe",
+      "Jefe: el Gnomogro también golpea a nuestro obelisco cuando lo tiene al lado, quitándole 5 de vida por golpe",
       "Jefe: sale toda la plantilla del campamento (hasta 5, sin el tope de población) y solo 4 unidades al azar llevan hada",
       "Botones de compra (Desbloquear, Contratar, Mejorar…): reaccionan al pasar el ratón (se levantan y se aclaran) y se hunden al pulsar",
       "Globo de las unidades: vuelve la franja amarilla del borde inferior, ahora también bajo el pico",

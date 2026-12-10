@@ -29,7 +29,7 @@ const CAMPAIGN_BOSS = {
   // Turnos: el GnomOgro tarda unos 12 en llegar andando (una casilla por turno) y hacen falta otros ~14 para
   // desgastarlo con tótems, golpes y gnomos. Las mejoras de turnos de la Campaña se suman a esto.
   turns: 26,
-  hp: 40, maxFairies: 4,             // vida del GnomOgro: más que una partida normal (30)
+  hp: 40, maxFairies: 4, fairyLure: 3,             // vida del GnomOgro: más que una partida normal (30)
   totems: 5,          // tótems neutrales repartidos
   beatSecs: 10,       // duración de la paliza final
   beatMax: 100,       // pulsaciones que cuentan como máximo
@@ -536,24 +536,27 @@ const CampaignBoss = {
     const byDist = (a, b) => near(a) - near(b);
     const follow = this._follow(g);
     await follow.start();
-    // Prioridad absoluta: quien lleva un hada. Si hay un portador al lado, lo machaca; si no, avanza hacia el portador más cercano
-    // (aunque tenga a otros pegados: el golpe de área ya los alcanza). Solo si nadie lleva hada (o todos se esconden) va a por el resto.
+    // Objetivo principal: tu Obelisco (marcha en línea hacia él y lo golpea al llegar). Prioridad sobre el camino: quien lleva un hada.
+    // Si un portador está al lado, lo machaca; si queda a CAMPAIGN_BOSS.fairyLure casillas o menos, se desvía a por él. Si no, sigue a lo suyo.
     const seen = mine.filter((u) => !(typeof Bushes !== "undefined" && Bushes.isHidingUnit(u)));
-    const carriers = mine.filter((u) => u.fairyBonus > 0 || u.fairyBoss), seenCarriers = seen.filter((u) => u.fairyBonus > 0 || u.fairyBoss);
+    const isCar = (u) => u.fairyBonus > 0 || u.fairyBoss;
     const ob = Obelisks.byTeam("player");
-    const adjCar = carriers.filter((u) => near(u) <= 1).sort(byDist), adjAny = mine.filter((u) => near(u) <= 1).sort(byDist);
+    const adjCar = mine.filter((u) => isCar(u) && near(u) <= 1).sort(byDist), adjAny = mine.filter((u) => near(u) <= 1).sort(byDist);
+    const lure = seen.filter((u) => isCar(u) && near(u) <= CAMPAIGN_BOSS.fairyLure).sort(byDist);
     if (adjCar.length) {
       await GnomOgro._attackUnit(adjCar[0]);
-    } else if (seenCarriers.length) {
-      await GnomOgro._moveToward(seenCarriers.sort(byDist)[0], this._hooks);
-    } else if (adjAny.length) {
-      await GnomOgro._attackUnit(adjAny[0]); // el golpe de área también alcanza a un Obelisco pegado
+    } else if (lure.length) {
+      await GnomOgro._moveToward(lure[0], this._hooks);
     } else if (ob && ob.el && this._cheb(ob, g) <= 1) {
-      await GnomOgro._attackObelisk(ob); // sin nadie al lado, descarga contra nuestro Obelisco (3 de vida por golpe)
+      await GnomOgro._attackObelisk(ob); // el golpe de área también alcanza a quien esté pegado
+    } else if (adjAny.length) {
+      await GnomOgro._attackUnit(adjAny[0]);
+    } else if (ob && ob.el) {
+      await GnomOgro._moveToward(ob, this._hooks);
     } else {
-      const target = seen.length ? seen.sort(byDist)[0] : ob;
-      if (target) await GnomOgro._moveToward(target, this._hooks);
+      const t = seen.sort(byDist)[0]; if (t) await GnomOgro._moveToward(t, this._hooks);
     }
+    if (typeof GnomOgro !== "undefined" && !GnomOgro.current) return; // murió en su propio turno (p. ej. una seta explotó): la paliza final manda la cámara
     if (typeof Campaign !== "undefined") Campaign._refreshHud();
     await follow.end();
   },

@@ -400,6 +400,8 @@ const Mushrooms = {
       }
       if (u.hp <= 0) toRemove.push(u);
     }
+    const og = typeof GnomOgro !== "undefined" ? GnomOgro.current : null; // la criatura no está en Units.list: se comprueba aparte
+    if (og && og.el && Math.max(Math.abs(og.row - row), Math.abs(og.col - col)) <= 1 && og.team !== carrier.team) await GnomOgro.hitByBlast(damage, carrier.team);
     for (const u of toRemove) {
       await Units.removeUnit(u, { cause: "explosion" });
       if (typeof Gnome !== "undefined") Gnome.dropHeldBy(u);
