@@ -217,11 +217,11 @@ const TUTORIAL_TEXTS = {
    }
   },
   {
-   "say": "Ahora, lo bueno: el HADA. Hay una escondida en cada mapa, quieta como una estatua hasta que alguien se acerca… y entonces sale por patas y no hay quien la pille. Quien la lleva gana +1 a TODAS sus estadísticas mientras la tenga. Mírala, ahí arriba.",
+   "say": "Ahora, lo bueno: el HADA. Hay una escondida en cada mapa, quieta como una estatua hasta que alguien se acerca… y entonces sale por patas y no hay quien la pille. Quien la lleva gana +1 a TODAS sus estadísticas mientras la tenga y, en la campaña, además suma +1 a la carga del gnomo cada vez que le pega o lo lanza. Mírala, ahí arriba.",
    "button": "Quiero una",
    "mood": "normal",
    "en": {
-    "say": "Now, the good part: the FAIRY. There's one hidden on every map, still as a statue until someone gets close… and then she bolts and nobody can catch her. Whoever carries her gets +1 to ALL their stats while they have her. Look at her, up there.",
+    "say": "Now, the good part: the FAIRY. There's one hidden on every map, still as a statue until someone gets close… and then she bolts and nobody can catch her. Whoever carries her gets +1 to ALL their stats while they have her and, in the campaign, also adds +1 to the gnome's charge every time they hit or throw it. Look at her, up there.",
     "button": "I want one"
    }
   },
@@ -843,11 +843,11 @@ const TUTORIAL_TEXTS = {
    }
   },
   {
-   "say": "Ahora lo bueno: sale toda tu plantilla y cuatro de vosotros, elegidos al azar, llevan un hada pegada al lomo. Para él sois una bandeja de canapés con patas. Si pierdes a un portador, su hada se queda suelta y asustada por el mapa: o la cazas otra vez, o te las apañas sin ella. Quien se quede sin hada, o los refuerzos que reclutes después, irán sin ella: aquí las alas escasean.",
+   "say": "Ahora lo bueno: sale toda tu plantilla y cuatro de vosotros, elegidos al azar, llevan un hada pegada al lomo. Para él sois una bandeja de canapés con patas, y quien lleva hada es el entrante: irá a por esos primero. Si pierdes a un portador, su hada se queda suelta y asustada por el mapa: o la cazas otra vez, o te las apañas sin ella. Quien se quede sin hada, o los refuerzos que reclutes después, irán sin ella: aquí las alas escasean.",
    "button": "Qué alegría",
    "mood": "normal",
    "en": {
-    "say": "Now the good part: your whole squad shows up and four of you, picked at random, carry a fairy glued to their back. To him you're a tray of canapés on legs. If you lose a carrier, its fairy is left loose and terrified somewhere on the map: either you hunt it down again or you make do without. Anyone left without one, and reinforcements you recruit later, go fairy-less: wings are scarce around here.",
+    "say": "Now the good part: your whole squad shows up and four of you, picked at random, carry a fairy glued to their back. To him you're a tray of canapés on legs, and whoever carries a fairy is the appetizer: he'll go for those first. If you lose a carrier, its fairy is left loose and terrified somewhere on the map: either you hunt it down again or you make do without. Anyone left without one, and reinforcements you recruit later, go fairy-less: wings are scarce around here.",
     "button": "Lovely"
    }
   },

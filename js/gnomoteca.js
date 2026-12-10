@@ -795,7 +795,7 @@ const Gnomoteca = {
       });
       out.push({
         id: "u:hada", name: "Hada", type: "Neutral · Campaña", img: "assets/campana/hada_idle.png",
-        desc: "Escurridiza, quisquillosa y con más sentido común que tú: en cuanto ve a alguien acercarse, sale por patas. Hay una escondida en cada fase de la campaña. Si consigues llevarla hasta el Obelisco sin que te la maten, es tuya, y con ella el nivel se pone de un turquesa que da envidia.",
+        desc: "Escurridiza, quisquillosa y con más sentido común que tú: en cuanto ve a alguien acercarse, sale por patas. Hay una escondida en cada fase de la campaña. Quien la lleva gana +1 en todas sus estadísticas y, en la campaña, cada golpe o lanzamiento a un gnomo carga +1 extra. Si consigues llevarla hasta el Obelisco sin que te la maten, es tuya, y con ella el nivel se pone de un turquesa que da envidia.",
         chips: ["Una por fase, bien escondida", "Rescátala al extraer"],
       });
       if (typeof UNIT_TYPES !== "undefined") {

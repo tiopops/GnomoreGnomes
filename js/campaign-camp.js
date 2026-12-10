@@ -475,10 +475,11 @@ const CampaignCamp = {
     this._lay = lay; sc.dataset.lay = lay;
     sc.style.fontSize = Math.max(14, Math.min(17, Math.min(w, h * 1.7) / 62)) + "px";
   },
-  _HZ: { land: .3, port: .26, short: .3 },
+  _HZ: { land: .3, port: .17, short: .3 }, // en vertical el cielo es bajo: el suelo (y los sprites) ocupan casi toda la escena
   _POS: {
     land: { fogata: [50, 71, 8.5], units: [[23, 55, 9], [77, 55, 9], [37, 47, 9], [63, 47, 9], [50, 41, 9], [12, 63, 9]], forja: [17, 83, 9], joyeria: [38, 93, 9], sastreria: [62, 93, 9], alquimia: [83, 83, 9] },
-    port: { fogata: [50, 70, 19], units: [[21, 70, 17.5], [79, 70, 17.5], [29, 57, 17.5], [71, 57, 17.5], [50, 45, 17.5], [50, 60, 12]], forja: [23, 85, 17], joyeria: [37, 94, 17], sastreria: [63, 94, 17], alquimia: [77, 85, 17] },
+    // vertical: dos arcos alrededor de la hoguera (3 detrás, 2 delante) y los puestos en V (los de los extremos más altos, los del centro más bajos)
+    port: { fogata: [50, 57, 23], units: [[50, 33, 21], [24, 42, 23], [76, 42, 23], [21, 66, 27], [79, 66, 27], [50, 50, 14]], forja: [13, 87, 22], joyeria: [38, 96, 22], sastreria: [63, 96, 22], alquimia: [87, 87, 22] },
     short: { fogata: [50, 69, 6], units: [[23, 56, 7], [77, 56, 7], [37, 48, 7], [63, 48, 7], [50, 42, 7], [12, 64, 7]], forja: [17, 83, 7], joyeria: [38, 93, 7], sastreria: [62, 93, 7], alquimia: [83, 83, 7] },
   },
   _bgDraw() {
@@ -489,8 +490,9 @@ const CampaignCamp = {
     const sky = ["#2a1f3d", "#33254a", "#42305a", "#5a3f6b"].map((c, i) => `<rect x="0" y="${i * 90}" width="${vw + 10}" height="100" fill="${c}"/>`).join("");
     const shade = (hex, k) => "#" + hex.slice(1).match(/../g).map((h) => Math.max(0, Math.min(255, Math.round(parseInt(h, 16) * k))).toString(16).padStart(2, "0")).join("");
     const g = 360; // línea del suelo (coordenadas locales del grupo)
+    const ks = this._lay === "port" ? .55 : 1; // en vertical el cielo es bajo: árboles y luna más pequeños
     const pine = (x, by, s, c) => {
-      const tiers = 2 + Math.floor(rnd() * 3), w = (55 + rnd() * 55) * s, h = (150 + rnd() * 170) * s, lean = (rnd() - .5) * 18, d = h / tiers;
+      const tiers = 2 + Math.floor(rnd() * 3), w = (55 + rnd() * 55) * s, h = (150 + rnd() * 170) * s * ks, lean = (rnd() - .5) * 18, d = h / tiers;
       const base = g - 26 * s + (by - 390) * .12; // las copas suben para que el tronco asome sobre el suelo
       let pts = "";
       for (let t = 0; t < tiers; t++) {
@@ -504,10 +506,10 @@ const CampaignCamp = {
     const mx = vw - 250; // la luna: ningún árbol del sorteo se le acerca; solo dos lejanos le rozan los bordes
     const row = (base, byMin, byMax, smin, smax, gMin, gMax) => { let out = "", x = -60 + rnd() * 40; while (x < vw + 100) { const s = smin + rnd() * (smax - smin); const tr = pine(x, byMin + rnd() * (byMax - byMin), s, shade(base, .86 + rnd() * .3)); if (Math.abs(x - mx) > 95) out += tr; x += gMin + rnd() * (gMax - gMin); } return out; };
     let seed2 = 77; const r2 = () => { seed2 = (seed2 + 0x6D2B79F5) | 0; let t = Math.imul(seed2 ^ (seed2 >>> 15), 1 | seed2); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const moonTrees = () => { let o = ""; [[-46, .62], [52, .5]].forEach(([dx, s]) => { const x = mx + dx, c = "#2c2140", base = g - 26 * s, h = 300 * s, tiers = 3, d = h / tiers, w = 70 * s; let p = ""; for (let t = 0; t < tiers; t++) { const yy = base - h + t * d, ww = w * (.45 + .55 * (t + 1) / tiers) * (.85 + r2() * .3), wl = ww * (.8 + r2() * .4), wr = ww * (.8 + r2() * .4); p += `<polygon points="${x},${yy - d * .35} ${x - wl * .55},${yy + d * .6} ${x - wl},${yy + d * 1.1} ${x + wr},${yy + d * 1.1} ${x + wr * .5},${yy + d * .62}" fill="${c}"/>`; } o += `<g transform="rotate(${((r2() - .5) * 14).toFixed(1)} ${x} ${g})"><rect x="${x - 8 * s}" y="${base - 18 * s}" width="${16 * s}" height="${g - base + 22 * s}" fill="${c}"/>${p}</g>`; }); return o; };
-    const trees = `<circle cx="${mx}" cy="235" r="40" fill="#f3e6b8"/>` + row("#33264a", 360, 372, .45, .75, 22, 60) + row("#2c2140", 366, 376, .5, .85, 28, 80) + moonTrees() + row("#241a36", 378, 392, .7, 1.1, 40, 110) + row("#1b1429", 396, 414, .9, 1.3, 70, 190);
+    const moonTrees = () => { let o = ""; [[-46, .62], [52, .5]].forEach(([dx, s]) => { const x = mx + dx, c = "#2c2140", base = g - 26 * s, h = 300 * s * ks, tiers = 3, d = h / tiers, w = 70 * s; let p = ""; for (let t = 0; t < tiers; t++) { const yy = base - h + t * d, ww = w * (.45 + .55 * (t + 1) / tiers) * (.85 + r2() * .3), wl = ww * (.8 + r2() * .4), wr = ww * (.8 + r2() * .4); p += `<polygon points="${x},${yy - d * .35} ${x - wl * .55},${yy + d * .6} ${x - wl},${yy + d * 1.1} ${x + wr},${yy + d * 1.1} ${x + wr * .5},${yy + d * .62}" fill="${c}"/>`; } o += `<g transform="rotate(${((r2() - .5) * 14).toFixed(1)} ${x} ${g})"><rect x="${x - 8 * s}" y="${base - 18 * s}" width="${16 * s}" height="${g - base + 22 * s}" fill="${c}"/>${p}</g>`; }); return o; };
+    const trees = `<circle cx="${mx}" cy="${this._lay === "port" ? 275 : 235}" r="${this._lay === "port" ? 30 : 40}" fill="#f3e6b8"/>` + row("#33264a", 360, 372, .45, .75, 22, 60) + row("#2c2140", 366, 376, .5, .85, 28, 80) + moonTrees() + row("#241a36", 378, 392, .7, 1.1, 40, 110) + row("#1b1429", 396, 414, .9, 1.3, 70, 190);
     // Suelo: fuera, el tono del árbol más oscuro; dentro, el óvalo verde de los puestos, que crece y mengua con el crepitar del fuego
-    const gh = 900 - hz, oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * .5).toFixed(1)}" rx="${(this._lay === "port" ? gh * .46 * 1.35 : vw * .47).toFixed(1)}" ry="${(gh * .46).toFixed(1)}" fill="#2e3b2a"/>`; // en vertical (móvil) el óvalo es siempre apaisado (más ancho que alto) aunque los lados queden recortados por el marco
+    const gh = 900 - hz, oval = `<ellipse class="cc-glow" cx="${(vw / 2).toFixed(1)}" cy="${(g + gh * (this._lay === "port" ? .52 : .5)).toFixed(1)}" rx="${(this._lay === "port" ? vw * .62 : vw * .47).toFixed(1)}" ry="${(gh * (this._lay === "port" ? .5 : .46)).toFixed(1)}" fill="#2e3b2a"/>`; // en vertical (móvil) el óvalo es siempre apaisado (más ancho que alto) aunque los lados queden recortados por el marco
     bg.innerHTML = sky + `<g transform="translate(0 ${(hz - 360).toFixed(1)})"><clipPath id="cc-gclip"><rect x="0" y="${g}" width="${vw + 10}" height="900"/></clipPath>` + trees + `<rect x="0" y="${g}" width="${vw + 10}" height="900" fill="#1b1429"/><g clip-path="url(#cc-gclip)">` + oval + `</g></g>`;
     const ff = sc.querySelector("#cc-ff");
     if (ff && !ff.firstChild) for (let i = 0; i < 14; i++) { const e = document.createElement("i"); e.style.cssText = `left:${(5 + Math.random() * 90).toFixed(1)}%;top:${(35 + Math.random() * 50).toFixed(1)}%;animation-delay:${(-Math.random() * 6).toFixed(2)}s;animation-duration:${(4 + Math.random() * 4).toFixed(2)}s`; ff.appendChild(e); }
@@ -517,7 +519,7 @@ const CampaignCamp = {
     // Zoom del campamento según cuántas unidades hay: con muchas la cámara se aleja (todos los sprites se hacen más pequeños y se separan, sin
     // apelotonarse); con pocas se acerca. Zs = tamaño de los sprites; Z = acercamiento de las posiciones (solo al acercar, anclado abajo y al
     // centro para que los puestos del suelo no se salgan). Si cambia, el mundo se desliza hasta el nuevo zoom.
-    const ZT = { land: [1.12, 1.09, 1.06, 1.03, 1], port: [1, .96, .9, .84, .78], short: [1.1, 1.02, .92, .82, .72] }[this._lay] || [1, 1, 1, 1, 1], nU = Math.max(1, Math.min(5, this.campUnits().length + this.campTombs().length));
+    const ZT = { land: [1.12, 1.09, 1.06, 1.03, 1], port: [1, 1, 1, 1, 1], short: [1.1, 1.02, .92, .82, .72] }[this._lay] || [1, 1, 1, 1, 1], nU = Math.max(1, Math.min(5, this.campUnits().length + this.campTombs().length));
     const Zs = ZT[nU - 1] * (this._lay === "port" ? Math.max(.86, Math.min(1, sc.clientHeight / 640)) : 1), prevZ = this._Zs; this._Zs = Zs; // en móviles bajitos todo se encoge un poco más para no apelotonarse this._Z = Math.max(1, Zs);
     const Z = this._Z = 1, zp = ([x, y, w]) => [50 + (x - 50) * Z, 100 + (y - 100) * Z, w * Zs];
     sc.style.setProperty("--zt", Math.max(.86, Math.min(1, Zs)).toFixed(3)); // las placas de nombre encogen menos para seguir leyéndose
@@ -553,7 +555,8 @@ const CampaignCamp = {
       if (!P.units[i]) return;
       const type = UNIT_TYPES[r.t], max = this.unitMax(r), hp = this.unitHp(r), pc = Math.round(hp / max * 100), cls = pc <= 35 ? "low" : pc <= 70 ? "mid" : "";
       const sc2 = (typeof SPRITE_SCALES !== "undefined" && SPRITE_SCALES[r.t]) || 1;
-      mk("", [P.units[i][0], P.units[i][1], P.units[i][2] * sc2], `<button type="button" class="cc-unit${r.hurt ? " cc-unit--hurt" : ""}${this.sel === "u" + i ? " cc-unit--sel" : ""}" data-cc-u="${i}" aria-label="${type.name}"><div class="cc-wrap"><div class="cc-ubody"><img src="${type.spriteUrl}" alt="">${r.item && CampaignCraft.byCode(r.item.c) ? `<span class="cc-pot"><i class="ph-fill ph-package"></i></span>` : ""}</div><div class="cc-tag cc-tag--unit"><b class="cc-lvb">${t("cc_lv", { n: this.unitLvl(r) + 1 })}</b><span class="cc-nm">${type.name}</span><div class="cc-hp ${cls}"><i style="width:${pc}%"></i></div><span class="cc-hpn">${hp}/${max}</span></div></div></button>`);
+      const lvb = `<b class="cc-lvb">${t("cc_lv", { n: this.unitLvl(r) + 1 })}</b>`; // en vertical el nivel va pegado a la esquina del sprite; en horizontal, en la placa
+      mk("", [P.units[i][0], P.units[i][1], P.units[i][2] * sc2], `<button type="button" class="cc-unit${r.hurt ? " cc-unit--hurt" : ""}${this.sel === "u" + i ? " cc-unit--sel" : ""}" data-cc-u="${i}" aria-label="${type.name}"><div class="cc-wrap"><div class="cc-ubody"><img src="${type.spriteUrl}" alt="">${this._lay === "port" ? lvb : ""}${r.item && CampaignCraft.byCode(r.item.c) ? `<span class="cc-pot"><i class="ph-fill ph-package"></i></span>` : ""}</div><div class="cc-tag cc-tag--unit">${this._lay === "port" ? "" : lvb}<span class="cc-nm">${type.name}</span><div class="cc-hp ${cls}"><i style="width:${pc}%"></i></div><span class="cc-hpn">${hp}/${max}</span></div></div></button>`);
     });
     this.campTombs().forEach((tb, j) => { // las tumbas ocupan los huecos que quedan tras las unidades
       const slot = P.units[this.campUnits().length + j]; if (!slot) return;

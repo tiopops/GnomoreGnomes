@@ -762,7 +762,7 @@ function createGnomeInstance() {
         (typeof Relics !== "undefined" ? Relics.gnomeHitBonus(unit.team) : 0);
       // Campaña: cada golpe suma SIEMPRE 1 punto (sin importar la fuerza ni los bonus; la fuerza solo cambia la animación),
       // salvo la reliquia AcariciaGnomos: con ella el golpe carga +2 (+1 más por cada puño extra).
-      const pts = typeof Campaign !== "undefined" && Campaign.active ? 1 + (typeof Relics !== "undefined" ? Relics.gnomeHitBonus(unit.team) : 0) : dmg;
+      const pts = typeof Campaign !== "undefined" && Campaign.active ? 1 + (typeof Relics !== "undefined" ? Relics.gnomeHitBonus(unit.team) : 0) + this._fairyPlus(unit) : dmg;
       this._hitting = true;
       this._playHit(unit, dmg, pts).finally(() => { this._hitting = false; });
     },
@@ -1039,6 +1039,8 @@ function createGnomeInstance() {
     // con un extra por casilla en vez de contar como una más: así un pase
     // largo y arriesgado da más que uno igual de largo pero fácil porque
     // cabía dentro del propio movimiento.
+    // Campaña: quien lleva el Hada suma +1 a la carga del gnomo al pegarle y al lanzarlo (el resto de sus estadísticas ya suben con el propio bonus del Hada).
+    _fairyPlus(unit) { return typeof Campaign !== "undefined" && Campaign.active && unit && unit.fairyBonus > 0 ? 1 : 0; },
     computePassPoints(distance, movimiento) {
       if (distance <= 1) return 1;
       const overreach = Math.max(0, distance - movimiento);
@@ -1102,7 +1104,7 @@ function createGnomeInstance() {
         this.col = target.col;
         this.attachTo(target);
         let gained = this.computePassPoints(distance, holderType.movimiento);
-        if (typeof Campaign !== "undefined" && Campaign.active) gained = 2; // Campaña: un pase con éxito carga exactamente +2 (pegarle da +1)
+        if (typeof Campaign !== "undefined" && Campaign.active) gained = 2 + this._fairyPlus(holder); // Campaña: un pase con éxito carga exactamente +2 (pegarle da +1); +1 si quien lo lanza lleva el Hada
         this._addPoints(gained);
         // Mismo feedback que un golpe (regla de oro: toda acción necesita
         // sonido Y texto/animación) — antes un pase con éxito no mostraba
@@ -1175,7 +1177,7 @@ function createGnomeInstance() {
 
       if (success) {
         let gained = this.computePassPoints(distance, holderType.movimiento);
-        if (typeof Campaign !== "undefined" && Campaign.active) gained = 2; // Campaña: un pase con éxito carga exactamente +2 (pegarle da +1)
+        if (typeof Campaign !== "undefined" && Campaign.active) gained = 2 + this._fairyPlus(holder); // Campaña: un pase con éxito carga exactamente +2 (pegarle da +1); +1 si quien lo lanza lleva el Hada
         this._addPoints(gained);
         await this.landAt(end, { sound: () => SFX.gnomeLandSoft() });
         Units.spawnFloatingText(this, `+${gained}`, { className: "dmg-popup gnome-points-popup" });

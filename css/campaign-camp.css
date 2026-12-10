@@ -394,3 +394,11 @@ body.perf-mode .cc-st .cc-imgw img, body.perf-mode .cc-fx { animation: none; }
 }
 /* Con el panel abierto el mundo se estrecha: las placas de nombre encogen un poco más para no pisarse */
 .cc-scene.cc-open[data-lay=land] .cc-sprite .cc-wrap > .cc-tag { transform: skewX(-8deg) scale(.8); }
+
+/* ===== Móvil vertical: sprites grandes en dos arcos, placa compacta (nombre + vida dentro) y nivel pegado al sprite ===== */
+.cc-scene[data-lay=port] .cc-tag, .cc-scene[data-lay=port] .cc-nm { font-size: .78rem; }
+.cc-scene[data-lay=port] .cc-tag--unit { position: relative; min-width: 0; padding: 1px 7px 6px; margin-top: -6px; }
+.cc-scene[data-lay=port] .cc-tag--unit .cc-hp { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; margin: 0; border: 0; transform: none; background: #2b2438; }
+.cc-scene[data-lay=port] .cc-ubody .cc-lvb { position: absolute; left: 4%; top: 2%; z-index: 5; font-size: .8rem; line-height: 1.2; padding: 1px 6px 0; box-shadow: 2px 2px 0 rgba(0,0,0,.6); transform: skewX(-8deg); }
+.cc-scene[data-lay=port] .cc-badge { width: 32px; height: 32px; font-size: 1.2rem; border-width: 3px; top: -4px; right: -2px; }
+.cc-scene[data-lay=port] .cc-pot { width: 28px; height: 28px; font-size: .95rem; top: -6px; right: -6px; }

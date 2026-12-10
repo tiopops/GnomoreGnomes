@@ -745,7 +745,7 @@ const Tutorial = {
         ok: "+3 de Gloria al instante. Tinkle dio su vida por la causa, aunque nadie le preguntó. Descuida: el siguiente gnomo ya viene de camino.",
       },
       {
-        say: `Ahora, lo bueno: el HADA. Hay una escondida en cada mapa, quieta como una estatua hasta que alguien se acerca… y entonces sale por patas y no hay quien la pille. Quien la lleva gana +1 a TODAS sus estadísticas mientras la tenga. Mírala, ahí arriba.`,
+        say: `Ahora, lo bueno: el HADA. Hay una escondida en cada mapa, quieta como una estatua hasta que alguien se acerca… y entonces sale por patas y no hay quien la pille. Quien la lleva gana +1 a TODAS sus estadísticas mientras la tenga y, en la campaña, además suma +1 a la carga del gnomo cada vez que le pega o lo lanza. Mírala, ahí arriba.`,
         button: "Quiero una",
         onStart: () => {
           T._refill();

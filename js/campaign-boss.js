@@ -536,17 +536,22 @@ const CampaignBoss = {
     const byDist = (a, b) => near(a) - near(b);
     const follow = this._follow(g);
     await follow.start();
-    const adjacent = mine.filter((u) => near(u) <= 1).sort((a, b) => (b.fairyBoss ? 1 : 0) - (a.fairyBoss ? 1 : 0) || byDist(a, b));
+    // Prioridad absoluta: quien lleva un hada. Si hay un portador al lado, lo machaca; si no, avanza hacia el portador más cercano
+    // (aunque tenga a otros pegados: el golpe de área ya los alcanza). Solo si nadie lleva hada (o todos se esconden) va a por el resto.
+    const seen = mine.filter((u) => !(typeof Bushes !== "undefined" && Bushes.isHidingUnit(u)));
+    const carriers = mine.filter((u) => u.fairyBonus > 0 || u.fairyBoss), seenCarriers = seen.filter((u) => u.fairyBonus > 0 || u.fairyBoss);
     const ob = Obelisks.byTeam("player");
-    if (adjacent.length) {
-      await GnomOgro._attackUnit(adjacent[0]); // el golpe de área también alcanza a un Obelisco pegado
+    const adjCar = carriers.filter((u) => near(u) <= 1).sort(byDist), adjAny = mine.filter((u) => near(u) <= 1).sort(byDist);
+    if (adjCar.length) {
+      await GnomOgro._attackUnit(adjCar[0]);
+    } else if (seenCarriers.length) {
+      await GnomOgro._moveToward(seenCarriers.sort(byDist)[0], this._hooks);
+    } else if (adjAny.length) {
+      await GnomOgro._attackUnit(adjAny[0]); // el golpe de área también alcanza a un Obelisco pegado
     } else if (ob && ob.el && this._cheb(ob, g) <= 1) {
       await GnomOgro._attackObelisk(ob); // sin nadie al lado, descarga contra nuestro Obelisco (3 de vida por golpe)
     } else {
-      const seen = mine.filter((u) => !(typeof Bushes !== "undefined" && Bushes.isHidingUnit(u)));
-      const withFairy = seen.filter((u) => u.fairyBoss);
-      const pool = withFairy.length ? withFairy : seen;
-      const target = pool.length ? pool.sort(byDist)[0] : Obelisks.byTeam("player");
+      const target = seen.length ? seen.sort(byDist)[0] : ob;
       if (target) await GnomOgro._moveToward(target, this._hooks);
     }
     if (typeof Campaign !== "undefined") Campaign._refreshHud();

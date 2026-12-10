@@ -16,6 +16,9 @@ const GG_VERSION = "v.001732";
 
 const GG_CHANGELOG = [
   { v: "v.001732", date: "09/12/2026", title: "Campaña: el jefe Gnomogro", items: [
+      "Hada (campaña): quien la lleva suma +1 extra a la carga del gnomo al pegarle y al lanzarlo; actualizados el tutorial, la Gnomoteca y el diálogo del jefe",
+      "Jefe: el Gnomogro prioriza por encima de todo a quien lleva hada: la machaca si la tiene al lado y, si no, avanza hacia el portador más cercano",
+      "Campamento en móvil (vertical): sprites mucho más grandes en dos arcos alrededor de la hoguera, cielo más bajo, óvalo a todo el ancho, placas compactas (nombre y vida juntos, nivel pegado al sprite) y puestos en forma de V más grandes",
       "Jefe: el botín de la paliza incluye todos los recursos y materiales del campamento, cada uno con una cantidad al azar dentro de un rango que sube con los golpes (con 100, de 5 a 10 de cada uno)",
       "Gnomoteca: el aviso de una imagen de perfil nueva ya no dice «+undefined XP»",
       "Hada: las unidades que salen del obelisco al empezar la partida también la espantan si la tienen a la vista, como si acabaran de llegar andando",
