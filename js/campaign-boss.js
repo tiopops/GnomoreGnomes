@@ -263,7 +263,7 @@ const CampaignBoss = {
     if (!tx && typeof TUTORIAL_TEXTS !== "undefined") tx = TUTORIAL_TEXTS.boss;
     if (!tx) return [];
     return tx.map((t) => {
-      if (t.en && typeof I18N !== "undefined" && I18N.addTr) ["say", "button"].forEach((k) => { if (t[k] && t.en[k]) I18N.addTr(t[k], t.en[k]); });
+      if (t.en && typeof I18N !== "undefined" && I18N.addTr) ["say", "button", "unit"].forEach((k) => { if (t[k] && t.en[k]) I18N.addTr(t[k], t.en[k]); });
       return t;
     });
   },
@@ -294,14 +294,15 @@ const CampaignBoss = {
       document.body.appendChild(dim);
       document.body.appendChild(panel);
       const portrait = panel.querySelector(".tut-portrait"), textEl = panel.querySelector(".tut-text"), btn = panel.querySelector(".tut-btn");
-      let i = -1, typing = false, full = "", timer = 0, over = false;
+      let i = -1, typing = false, full = "", timer = 0, over = false, sayT = 0;
+      const bubble = UnitSay.create(); // réplica de una unidad propia (campo `unit` del paso)
       const sfx = (n) => { if (typeof SFX !== "undefined" && SFX[n]) { try { SFX[n](); } catch (e) {} } };
       const mood = (m) => portrait.querySelectorAll(".tut-portrait__img").forEach((img) => {
         const on = img.dataset.mood === m;
         if (on && !img.classList.contains("tut-portrait__img--on")) { img.classList.remove("tut-portrait__img--on"); void img.offsetWidth; }
         img.classList.toggle("tut-portrait__img--on", on);
       });
-      const typed = () => { typing = false; portrait.classList.remove("tut-portrait--talk"); };
+      const typed = () => { typing = false; portrait.classList.remove("tut-portrait--talk"); clearTimeout(sayT); sayT = setTimeout(() => { if (!over && !bubble.active && steps[i]) bubble.show(steps[i].unit); }, 550); };
       const type = (text) => {
         if (typeof I18N !== "undefined" && I18N.tr) text = I18N.tr(text);
         clearTimeout(timer);
@@ -319,7 +320,7 @@ const CampaignBoss = {
       const finish = () => {
         if (over) return;
         over = true;
-        clearTimeout(timer);
+        clearTimeout(timer); clearTimeout(sayT); bubble.destroy();
         document.removeEventListener("keydown", key);
         this._spawnBoss(); // por si se saltó antes de que apareciera
         if (!s.done.i5) { s.done.i5 = true; Campaign.persist(); }
@@ -334,6 +335,7 @@ const CampaignBoss = {
         mood(st.mood || "normal");
         btn.textContent = (typeof I18N !== "undefined" && I18N.tr ? I18N.tr(st.button) : st.button) || "OK";
         panel.classList.remove("tut-panel--pop"); void panel.offsetWidth; panel.classList.add("tut-panel--pop");
+        clearTimeout(sayT); bubble.hide();
         type(st.say);
         if (k === 1) { this._spawnBoss(); const b = this._bossSpot; if (b) this._panTo(b.row, b.col); }   // aparece el GnomOgro
         if (k === steps.length - 1 && ob) setTimeout(() => this._panTo(ob.row, ob.col), 900);              // y la cámara vuelve a casa
@@ -368,9 +370,12 @@ const CampaignBoss = {
 
   // Una sola frase de Nizak con el mismo marco que la historia. Se cumple al pulsar el botón (o Intro/Espacio).
   _nizakLine(key) {
-    const tx = typeof TUTORIAL_TEXTS !== "undefined" && TUTORIAL_TEXTS[key] && TUTORIAL_TEXTS[key][0];
+    let tx = typeof TUTORIAL_TEXTS !== "undefined" && TUTORIAL_TEXTS[key] && TUTORIAL_TEXTS[key][0];
+    try { // con «Usar mis cambios en el juego» del editor de diálogos se ve el borrador
+      if (localStorage.getItem("gg_tutorial_debug") === "1") { const d = JSON.parse(localStorage.getItem("gg_tutorial_texts_draft") || "null"); if (d && d[key] && d[key][0]) tx = d[key][0]; }
+    } catch (e) {}
     if (!tx) return Promise.resolve();
-    if (tx.en && typeof I18N !== "undefined" && I18N.addTr) ["say", "button"].forEach((k) => { if (tx[k] && tx.en[k]) I18N.addTr(tx[k], tx.en[k]); });
+    if (tx.en && typeof I18N !== "undefined" && I18N.addTr) ["say", "button", "unit"].forEach((k) => { if (tx[k] && tx.en[k]) I18N.addTr(tx[k], tx.en[k]); });
     return new Promise((resolve) => {
       const panel = document.createElement("div");
       panel.className = "tut-panel tut-panel--pop boss-intro boss-intro--finale";
@@ -384,7 +389,8 @@ const CampaignBoss = {
       btn.textContent = tr(tx.button) || "OK";
       const text = tr(tx.say);
       let n = 0, typing = true, timer = 0, over = false;
-      const done = () => { typing = false; portrait.classList.remove("tut-portrait--talk"); };
+      const bubble = UnitSay.create(); let sayT = 0;
+      const done = () => { typing = false; portrait.classList.remove("tut-portrait--talk"); clearTimeout(sayT); sayT = setTimeout(() => { if (!over && !bubble.active) bubble.show(tx.unit); }, 550); };
       portrait.classList.add("tut-portrait--talk");
       const tick = () => {
         n += 3;
@@ -395,7 +401,7 @@ const CampaignBoss = {
       const finish = () => {
         if (over) return;
         over = true;
-        clearTimeout(timer);
+        clearTimeout(timer); clearTimeout(sayT); bubble.destroy();
         document.removeEventListener("keydown", key);
         panel.classList.add("boss-intro--out");
         setTimeout(() => panel.remove(), 320);

@@ -6,7 +6,9 @@
    que genera este mismo archivo ya listo para sustituirlo.
    Por paso: say (diálogo), mission (nombre de la misión), ok (réplica al
    completarla), button (texto del botón), mood (normal | grunon | aplaude) y
-   en: { say, mission, ok, button } con la traducción al inglés. */
+   en: { say, mission, ok, button, unit } con la traducción al inglés.
+   unit = réplica de una unidad propia (globo sobre su cabeza) en las historias y el jefe de campaña.
+   intro1 = los 4 subtítulos del vídeo de introducción del capítulo 1 (solo say). */
 const TUTORIAL_TEXTS = {
  "basic": [
   {
@@ -917,6 +919,95 @@ const TUTORIAL_TEXTS = {
    "en": {
     "say": "The GnomOgre is on his last legs! Now's the time to pound him: tap on him non-stop for ten seconds and collect every last resource. He'd have done the same to you, with far less courtesy.",
     "button": "Let's pound him!"
+   }
+  }
+ ],
+ "story6": [
+  {
+   "say": "Buenas noticias: el GnomOgro NO era el origen de los gnomos. Malas noticias: además de mal aliento, tenía un trozo de mapa entre los dientes. Sí, entre los dientes.",
+   "unit": "Prefiero no preguntar cómo lo has sacado.",
+   "button": "Continuar",
+   "mood": "grunon",
+   "en": {
+    "say": "Good news: the GnomOgre was NOT where the gnomes came from. Bad news: besides bad breath, he had a piece of a map stuck in his teeth. Yes, in his teeth.",
+    "unit": "I'd rather not ask how you got it out.",
+    "button": "Continue"
+   }
+  },
+  {
+   "say": "El mapa señala unas colinas abandonadas: las Colinas Rock'n Troll. Los trolls se fueron hace tiempo, pero dejaron los tambores. Y las malas pulgas.",
+   "unit": "Abandonadas, dice. Qué bien suena eso de «sin testigos».",
+   "button": "Continuar",
+   "mood": "normal",
+   "en": {
+    "say": "The map points to some abandoned hills: the Rock'n Troll Hills. The trolls left long ago, but they kept the drums. And the bad attitude.",
+    "unit": "Abandoned, it says. «No witnesses» has such a nice ring to it.",
+    "button": "Continue"
+   }
+  }
+ ],
+ "story7": [
+  {
+   "say": "Aquí cada piedra parece un instrumento roto. El mapa dice que el origen de los gnomos está en el interior de una montaña. Y esta zona tiene montañas de sobra.",
+   "unit": "¿Podemos mirar primero en las que no tienen pinta de tener dientes?",
+   "button": "Continuar",
+   "mood": "normal",
+   "en": {
+    "say": "Every rock here looks like a broken instrument. The map says the origin of the gnomes lies inside a mountain. And this area has mountains to spare.",
+    "unit": "Can we check the ones that don't look like they have teeth first?",
+    "button": "Continue"
+   }
+  }
+ ],
+ "story8": [
+  {
+   "say": "Ahí delante hay una montaña que ESCUPE FUEGO. No sé qué es. Nadie lo sabe. Parece una montaña con hipo, pero con mucho peor carácter.",
+   "unit": "Si eso es el origen, yo me quedo en el campamento.",
+   "button": "Continuar",
+   "mood": "grunon",
+   "en": {
+    "say": "There's a mountain up ahead that SPITS FIRE. I don't know what it is. Nobody does. It looks like a mountain with hiccups, but with a much worse temper.",
+    "unit": "If that's the origin, I'll be staying at camp.",
+    "button": "Continue"
+   }
+  }
+ ],
+ "story9": [
+  {
+   "say": "El mapa termina justo en esa montaña que escupe fuego. Los gnomos salen de ahí o huyen de ahí; todavía no sé cuál de las dos es peor. Tocará acercarse.",
+   "unit": "Dime que «acercarse» es una forma de hablar.",
+   "button": "Continuar",
+   "mood": "grunon",
+   "en": {
+    "say": "The map ends right at that fire-spitting mountain. The gnomes either come from there or run from there; I still can't tell which is worse. We'll have to get closer.",
+    "unit": "Tell me «get closer» is a figure of speech.",
+    "button": "Continue"
+   }
+  }
+ ],
+ "intro1": [
+  {
+   "say": "El reino de Gnomoria lleva felizmente en guerra más de tres siglos... Una felicidad que solo sus habitantes entienden, pero felicidad al fin y al cabo.",
+   "en": {
+    "say": "The kingdom of Gnomoria has been happily at war for more than three centuries... A happiness only its inhabitants understand, but happiness all the same."
+   }
+  },
+  {
+   "say": "La llamaron: La Guerra Eterna, una tradición que pasó de padres a hijos. Para aquellos que pudieron llegar a tener descendencia, claro.",
+   "en": {
+    "say": "They called it The Eternal War, a tradition passed down from parents to children. For those who managed to have children, of course."
+   }
+  },
+  {
+   "say": "¡Hasta que llegaron ELLOS! Los gnomos, y mancharon todo con sus arcoíris, sus chuches sin gluten y su empeño en acabar... ¡CON NUESTRA GUERRA!",
+   "en": {
+    "say": "Until THEY came! The gnomes, who stained everything with their rainbows, gluten-free candy and their determination to end... OUR WAR!"
+   }
+  },
+  {
+   "say": "Así se fundó Gnomore Gnomes. Ahora nuestra guerra puede esperar, pero las ganas de exterminar a los gnomos, no.",
+   "en": {
+    "say": "Thus Gnomore Gnomes was founded. Our war can wait now, but our hunger to exterminate the gnomes cannot."
    }
   }
  ]

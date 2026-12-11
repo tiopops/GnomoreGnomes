@@ -5,7 +5,7 @@
    Los textos viven en js/tutorial-texts.js (claves story2, story3, story4: say, unit, button, mood y su en) y se editan desde debug/editar-dialogos-nizak.html.
    No conoce el resto de la campaña: Campaign.afterStart le pide la intro del capítulo y recibe una promesa. */
 const CampaignStory = {
-  CHAPTERS: [2, 3, 4],
+  CHAPTERS: [2, 3, 4, 6, 7, 8, 9],
 
   _steps(n) {
     let tx = null;
@@ -23,12 +23,6 @@ const CampaignStory = {
     });
   },
   has(n) { return this.CHAPTERS.includes(n) && this._steps(n).length > 0; },
-
-  // Una unidad propia al azar (viva y en el tablero) para que comente.
-  _speaker() {
-    const us = (typeof Units !== "undefined" ? Units.list : []).filter((u) => u.team === "player" && !u.gnome && u.hp > 0 && u.el && u.el.isConnected);
-    return us.length ? us[Math.floor(Math.random() * us.length)] : null;
-  },
 
   // Devuelve una promesa que se cumple cuando el jugador pulsa «Continuar». Quien ya la vio puede saltarla.
   intro(n) {
@@ -50,34 +44,15 @@ const CampaignStory = {
       document.body.appendChild(dim);
       document.body.appendChild(panel);
       const portrait = panel.querySelector(".tut-portrait"), textEl = panel.querySelector(".tut-text"), btn = panel.querySelector(".tut-btn");
-      let i = -1, typing = false, full = "", timer = 0, over = false, say = null, sayT = 0, speaker = null;
+      let i = -1, typing = false, full = "", timer = 0, over = false, sayT = 0;
       const tr = (x) => (typeof I18N !== "undefined" && I18N.tr ? I18N.tr(x) : x);
       const mood = (m) => portrait.querySelectorAll(".tut-portrait__img").forEach((img) => {
         const on = img.dataset.mood === m;
         if (on && !img.classList.contains("tut-portrait__img--on")) { img.classList.remove("tut-portrait__img--on"); void img.offsetWidth; }
         img.classList.toggle("tut-portrait__img--on", on);
       });
-      // El globo de la unidad: sobre su cabeza, con su nombre; sigue a la unidad si la ventana cambia de tamaño.
-      const place = () => {
-        if (!say || !speaker || !speaker.el.isConnected) return;
-        const r = speaker.el.getBoundingClientRect(), w = say.offsetWidth, m = 8;
-        const x = Math.max(w / 2 + m, Math.min(window.innerWidth - w / 2 - m, r.left + r.width / 2));
-        say.style.left = x + "px"; say.style.top = Math.max(say.offsetHeight + m + 14, r.top + r.height * .12) + "px";
-        say.style.setProperty("--tx", Math.max(22, Math.min(w - 22, w / 2 + (r.left + r.width / 2 - x))) + "px"); // posición del pico
-      };
-      const hideSay = () => { clearTimeout(sayT); if (say) { const e = say; say = null; e.classList.add("unit-say--out"); setTimeout(() => e.remove(), 260); } };
-      const showSay = (txt) => {
-        speaker = this._speaker(); if (!speaker || !txt) return;
-        const nm = (typeof UNIT_TYPES !== "undefined" && UNIT_TYPES[speaker.typeId] && UNIT_TYPES[speaker.typeId].name) || "";
-        say = document.createElement("div");
-        say.className = "unit-say unit-say--pop";
-        say.innerHTML = `<div class="unit-say__in"><span class="unit-say__nm">${nm}</span>${tr(txt)}</div>`;
-        document.body.appendChild(say);
-        place();
-        sfx("talk");
-        if (speaker.el.animate) speaker.el.animate([{ translate: "0 0" }, { translate: "0 -14px" }, { translate: "0 0" }], { duration: 320, easing: "ease-out" });
-      };
-      const typed = () => { typing = false; portrait.classList.remove("tut-portrait--talk"); sayT = setTimeout(() => { if (!over && !say) showSay(steps[i].unit); }, 550); };
+      const bubble = UnitSay.create(), hideSay = () => { clearTimeout(sayT); bubble.hide(); }, showSay = (txt) => bubble.show(txt);
+      const typed = () => { typing = false; portrait.classList.remove("tut-portrait--talk"); sayT = setTimeout(() => { if (!over && !bubble.active) showSay(steps[i].unit); }, 550); };
       const type = (text) => {
         text = tr(text);
         clearTimeout(timer);
@@ -95,8 +70,8 @@ const CampaignStory = {
       const finish = () => {
         if (over) return;
         over = true;
-        clearTimeout(timer); hideSay();
-        document.removeEventListener("keydown", key); window.removeEventListener("resize", place);
+        clearTimeout(timer); clearTimeout(sayT); bubble.destroy();
+        document.removeEventListener("keydown", key);
         if (s && !s.done["i" + n]) { s.done["i" + n] = true; Campaign.persist(); }
         panel.classList.add("boss-intro--out"); dim.classList.add("boss-intro-dim--out");
         setTimeout(() => { panel.remove(); dim.remove(); }, 320);
@@ -118,7 +93,6 @@ const CampaignStory = {
       };
       const key = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); } };
       document.addEventListener("keydown", key);
-      window.addEventListener("resize", place);
       panel.querySelector(".tut-bubble").addEventListener("click", next);
       const sk = panel.querySelector(".tut-skip");
       if (sk) sk.addEventListener("click", () => { sfx("back"); finish(); });

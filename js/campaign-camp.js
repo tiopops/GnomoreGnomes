@@ -43,6 +43,8 @@ const CAMP_DROPS = [
 const CAMP_TOMB_IMG = "assets/campana/campamento/tumba.png";
 const CAMP_ROSTER_MAX = 5; // máximo de unidades en la plantilla
 // Razas y unidades que se pueden desbloquear y contratar desde la Fogata.
+const CAMP_START_UNITS = ["hombre_arbol", "surcabosques"]; // las que tienes desde el primer nivel; el resto se desbloquea pagando
+const CAMP_RACE_WORLD = { mushboom_forest: 1, colinas_rockntroll: 2, equipo_surcanubes: 3, equipo_enmurallado: 4 }; // mundo de la campaña donde se abre cada raza
 const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmurallado", "equipo_surcanubes"];
 
 (function registerCampStrings() {
@@ -68,7 +70,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     cc_stat_aguante: "Aguante", cc_stat_movimiento: "Movimiento", cc_stat_fuerza: "Fuerza", cc_stat_agilidad: "Agilidad", cc_stat_percepcion: "Percepción",
     
     
-    cc_joyeria: "Joyería", cc_joyeria_d: "Gemas y talismanes: lo único que da ventajas para siempre.", cc_up_j: "Más ranuras de talismán y joyas más potentes.", cc_h_hire: "RECLUTAR", cc_hire_d: "Desbloquea unidades de otras razas y contrátalas. Como máximo, 5 en tu plantilla.", cc_hire: "Contratar", cc_unlock: "Desbloquear", cc_race_mushboom_forest: "Bosque de Setas", cc_race_colinas_rockntroll: "Colinas Rock'n'Troll", cc_race_equipo_enmurallado: "Equipo Enmurallado", cc_race_equipo_surcanubes: "Equipo Surcanubes",
+    cc_joyeria: "Joyería", cc_joyeria_d: "Gemas y talismanes: lo único que da ventajas para siempre.", cc_up_j: "Más ranuras de talismán y joyas más potentes.", cc_h_hire: "RECLUTAR", cc_hire_d: "Desbloquea unidades de otras razas y contrátalas. Como máximo, 5 en tu plantilla.", cc_world_gate: "Se abre al superar el primer nivel del mundo {w}.", cc_world_soon: "Mundo {w}: aún por descubrir.", cc_hire: "Contratar", cc_unlock: "Desbloquear", cc_race_mushboom_forest: "Bosque de Setas", cc_race_colinas_rockntroll: "Colinas Rock'n'Troll", cc_race_equipo_enmurallado: "Equipo Enmurallado", cc_race_equipo_surcanubes: "Equipo Surcanubes",
     cc_dismiss: "Despedir", cc_dis_t: "¿Despedir a {n}?", cc_dis_ok: "Se va con lo puesto y sin rencores (los suyos, al menos). No vuelve.", cc_dis_res: "Su objeto ({o}) pasa a la reserva.", cc_dis_lost: "La reserva está llena: su objeto ({o}) se perderá para siempre. ¿Seguro?", cc_dis_go: "Despedir", cc_dis_no: "Cancelar",
     cc_unit_item: "OBJETO", cc_item_none: "Sin objeto equipado", cc_item_swap: "Cambiar por:", cc_item_empty: "Fabrica algo en la Forja, la Sastrería o la Alquimia y equípalo desde aquí.",
     
@@ -99,7 +101,7 @@ const CAMP_HIRE_RACES = ["mushboom_forest", "colinas_rockntroll", "equipo_enmura
     
     cc_dismiss: "Dismiss", cc_dis_t: "Dismiss {n}?", cc_dis_ok: "They leave with the clothes on their back and no hard feelings (theirs, at least). They won't be back.", cc_dis_res: "Their item ({o}) goes to the reserve.", cc_dis_lost: "The reserve is full: their item ({o}) will be lost forever. Are you sure?", cc_dis_go: "Dismiss", cc_dis_no: "Cancel",
     cc_unit_item: "ITEM", cc_item_none: "No item equipped", cc_item_swap: "Swap for:", cc_item_empty: "Craft something at the Forge, Tailor or Alchemy and equip it from here.",
-    cc_joyeria: "Jewelry", cc_joyeria_d: "Gems and talismans: the only thing that gives perks forever.", cc_up_j: "More talisman slots and stronger jewels.", cc_h_hire: "RECRUIT", cc_hire_d: "Unlock units from other races and hire them. 5 in your roster at most.", cc_hire: "Hire", cc_unlock: "Unlock", cc_race_mushboom_forest: "Mushboom Forest", cc_race_colinas_rockntroll: "Rock'n'Troll Hills", cc_race_equipo_enmurallado: "Walled Team", cc_race_equipo_surcanubes: "Skyclouds Team",
+    cc_world_gate: "Unlocks after beating the first level of world {w}.", cc_world_soon: "World {w}: yet to be discovered.", cc_joyeria: "Jewelry", cc_joyeria_d: "Gems and talismans: the only thing that gives perks forever.", cc_up_j: "More talisman slots and stronger jewels.", cc_h_hire: "RECRUIT", cc_hire_d: "Unlock units from other races and hire them. 5 in your roster at most.", cc_hire: "Hire", cc_unlock: "Unlock", cc_race_mushboom_forest: "Mushboom Forest", cc_race_colinas_rockntroll: "Rock'n'Troll Hills", cc_race_equipo_enmurallado: "Walled Team", cc_race_equipo_surcanubes: "Skyclouds Team",
     cc_loot_mats: "Materials", cc_roster_lost: "Your roster was lost with the fall.", cc_roster_kept: "Your roster rests at the camp.",
   };
   Object.assign(STRINGS.es, es);
@@ -650,10 +652,12 @@ const CampaignCamp = {
   },
   // ---------- Reclutar (Fogata): desbloquear unidades de otras razas y contratarlas ----------
   _unl() { return this._up().unl || 0; },
-  _isUnl(t) { const i = this._allTypes().indexOf(t); return UNIT_TYPES[t].raceId === "mushboom_forest" || (Math.floor(this._unl() / Math.pow(2, i)) % 2) === 1; },
-  _unlCost(t) { const p = Units.recruitPriceFor(t); return { roca: p * 4, metal: p * 2, colmillo: p + 1, seda: Math.ceil(p / 2) }; },
+  _world(t) { return CAMP_RACE_WORLD[UNIT_TYPES[t].raceId] || 1; },
+  _open(t) { return Campaign.worldOpen(this._world(t)); }, // ¿ya se pueden comprar las unidades de su mundo?
+  _isUnl(t) { const i = this._allTypes().indexOf(t); return CAMP_START_UNITS.includes(t) || (Campaign.tester() && this._open(t)) || (Math.floor(this._unl() / Math.pow(2, i)) % 2) === 1; },
+  _unlCost(t) { const p = Units.recruitPriceFor(t); if (this._world(t) === 1) return { roca: p * 4, metal: p * 2 }; return { roca: p * 4, metal: p * 2, colmillo: p + 1, seda: Math.ceil(p / 2) }; },
   _hireCost(t) { const p = Units.recruitPriceFor(t); return { madera: p * 6, metal: p * 2, colmillo: p, lana: p * 2 }; },
-  unlock(t) { if (this._isUnl(t) || !this._paid(this._unlCost(t))) return; const i = this._allTypes().indexOf(t); this._up().unl = this._unl() + Math.pow(2, i); this._done("buy"); },
+  unlock(t) { if (this._isUnl(t) || !this._open(t) || !this._paid(this._unlCost(t))) return; const i = this._allTypes().indexOf(t); this._up().unl = this._unl() + Math.pow(2, i); this._done("buy"); },
   // Despedir: la unidad se va y su objeto pasa a la reserva; si no cabe, se avisa de que se perderá.
   askDismiss(i) {
     const list = this.campUnits(), r = list[i]; if (!r || r.virtual) return;
@@ -687,6 +691,10 @@ const CampaignCamp = {
     let h = `<h4 class="cc-h"><i class="ph-fill ph-users-three"></i> ${t("cc_h_hire")} · ${n}/${this.rosterMax()}</h4><p class="cc-note">${t("cc_hire_d")}</p>`;
     return h + this._allTypes().map((ty) => {
       const u = UNIT_TYPES[ty], unl = this._isUnl(ty), c = unl ? this._hireCost(ty) : this._unlCost(ty);
+      if (!unl && !this._open(ty)) { // su mundo aún no se ha abierto: se ve, pero no se compra
+        const w = this._world(ty), has = CAMPAIGN_WORLDS.some((x) => x.id === w);
+        return this._card({ icon: "ph-user", img: u.spriteUrl, acc: "#6a5f80", n: u.name, d: t("cc_race_" + u.raceId), foot: `<span class="cc-lockline"><i class="ph-fill ph-lock-simple"></i> ${t(has ? "cc_world_gate" : "cc_world_soon", { w })}</span>`, lock: true });
+      }
       const foot = `<span class="camp-costs">${Campaign._costHtml(c)}</span>` + (unl ? this._btn(`<i class="ph-fill ph-user-plus"></i> ${t("cc_hire")}`, `data-cc-hire="${ty}"`, full || !Campaign.canPay(c)) : this._btn(`<i class="ph-fill ph-lock-key-open"></i> ${t("cc_unlock")}`, `data-cc-unl="${ty}"`, !Campaign.canPay(c)));
       return this._card({ icon: "ph-user", img: u.spriteUrl, acc: unl ? "#6fdc6f" : "#6a5f80", n: u.name, d: t("cc_race_" + u.raceId), foot, lock: !unl });
     }).join("");

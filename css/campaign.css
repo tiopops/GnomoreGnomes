@@ -891,3 +891,11 @@ body.boss-finale #board-viewport .gnomogro, body.boss-finale #board-viewport .gn
 .camp-up__buy:active:not([disabled]) { transform: translate(2px, 2px) scale(.97); filter: drop-shadow(1px 1px 0 rgba(0,0,0,.6)); }
 .camp-card .camp-up__buy:active:not([disabled]), .camp-rinfo__act .camp-up__buy:active:not([disabled]) { transform: skewX(-6deg) translate(2px, 2px) scale(.97); }
 .camp-up__buy--on:hover:not([disabled]) { --tone: #8ff08f; }
+
+/* Selector de mundo: fila propia bajo las pestañas del mapa */
+.camp-worlds { display: flex; justify-content: center; gap: 8px; margin: -12px 0 6px; }
+.camp-tab--world { padding: 5px 16px; font-size: .9rem; }
+.camp-tab--world .cw-lb { font-weight: inherit; }
+.camp-tab--lock:not(.camp-tab--on) { --tone: #3a3550; color: #b9b3c9; }
+.camp-tab--lock i { color: #b9b3c9; }
+.camp-tab--lock.camp-tab--on i { color: #14121a; }

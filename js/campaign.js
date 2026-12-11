@@ -17,7 +17,7 @@
    PENDIENTE: barras de experiencia/niveles de unidad, nube, GnomOgro (cap. 5), mapa de regiones. */
 
 // Posición de cada isla en el mapa: [x, y, x móvil, y móvil, ancho, ancho móvil] (% del tablero / px)
-const CAMPAIGN_MAP_POS = { 1: [12, 56, 32, 79, 150, 118], 2: [31, 32, 68, 66, 168, 128], 3: [50, 58, 32, 47, 176, 128], 4: [69, 30, 68, 28, 184, 134], 5: [88, 56, 44, 8, 200, 150] };
+const CAMPAIGN_MAP_POS = { 1: [12, 56, 32, 79, 150, 118], 2: [31, 32, 68, 66, 168, 128], 3: [50, 58, 32, 47, 176, 128], 4: [69, 30, 68, 28, 184, 134], 5: [88, 56, 44, 8, 200, 150], 6: [12, 56, 32, 79, 150, 118], 7: [31, 32, 68, 66, 168, 128], 8: [50, 58, 32, 47, 176, 128], 9: [69, 30, 68, 28, 184, 134], 10: [88, 56, 44, 8, 200, 150] };
 
 const CAMPAIGN_CHAPTERS = [
   { n: 1, levelId: "mushboom_forest", goal: 3, req: { gnomes: 0, res: 0 }, camps: 2, guards: [1, 1], cages: 2, pool: ["rastreador"], aggro: 4, sneak: { every: 4, max: 1 }, foe: { arma: 0, armadura: 0 }, tempo: 1 },
@@ -25,7 +25,16 @@ const CAMPAIGN_CHAPTERS = [
   { n: 3, levelId: "mushboom_forest", goal: 5, req: { gnomes: 8, res: 24 }, camps: 4, guards: [2, 2], cages: 2, pool: ["rastreador", "rastreador", "portamuros"], aggro: 5, sneak: { every: 3, max: 3 }, foe: { arma: 1, armadura: 0 }, tempo: 0.85 },
   { n: 4, levelId: "mushboom_forest", goal: 6, req: { gnomes: 15, res: 50 }, camps: 5, guards: [2, 3], cages: 2, pool: ["rastreador", "portamuros"], aggro: 6, sneak: { every: 2, max: 4 }, foe: { arma: 1, armadura: 1 }, tempo: 0.8 },
   { n: 5, levelId: "mushboom_forest", boss: true, goal: 1, req: { gnomes: 24, res: 90 } },
+  // Mundo 2: Colinas Rock'n Troll. Se abre al vencer al GnomOgro. El jefe (capítulo 10) está por definir (tbd): su isla sale bloqueada.
+  { n: 6, world: 2, levelId: "colinas_rockntroll", goal: 5, req: { gnomes: 24, res: 90 }, camps: 4, guards: [2, 2], cages: 2, pool: ["rastreador", "portamuros"], aggro: 6, sneak: { every: 3, max: 3 }, foe: { arma: 1, armadura: 1 }, tempo: 0.85 },
+  { n: 7, world: 2, levelId: "colinas_rockntroll", goal: 6, req: { gnomes: 30, res: 120 }, camps: 5, guards: [2, 3], cages: 2, pool: ["rastreador", "portamuros", "portamuros"], aggro: 6, sneak: { every: 3, max: 4 }, foe: { arma: 2, armadura: 1 }, tempo: 0.82 },
+  { n: 8, world: 2, levelId: "colinas_rockntroll", goal: 7, req: { gnomes: 40, res: 160 }, camps: 5, guards: [3, 3], cages: 2, pool: ["rastreador", "portamuros", "portamuros"], aggro: 7, sneak: { every: 2, max: 4 }, foe: { arma: 2, armadura: 2 }, tempo: 0.8 },
+  { n: 9, world: 2, levelId: "colinas_rockntroll", goal: 8, req: { gnomes: 52, res: 210 }, camps: 6, guards: [3, 3], cages: 2, pool: ["rastreador", "portamuros", "portamuros"], aggro: 7, sneak: { every: 2, max: 5 }, foe: { arma: 3, armadura: 2 }, tempo: 0.78 },
+  { n: 10, world: 2, levelId: "colinas_rockntroll", boss: true, tbd: true, goal: 1, req: { gnomes: 70, res: 280 } },
 ];
+CAMPAIGN_CHAPTERS.forEach((c) => { if (!c.world) c.world = 1; });
+// Mundos: el primer capítulo de cada uno (las unidades de su raza se abren al superarlo) y su isla.
+const CAMPAIGN_WORLDS = [{ id: 1, first: 1, levelId: "mushboom_forest" }, { id: 2, first: 6, levelId: "colinas_rockntroll" }];
 
 // Límite de turnos del nivel: se autoajusta con el objetivo (3 turnos por gnomo: abrir jaula, cogerlo, golpearlo y
 // estamparlo), los campamentos (1 por campamento para llegar a ellos) y la dureza de sus guardias (medio turno
@@ -118,7 +127,7 @@ const CAMPAIGN_BASE_CARRY = 5;
     cmp_res_loot: "BOTÍN", cmp_res_lost: "BOTÍN PERDIDO", cmp_res_g: "Gnomos estampados", cmp_res_k: "Neutrales derrotados", cmp_res_goal: "Objetivo: {n} gnomos", cmp_res_half: "Al caer te quedas sin nada: ni gnomos, ni recursos, ni puntos.", cmp_res_time: "¡SE ACABÓ EL TIEMPO!", cmp_res_timeup: "No reuniste a todos los gnomos a tiempo: te vas con las manos vacías.", cmp_hud_turns: "{a} turnos", cmp_stat_gnomes: "gnomos", cmp_stat_turns: "turnos", cmp_stat_camps: "campamentos", cmp_stat_foeatk: "ataque enemigo", cmp_stat_foedef: "defensa enemiga", cmp_warn_turns: "¡QUEDAN {n} TURNOS!",
     cmp_back_map: "VOLVER AL MAPA", cmp_free: "¡JAULA ABIERTA!", cmp_done_banner: "¡OBJETIVO CUMPLIDO!", cmp_warn_ob: "¡ATACAN TU OBELISCO!", cmp_warn_none: "YA NO QUEDAN GNOMOS EN LA ZONA",
     cmp_skip: "SALTAR", cmp_hold_skip: "MANTÉN PARA SALTAR", cmp_start: "COMENZAR", cmp_war: "LA GUERRA ETERNA", cmp_next: "SIGUIENTE", cmp_ok: "ENTENDIDO", cmp_nizak: "Nizak",
-    cmp_ch1: "Capítulo 1 · Claro de las Setas", cmp_ch2: "Capítulo 2 · Orilla Pantanosa", cmp_ch3: "Capítulo 3 · Espesura Profunda", cmp_ch4: "Capítulo 4 · Cumbre del Hongo", cmp_ch5: "Capítulo 5 · El GnomOgro",
+    cmp_ch1: "Capítulo 1 · Claro de las Setas", cmp_ch2: "Capítulo 2 · Orilla Pantanosa", cmp_ch3: "Capítulo 3 · Espesura Profunda", cmp_ch4: "Capítulo 4 · Cumbre del Hongo", cmp_ch5: "Capítulo 5 · El GnomOgro", cmp_ch6: "Capítulo 6 · Colina de los Riffs", cmp_ch7: "Capítulo 7 · Cañón del Eco", cmp_ch8: "Capítulo 8 · Pico del Solo", cmp_ch9: "Capítulo 9 · Gran Anfiteatro", cmp_ch10: "Capítulo 10 · El Telón", cmp_world: "MUNDO {n}", cmp_w1: "Bosque MushBoom", cmp_w2: "Colinas Rock'n Troll", cmp_tbd: "El jefe de este mundo sigue en el camerino. Vuelve pronto.",
     cmp_intro1: "El reino de Gnomoria lleva felizmente en guerra más de tres siglos... Una felicidad que solo sus habitantes entienden, pero felicidad al fin y al cabo.|La llamaron: La Guerra Eterna, una tradición que pasó de padres a hijos. Para aquellos que pudieron llegar a tener descendencia, claro.|¡Hasta que llegaron ELLOS! Los gnomos, y mancharon todo con sus arcoíris, sus chuches sin gluten y su empeño en acabar... ¡CON NUESTRA GUERRA!|Así se fundó Gnomore Gnomes. Ahora nuestra guerra puede esperar, pero las ganas de exterminar a los gnomos, no.",
     cmp_tut1_t: "El objetivo", cmp_tut1: "Cada capítulo te pide estampar un número de gnomos contra tu Obelisco. Empiezas con 1 unidad básica y 1 punto de partida. Población máxima: 3 (mejorable en el CAMPAMENTO).",
     cmp_tut2_t: "Jaulas y neutrales", cmp_tut2: "Los gnomos están enjaulados en campamentos vigilados por Rastreadores. Derrota a todos los guardias de un campamento y las jaulas se abren. Cada baja te da +3 puntos.",
@@ -156,7 +165,7 @@ const CAMPAIGN_BASE_CARRY = 5;
     cmp_res_loot: "LOOT", cmp_res_lost: "LOOT LOST", cmp_res_g: "Gnomes slammed", cmp_res_k: "Neutrals defeated", cmp_res_goal: "Goal: {n} gnomes", cmp_res_half: "When you fall you keep nothing: no gnomes, no resources, no points.", cmp_res_time: "TIME IS UP!", cmp_res_timeup: "You did not gather every gnome in time: you leave empty-handed.", cmp_hud_turns: "{a} turns", cmp_stat_gnomes: "gnomes", cmp_stat_turns: "turns", cmp_stat_camps: "camps", cmp_stat_foeatk: "enemy attack", cmp_stat_foedef: "enemy armour", cmp_warn_turns: "{n} TURNS LEFT!",
     cmp_back_map: "BACK TO THE MAP", cmp_free: "CAGE OPEN!", cmp_done_banner: "GOAL REACHED!", cmp_warn_ob: "YOUR OBELISK IS UNDER ATTACK!", cmp_warn_none: "NO GNOMES LEFT IN THE AREA",
     cmp_skip: "SKIP", cmp_hold_skip: "HOLD TO SKIP", cmp_start: "BEGIN", cmp_war: "THE ETERNAL WAR", cmp_next: "NEXT", cmp_ok: "GOT IT", cmp_nizak: "Nizak",
-    cmp_ch1: "Chapter 1 · Mushroom Glade", cmp_ch2: "Chapter 2 · Boggy Shore", cmp_ch3: "Chapter 3 · Deep Thicket", cmp_ch4: "Chapter 4 · Fungus Peak", cmp_ch5: "Chapter 5 · The GnomOgre",
+    cmp_ch1: "Chapter 1 · Mushroom Glade", cmp_ch2: "Chapter 2 · Boggy Shore", cmp_ch3: "Chapter 3 · Deep Thicket", cmp_ch4: "Chapter 4 · Fungus Peak", cmp_ch5: "Chapter 5 · The GnomOgre", cmp_ch6: "Chapter 6 · Riff Hill", cmp_ch7: "Chapter 7 · Echo Canyon", cmp_ch8: "Chapter 8 · Solo Peak", cmp_ch9: "Chapter 9 · Grand Amphitheater", cmp_ch10: "Chapter 10 · The Curtain", cmp_world: "WORLD {n}", cmp_w1: "MushBoom Forest", cmp_w2: "Rock'n Troll Hills", cmp_tbd: "This world's boss is still in the dressing room. Come back soon.",
     cmp_intro1: "The kingdom of Gnomoria has been happily at war for more than three centuries... A happiness only its inhabitants understand, but happiness all the same.|They called it The Eternal War, a tradition passed down from parents to children. For those who managed to have children, of course.|Until THEY came! The gnomes, who stained everything with their rainbows, gluten-free candy and their determination to end... OUR WAR!|Thus Gnomore Gnomes was founded. Our war can wait now, but our hunger to exterminate the gnomes cannot.",
     cmp_tut1_t: "The goal", cmp_tut1: "Every chapter asks you to slam a number of gnomes into your Obelisk. You start with 1 basic unit and 1 match point. Maximum population: 3 (upgradeable at the CAMP).",
     cmp_tut2_t: "Cages and neutrals", cmp_tut2: "Gnomes are caged in camps guarded by Trackers. Defeat every guard of a camp and the cages open. Each kill gives you +3 points.",
@@ -181,6 +190,9 @@ const Campaign = {
   t(k, v) { return I18N.t(k, v); },
   _sleep(ms) { return new Promise((r) => setTimeout(r, ms)); },
   ch(n) { return CAMPAIGN_CHAPTERS.find((c) => c.n === n); },
+  worldChapters(w) { return CAMPAIGN_CHAPTERS.filter((c) => c.world === w); },
+  // Un mundo está abierto para reclutar sus unidades al superar su primer capítulo (el 1 siempre; los que aún no existen, nunca).
+  worldOpen(w) { const W = CAMPAIGN_WORLDS.find((x) => x.id === w); return !!W && (w === 1 || this.tester() || !!(this.s && this.s.done && this.s.done[W.first])); },
   _click() { if (typeof SFX !== "undefined" && SFX.click) SFX.click(); },
   _cheb(a, b) { return Math.max(Math.abs(a.row - b.row), Math.abs(a.col - b.col)); },
 
@@ -362,8 +374,9 @@ const Campaign = {
   totalRes() { return CAMPAIGN_RES.reduce((a, r) => a + (this.s.res[r] || 0), 0); },
 
   unlocked(n) {
-    if (n === 1 || this.tester()) return true;
     const c = this.ch(n);
+    if (c && c.tbd) return false; // jefe del mundo por definir: ni la cuenta de pruebas entra
+    if (n === 1 || this.tester()) return true;
     if (c && c.boss) return CampaignBoss.ready(); // el jefe se abre con el Hada de todos los niveles anteriores
     return !!(this.s.done[n - 1] && this.s.gnomes >= c.req.gnomes && this.s.earnedRes >= c.req.res);
   },
@@ -396,10 +409,10 @@ const Campaign = {
 
 
   // ---------- Mapa: islas flotantes + franja de ficha ----------
-  _mapPoints(mobile) { return CAMPAIGN_CHAPTERS.map((c) => { const p = CAMPAIGN_MAP_POS[c.n] || [50, 50, 50, 50]; return mobile ? [p[2], p[3]] : [p[0], p[1]]; }); },
+  _mapPoints(mobile) { return this.worldChapters(this._mapWorld || 1).map((c) => { const p = CAMPAIGN_MAP_POS[c.n] || [50, 50, 50, 50]; return mobile ? [p[2], p[3]] : [p[0], p[1]]; }); },
   _mapRoutes(mobile) {
     const P = this._mapPoints(mobile).map(([x, y]) => [x * 10, y * 10]);
-    return CAMPAIGN_CHAPTERS.slice(0, -1).map((c, i) => {
+    return this.worldChapters(this._mapWorld || 1).slice(0, -1).map((c, i) => {
       const [x0, y0] = P[i], [x1, y1] = P[i + 1], my = Math.min(y0, y1) - 70;
       return `<path class="${this.s.done[c.n] ? "cmp-route cmp-route--done" : "cmp-route"}" d="M ${x0} ${y0} Q ${(x0 + x1) / 2} ${my} ${x1} ${y1}"/>`;
     }).join("");
@@ -414,7 +427,7 @@ const Campaign = {
   _mapHtml(sel) {
     const t = (k, v) => this.t(k, v);
     const pop = !this._mapShown; this._mapShown = true;
-    const isles = CAMPAIGN_CHAPTERS.map((c, i) => {
+    const isles = this.worldChapters(sel.world).map((c, i) => {
       const p = CAMPAIGN_MAP_POS[c.n] || [50, 50, 50, 50], un = this.unlocked(c.n), done = !!this.s.done[c.n];
       const cls = ["cmp-isle", un ? "cmp-isle--open" : "cmp-isle--locked", c.boss ? "cmp-isle--boss" : "", c.n === sel.n ? "cmp-isle--sel" : "", pop ? "cmp-isle--pop" : ""].join(" ");
       const badge = done ? `<span class="cmp-badge cmp-badge--done"><i class="ph-bold ph-check"></i></span>` : !un && !c.boss ? `<span class="cmp-badge"><i class="ph-fill ph-lock-simple"></i></span>` : "";
@@ -424,7 +437,7 @@ const Campaign = {
       return `<div class="${cls}" style="--x:${p[0]}%;--y:${p[1]}%;--mx:${p[2]}%;--my:${p[3]}%;--w:${p[4] || 170}px;--wm:${p[5] || 120}px;--d:${i * .1}s;--fd:${-i * 1.1}s">
         <button type="button" class="cmp-isle__btn" data-n="${c.n}" aria-label="${name}">
           <i class="ph-fill ph-caret-down cmp-arrow"></i>
-          <span class="cmp-isle__float">${here}<img class="cmp-isle__img" src="assets/niveles/isla_mushboom_forest.png" alt="">${c.boss ? (CampaignBoss.lockHtml() || `<span class="cmp-skull">${CAMPAIGN_SKULL}</span>`) : ""}<span class="cmp-num"><span>${c.n}</span></span>${badge}</span>
+          <span class="cmp-isle__float">${here}<img class="cmp-isle__img" src="assets/niveles/isla_${c.levelId}.png" alt="">${c.boss ? (c.tbd ? `<span class="cmp-skull">${CAMPAIGN_SKULL}</span>` : CampaignBoss.lockHtml() || `<span class="cmp-skull">${CAMPAIGN_SKULL}</span>`) : ""}<span class="cmp-num"><span>${c.n}</span></span>${badge}</span>
           <span class="cmp-shadow"></span><span class="cmp-name">${name}</span>${stars}
         </button></div>`;
     }).join("");
@@ -435,7 +448,10 @@ const Campaign = {
   _stripHtml(sel) {
     const t = (k, v) => this.t(k, v);
     let status, action;
-    if (sel.boss) {
+    if (sel.tbd) {
+      status = t("cmp_tbd");
+      action = `<button class="p5-banner p5-banner--action camp-play" disabled><span class="p5-banner__label"><i class="ph-fill ph-lock-simple"></i> ${t("cmp_locked")}</span></button>`;
+    } else if (sel.boss) {
       const rdy = CampaignBoss.ready();
       status = rdy ? t("cmp_boss_open") : t("cmp_boss_lock");
       action = rdy ? `<button class="p5-banner p5-banner--action camp-play" data-play="${sel.n}"><span class="p5-banner__label">${t("cmp_play")}</span></button>`
@@ -451,7 +467,7 @@ const Campaign = {
     }
 
     const tile = (ic, val, lb, cls) => `<span class="cmp-tile${cls ? " " + cls : ""}">${ic === "ph-skull" ? CAMPAIGN_SKULL : `<i class="ph-fill ${ic}"></i>`}<b>${val}</b><small>${lb}</small></span>`;
-    const tiles = sel.boss ? (CampaignBoss.ready() ? `<div class="cmp-tiles">${tile("ph-skull", CAMPAIGN_BOSS.hp, t("cmp_boss_t_hp"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-sparkle", "×" + (typeof CampaignCamp !== "undefined" ? Math.min(CAMPAIGN_BOSS.maxFairies, Math.max(1, CampaignCamp.roster().length)) : 1), t("cmp_boss_t_fairy"))}</div>` : CampaignBoss.reqHtml()) : `<div class="cmp-tiles">${tile("ph-users-three", sel.goal, t("cmp_stat_gnomes"))}${tile("ph-hammer", campaignChapterGnomes(sel) - this.remaining(sel.n) + "/" + campaignChapterGnomes(sel), t("cmp_stat_stamped"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-tent", this.campsBest(sel.n) + "/" + sel.camps, t("cmp_stat_camps"))}${sel.foe && sel.foe.arma ? tile("ph-sword", "+" + sel.foe.arma, t("cmp_stat_foeatk"), "cmp-tile--foe") : ""}${sel.foe && sel.foe.armadura ? tile("ph-shield", "+" + sel.foe.armadura, t("cmp_stat_foedef"), "cmp-tile--foe") : ""}</div>`;
+    const tiles = sel.tbd ? "" : sel.boss ? (CampaignBoss.ready() ? `<div class="cmp-tiles">${tile("ph-skull", CAMPAIGN_BOSS.hp, t("cmp_boss_t_hp"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-sparkle", "×" + (typeof CampaignCamp !== "undefined" ? Math.min(CAMPAIGN_BOSS.maxFairies, Math.max(1, CampaignCamp.roster().length)) : 1), t("cmp_boss_t_fairy"))}</div>` : CampaignBoss.reqHtml()) : `<div class="cmp-tiles">${tile("ph-users-three", sel.goal, t("cmp_stat_gnomes"))}${tile("ph-hammer", campaignChapterGnomes(sel) - this.remaining(sel.n) + "/" + campaignChapterGnomes(sel), t("cmp_stat_stamped"))}${tile("ph-hourglass-medium", campaignTurnLimit(sel), t("cmp_stat_turns"))}${tile("ph-tent", this.campsBest(sel.n) + "/" + sel.camps, t("cmp_stat_camps"))}${sel.foe && sel.foe.arma ? tile("ph-sword", "+" + sel.foe.arma, t("cmp_stat_foeatk"), "cmp-tile--foe") : ""}${sel.foe && sel.foe.armadura ? tile("ph-shield", "+" + sel.foe.armadura, t("cmp_stat_foedef"), "cmp-tile--foe") : ""}</div>`;
     const stars = sel.boss || !this.unlocked(sel.n) ? "" : this._starsHtml(sel.n, "cmp-strip__stars");
     const gearChips = typeof CampaignGear !== "undefined" && (sel.boss ? CampaignBoss.ready() : this.unlocked(sel.n)) ? CampaignGear.stripHtml() : "";
     const nav = (d, ic) => `<button type="button" class="cmp-nav cmp-nav--${d < 0 ? "prev" : "next"}" data-nav="${d}" ${(d < 0 && sel.n <= 1) || (d > 0 && sel.n >= CAMPAIGN_CHAPTERS.length) ? "disabled" : ""} aria-label="${d < 0 ? "‹" : "›"}"><i class="ph-fill ${ic}"></i></button>`;
@@ -468,6 +484,7 @@ const Campaign = {
     const root = document.getElementById("camp-root"), sel = this.ch(n);
     if (!root || !sel) return;
     this.sel = n;
+    if (sel.world !== (this._mapWorld || 1)) { this._mapShown = false; return this.render(); } // otro mundo: se pinta su mapa
     root.querySelectorAll(".cmp-isle").forEach((el) => el.classList.toggle("cmp-isle--sel", +el.querySelector(".cmp-isle__btn").dataset.n === n));
     const strip = root.querySelector("#cmp-strip");
     if (!strip) return this.render();
@@ -496,21 +513,23 @@ const Campaign = {
     const root = document.getElementById("camp-root");
     if (!root || !this.s) return;
     if (!this._pre && typeof Artifacts !== "undefined" && typeof ART_DEFS !== "undefined") { // precarga: nada aparece de golpe al abrir la pestaña
-      this._pre = ["cushion"].concat(ART_DEFS.map((d) => d.id)).map((k) => { const im = new Image(); im.src = Artifacts.img(k); return im; }).concat([CAMPAIGN_EXTRACT_ICON, "assets/niveles/isla_mushboom_forest.png", "assets/campana/hada_idle_midres.png", "assets/campana/hada_corre_midres.png"].concat(typeof CampaignCamp !== "undefined" ? CampaignCamp.preloadList() : []).map((u) => { const im = new Image(); im.src = u; return im; }));
+      this._pre = ["cushion"].concat(ART_DEFS.map((d) => d.id)).map((k) => { const im = new Image(); im.src = Artifacts.img(k); return im; }).concat([CAMPAIGN_EXTRACT_ICON, "assets/niveles/isla_mushboom_forest.png", "assets/niveles/isla_colinas_rockntroll.png", "assets/campana/hada_idle_midres.png", "assets/campana/hada_corre_midres.png"].concat(typeof CampaignCamp !== "undefined" ? CampaignCamp.preloadList() : []).map((u) => { const im = new Image(); im.src = u; return im; }));
     }
     const t = (k, v) => this.t(k, v);
     const sel = this.ch(this.sel) || this.ch(1);
+    this._mapWorld = sel.world;
     const nodes = this._mapHtml(sel);
 
     const tab = this.tab === "camp" && typeof CampaignCamp !== "undefined" ? "camp" : "map"; // solo MAPA y CAMPAMENTO (las mejoras viven en las profesiones)
     const res = tab === "camp" ? CampaignCamp.chipsHtml() : CAMPAIGN_RES.map((r) => `<span class="camp-chip" data-tip="${this._rn(r)}"><img src="${CAMPAIGN_RES_ICON[r]}" alt=""><b>${this.s.res[r] || 0}</b></span>`).join("");
     const tabs = [["map", "ph-map-trifold", t("cmp_tab_map"), ""]].concat(typeof CampaignCamp !== "undefined" ? [["camp", "ph-campfire", t("cmp_tab_camp"), ""]] : [])
       .map(([id, ic, lb, sm]) => `<button type="button" class="camp-tab${tab === id ? " camp-tab--on" : ""}" data-tab="${id}"><i class="ph-fill ${ic}"></i><span>${lb}</span>${sm ? `<small>${sm}</small>` : ""}</button>`).join("");
+    const worlds = tab === "map" ? `<div class="camp-worlds">` + CAMPAIGN_WORLDS.map((w) => { const first = this.ch(w.first), open = this.unlocked(w.first); return `<button type="button" class="camp-tab camp-tab--world${sel.world === w.id ? " camp-tab--on" : ""}${open ? "" : " camp-tab--lock"}" data-world="${w.first}" data-tip="${t("cmp_w" + w.id)}"><i class="ph-fill ${open ? "ph-globe-hemisphere-west" : "ph-lock-simple"}"></i><span><b class="cw-lb">${t("cmp_world", { n: "" }).trim()} </b>${w.id}</span></button>`; }).join("") + `</div>` : "";
     const pane = tab === "map"
       ? `<div class="camp-pane camp-pane--map">${nodes}<div class="p5-banner cmp-strip" id="cmp-strip">${this._stripHtml(sel)}</div></div>`
       : `<div class="camp-pane camp-pane--camp">${CampaignCamp.paneHtml()}</div>`;
     root.innerHTML = `
-      <div class="camp-tabs">${tabs}</div>
+      <div class="camp-tabs">${tabs}</div>${worlds}
       ${tab === "camp" ? `<div class="camp-top"><span class="camp-chip"><i class="ph-fill ph-users-three"></i> <span class="camp-chip__lb">${t("cmp_gnomes")}</span> <b>${CampaignCamp.fmt(this.s.gnomes)}</b></span><span class="camp-chip camp-chip--pts" data-tip="${this._rn("pts")}"><img src="${CAMPAIGN_PTS_ICON}" alt=""><b>${CampaignCamp.fmt(this.s.pts || 0)}</b></span>${res}</div>` : ""}
       ${pane}
       ${this.hasProgress() ? `<div class="camp-foot"><button type="button" class="p5-banner p5-banner--action camp-abandon" data-abandon><span class="p5-banner__label"><i class="ph ph-arrow-counter-clockwise"></i> ${t("cmp_abandon")}</span></button></div>` : ""}`;
@@ -519,6 +538,7 @@ const Campaign = {
     if (typeof Music !== "undefined" && Music._refresh) { if (tab !== "camp") Music._camp = false; Music._refresh(); }
     root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { this._click(); this.tab = b.dataset.tab; this.render(); }));
     root.querySelectorAll(".cmp-isle__btn").forEach((b) => b.addEventListener("click", () => { this._click(); this._selectChapter(+b.dataset.n); }));
+    root.querySelectorAll("[data-world]").forEach((b) => b.addEventListener("click", () => { this._click(); const W = CAMPAIGN_WORLDS.find((x) => x.first === +b.dataset.world); if (W && sel.world !== W.id) this._selectChapter(W.first); }));
     const strip0 = root.querySelector("#cmp-strip");
     if (strip0) this._bindStrip(strip0);
     root.querySelectorAll("[data-buy]").forEach((b) => b.addEventListener("click", () => this.buy(b.dataset.buy)));
@@ -1105,8 +1125,13 @@ const Campaign = {
 
   // Escena de vídeo del capítulo 1 (3D con los sprites del juego, sin voces): subtítulos propios en el idioma elegido.
   _cinematic(ch) {
-    const L = this.t("cmp_intro1").split("|");
     const lang = typeof I18N !== "undefined" ? I18N.currentLang : "es";
+    let L = this.t("cmp_intro1").split("|");
+    try { // subtítulos editables desde debug/editar-dialogos-nizak.html (clave intro1 de TUTORIAL_TEXTS)
+      let tx = typeof TUTORIAL_TEXTS !== "undefined" ? TUTORIAL_TEXTS.intro1 : null;
+      if (localStorage.getItem("gg_tutorial_debug") === "1") { const d = JSON.parse(localStorage.getItem("gg_tutorial_texts_draft") || "null"); if (d && d.intro1) tx = d.intro1; }
+      if (tx && tx.length) L = L.map((es, i) => { const t = tx[i]; if (!t) return es; return (lang === "en" ? (t.en && t.en.say) : t.say) || es; });
+    } catch (e) {}
     const T = CAMPAIGN_INTRO_SUB_TIMES[lang] || CAMPAIGN_INTRO_SUB_TIMES.es;
     return CampaignIntro.playVideo({
       src: "assets/campana/intro_guerra.mp4?v=19",

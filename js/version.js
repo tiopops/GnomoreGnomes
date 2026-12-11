@@ -12,9 +12,20 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001732";
+const GG_VERSION = "v.001733";
 
 const GG_CHANGELOG = [
+  { v: "v.001733", date: "11/12/2026", title: "Campaña: mundo 2 (Colinas Rock'n Troll)", items: [
+      "Historia del mundo 2 reescrita: el GnomOgro guardaba un trozo de mapa que lleva a las Colinas Rock'n Troll abandonadas y, de ahí, a una montaña que escupe fuego (el volcán, jefe del capítulo 10)",
+      "Campaña: el volcán ya no aparece en los niveles 6 a 9 (son de rescate); queda reservado al jefe",
+      "Cuenta de pruebas: todas las unidades de los mundos existentes aparecen desbloqueadas en la Fogata",
+      "Campaña: nuevo MUNDO 2 en las Colinas Rock'n Troll con 4 niveles (Colina de los Riffs, Cañón del Eco, Pico del Solo y Gran Anfiteatro) y un jefe por definir (el capítulo 10 sale bloqueado); se abre al vencer al GnomOgro",
+      "Mapa de campaña: botones MUNDO 1 / MUNDO 2 para cambiar de mapa; las flechas del capítulo también cruzan de un mundo a otro",
+      "Nizak sigue buscando el origen de los gnomos: historias de los capítulos 6 a 9 con respuesta de una unidad (editables en el editor de diálogos)",
+      "Fogata: empiezas con SurcaBosques y GolemCorteza; TruenoEspora se desbloquea pagando y las razas de cada mundo se abren al superar su primer nivel (las de mundos futuros salen bloqueadas)",
+      "Editor de diálogos (debug): ahora incluye los subtítulos del vídeo de introducción del capítulo 1 y permite añadir la respuesta de una unidad (globo) en las historias, el jefe y el remate final",
+      "Jefe y remate final: una unidad propia puede responder a Nizak con un globo, igual que en las historias (el globo vive ahora en js/unit-say.js)",
+    ] },
   { v: "v.001732", date: "09/12/2026", title: "Campaña: el jefe Gnomogro", items: [
       "Fogata: da +1 de población y de plantilla en los niveles 1, 3 y 5 (el obelisco de campaña ya respeta ese tope) y abarata las curas en los niveles 2 y 4",
       "Campamento: quitada la frase «Fichar gnomos de lujo sale caro» y los números que cambian con el nivel de cada profesión salen en amarillo",

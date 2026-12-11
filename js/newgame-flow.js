@@ -353,7 +353,8 @@ function spawnTestUnits(size, raceId, opponents, mp) {
   // Volcán (js/volcano.js) — solo Rock'n Troll, centrado como el Altar.
   if (typeof Volcano !== "undefined") {
     Volcano.resetAll();
-    Volcano.spawn(size);
+    // En Campaña el volcán es el jefe del mundo 2: los niveles normales (6-9) son de rescate y no lo llevan.
+    if (!(typeof Campaign !== "undefined" && Campaign.active && !(Campaign.run && Campaign.run.volcano))) Volcano.spawn(size);
   }
   if (typeof GnomOgro !== "undefined") {
     GnomOgro.resetAll();
