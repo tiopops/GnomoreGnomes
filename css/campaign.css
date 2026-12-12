@@ -569,8 +569,8 @@
 .uxp__btn:hover:not(:disabled):not(.uxp__btn--sel) { background: rgba(255,255,255,.13); transform: translateX(3px); }
 .uxp__icon { font-size: 1.7rem; color: #ffcf3f; justify-self: center; }
 .uxp__name { font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.uxp__seg { display: flex; gap: 4px; }
-.uxp__seg i { display: block; width: 14px; height: 18px; background: rgba(255,255,255,.16); transform: skewX(-14deg); }
+.uxp__seg { display: flex; gap: 3px; }
+.uxp__seg i { display: block; width: 11px; height: 18px; background: rgba(255,255,255,.16); transform: skewX(-14deg); }
 .uxp__seg i.on { background: #ffcf3f; }
 .uxp__seg i.next { background: transparent; outline: 2px solid #ffcf3f; outline-offset: -2px; animation: uxp-blink .9s steps(1) infinite; }
 @keyframes uxp-blink { 50% { background: #ffcf3f; } }

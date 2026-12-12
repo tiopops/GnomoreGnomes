@@ -20,14 +20,14 @@
 const CAMPAIGN_CHAPTERS = [
   { n: 1, levelId: "mushboom_forest", goal: 3, req: { gnomes: 0, res: 0 }, camps: 2, guards: [1, 1], cages: 2, pool: ["rastreador"], aggro: 4, sneak: { every: 4, max: 1 }, foe: { arma: 0, armadura: 0 }, tempo: 1 },
   { n: 2, levelId: "mushboom_forest", goal: 4, req: { gnomes: 3, res: 8 }, camps: 3, guards: [1, 2], cages: 2, pool: ["rastreador"], aggro: 5, sneak: { every: 3, max: 2 }, foe: { arma: 0, armadura: 0 }, tempo: 0.9 },
-  { n: 3, levelId: "mushboom_forest", goal: 5, req: { gnomes: 8, res: 24 }, camps: 4, guards: [2, 2], cages: 2, pool: ["rastreador", "rastreador", "portamuros"], aggro: 5, sneak: { every: 3, max: 3 }, foe: { arma: 1, armadura: 0 }, tempo: 0.85 },
-  { n: 4, levelId: "mushboom_forest", goal: 6, req: { gnomes: 15, res: 50 }, camps: 5, guards: [2, 3], cages: 2, pool: ["rastreador", "portamuros"], aggro: 6, sneak: { every: 2, max: 4 }, foe: { arma: 1, armadura: 1 }, tempo: 0.8 },
+  { n: 3, levelId: "mushboom_forest", goal: 5, req: { gnomes: 8, res: 24 }, camps: 4, guards: [2, 2], cages: 2, pool: ["rastreador", "rastreador", "rastreador"], aggro: 5, sneak: { every: 3, max: 3 }, foe: { arma: 1, armadura: 0 }, tempo: 0.85 },
+  { n: 4, levelId: "mushboom_forest", goal: 6, req: { gnomes: 15, res: 50 }, camps: 5, guards: [2, 3], cages: 2, pool: ["rastreador", "rastreador"], aggro: 6, sneak: { every: 2, max: 4 }, foe: { arma: 1, armadura: 1 }, tempo: 0.8 },
   { n: 5, levelId: "mushboom_forest", boss: true, goal: 1, req: { gnomes: 24, res: 90 } },
   // Mundo 2: Colinas Rock'n Troll. Se abre al vencer al GnomOgro. El jefe (capítulo 10) está por definir (tbd): su isla sale bloqueada.
-  { n: 6, world: 2, levelId: "colinas_rockntroll", goal: 5, req: { gnomes: 24, res: 90 }, camps: 4, guards: [2, 2], cages: 2, pool: ["rastreador", "portamuros"], aggro: 6, sneak: { every: 3, max: 3 }, foe: { arma: 1, armadura: 1 }, tempo: 0.85 },
-  { n: 7, world: 2, levelId: "colinas_rockntroll", goal: 6, req: { gnomes: 30, res: 120 }, camps: 5, guards: [2, 3], cages: 2, pool: ["rastreador", "portamuros", "portamuros"], aggro: 6, sneak: { every: 3, max: 4 }, foe: { arma: 2, armadura: 1 }, tempo: 0.82 },
-  { n: 8, world: 2, levelId: "colinas_rockntroll", goal: 7, req: { gnomes: 40, res: 160 }, camps: 5, guards: [3, 3], cages: 2, pool: ["rastreador", "portamuros", "portamuros"], aggro: 7, sneak: { every: 2, max: 4 }, foe: { arma: 2, armadura: 2 }, tempo: 0.8 },
-  { n: 9, world: 2, levelId: "colinas_rockntroll", goal: 8, req: { gnomes: 52, res: 210 }, camps: 6, guards: [3, 3], cages: 2, pool: ["rastreador", "portamuros", "portamuros"], aggro: 7, sneak: { every: 2, max: 5 }, foe: { arma: 3, armadura: 2 }, tempo: 0.78 },
+  { n: 6, world: 2, levelId: "colinas_rockntroll", goal: 5, req: { gnomes: 24, res: 90 }, camps: 4, guards: [2, 2], cages: 2, pool: ["rastreador", "rastreador"], aggro: 6, sneak: { every: 3, max: 3 }, foe: { arma: 1, armadura: 1 }, tempo: 0.85 },
+  { n: 7, world: 2, levelId: "colinas_rockntroll", goal: 6, req: { gnomes: 30, res: 120 }, camps: 5, guards: [2, 3], cages: 2, pool: ["rastreador", "rastreador", "rastreador"], aggro: 6, sneak: { every: 3, max: 4 }, foe: { arma: 2, armadura: 1 }, tempo: 0.82 },
+  { n: 8, world: 2, levelId: "colinas_rockntroll", goal: 7, req: { gnomes: 40, res: 160 }, camps: 5, guards: [3, 3], cages: 2, pool: ["rastreador", "rastreador", "rastreador"], aggro: 7, sneak: { every: 2, max: 4 }, foe: { arma: 2, armadura: 2 }, tempo: 0.8 },
+  { n: 9, world: 2, levelId: "colinas_rockntroll", goal: 8, req: { gnomes: 52, res: 210 }, camps: 6, guards: [3, 3], cages: 2, pool: ["rastreador", "rastreador", "rastreador"], aggro: 7, sneak: { every: 2, max: 5 }, foe: { arma: 3, armadura: 2 }, tempo: 0.78 },
   { n: 10, world: 2, levelId: "colinas_rockntroll", boss: true, tbd: true, goal: 1, req: { gnomes: 70, res: 280 } },
 ];
 CAMPAIGN_CHAPTERS.forEach((c) => { if (!c.world) c.world = 1; });

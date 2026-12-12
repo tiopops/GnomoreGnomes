@@ -84,6 +84,15 @@ const UnitXP = {
   },
 
   _total(unit, stat) { return (UNIT_TYPES[unit.typeId][stat] || 0) + ((unit.xpStats && unit.xpStats[stat]) || 0); },
+  // Lo que ve el jugador en la barra de la ficha de unidad: base + subidas + objeto + poción + hada + mejoras de equipo.
+  _shown(unit, stat) {
+    const t = UNIT_TYPES[unit.typeId], team = unit.team;
+    const extra = stat === "aguante" ? (typeof Armory !== "undefined" ? Armory.defenseBonus(team) : 0)
+      : stat === "movimiento" ? (typeof Relics !== "undefined" ? Relics.moveBonus(team) : 0)
+      : stat === "fuerza" ? (typeof Armory !== "undefined" ? Armory.attackBonus(team) : 0) : 0;
+    return (t[stat] || 0) + extra + this.bonus(unit, stat);
+  },
+  _slots() { return typeof UnitInfo !== "undefined" && UnitInfo.statSlots ? UnitInfo.statSlots() : 10; },
   _open(unit) { return UNITXP_STATS.filter((s) => this._total(unit, s.id) < UNITXP_CAP); },
 
   _next() {
@@ -100,8 +109,8 @@ const UnitXP = {
     ov.className = "uxp";
     const need = UNITXP_LEVELS[Math.max(0, lvl - 1)];
     const btns = UNITXP_STATS.map((s) => {
-      const cur = this._total(unit, s.id), full = cur >= UNITXP_CAP;
-      const seg = Array.from({ length: UNITXP_CAP }, (_, k) => `<i class="${k < cur ? "on" : !full && k === cur ? "next" : ""}"></i>`).join("");
+      const full = this._total(unit, s.id) >= UNITXP_CAP, cur = this._shown(unit, s.id), N = Math.max(this._slots(), Math.min(cur + 1, 12));
+      const seg = Array.from({ length: N }, (_, k) => `<i class="${k < cur ? "on" : !full && k === cur ? "next" : ""}"></i>`).join("");
       return `<button type="button" class="uxp__btn${full ? " uxp__btn--max" : ""}" data-stat="${s.id}" ${full ? "disabled" : ""}>
         <i class="ph-fill ${s.icon} uxp__icon"></i><span class="uxp__name">${this.t("uxp_" + s.id)}</span><span class="uxp__seg">${seg}</span>
         <span class="uxp__val">${full ? this.t("uxp_max") : `<s>${cur}</s><em>→</em>${cur + 1}`}</span></button>`;
