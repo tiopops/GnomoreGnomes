@@ -55,7 +55,7 @@ const CampaignMap = {
     return `<div class="p5-banner kn-frame"><div class="kn-stage" id="kn-stage">
       <div class="kn-sea" id="kn-sea"><i></i></div>
       <div class="kn-cam" id="kn-cam">
-        <img class="kn-lay kn-gray" id="kn-gray" alt="" draggable="false"><img class="kn-lay kn-col" id="kn-col" alt="" draggable="false">
+        <img class="kn-lay kn-gray" id="kn-gray" alt="" draggable="false"><canvas class="kn-lay kn-col" id="kn-col"></canvas>
         <svg class="kn-route" id="kn-route" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
       </div>
       <div class="kn-pins" id="kn-pins"></div>
@@ -78,7 +78,7 @@ const CampaignMap = {
     const sel = Math.max(0, (Campaign.sel || 1) - 1);
     if (!this._camInit) { this.cam = this._aim(sel, false); this._camInit = true; }
     this.camT = this._aim(sel, false);
-    this._e.col.src = this.tier === "hi" ? this.IMG_HI : this.IMG_LO; this._e.gray.src = this.tier === "hi" ? this.GRAY_HI : this.GRAY_LO;
+    this._loadCol(this.tier); this._e.gray.src = this.tier === "hi" ? this.GRAY_HI : this.GRAY_LO;
     this._cache = {}; this._pls = this._pn.map(([b]) => b.querySelector(".kn-plate")); this._wl = [...this._e.pins.querySelectorAll(".kn-wlab")];
     this._e.home.addEventListener("click", () => { Campaign._click(); this.camT = { x: .5, y: .5, z: 1 }; this.kick(); });
     if (typeof ResizeObserver !== "undefined") { this._ro = new ResizeObserver(() => { this._cache = {}; this._apply(); }); this._ro.observe(stage); }
@@ -181,11 +181,23 @@ const CampaignMap = {
   _metrics() { const s = this._e.stage, W = s.clientWidth, H = s.clientHeight; return { W, H, M: Math.min(W, H) * .95 }; },
   _clamp(o) { const { W, H, M } = this._metrics(), hx = W / (2 * M * o.z), hy = H / (2 * M * o.z);
     return { x: hx >= .5 ? .5 : Math.max(hx, Math.min(1 - hx, o.x)), y: hy >= .5 ? .5 : Math.max(hy, Math.min(1 - hy, o.y)), z: o.z }; },
+  // La capa a color ya no usa una máscara CSS sobre la imagen (muy cara en móvil al mover la cámara):
+  // se "hornea" en un canvas (imagen × máscara) solo cuando cambia lo descubierto o la resolución.
+  _loadCol(tier) {
+    const im = new Image(); im.src = tier === "hi" ? this.IMG_HI : this.IMG_LO;
+    (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { if (this._e && this.tier === tier) { this._img = im; this._bake(); } });
+  },
+  _bake() {
+    const im = this._img, c = this._e && this._e.col; if (!im || !c || !this._mc || !im.naturalWidth) return;
+    if (c.width !== im.naturalWidth || c.height !== im.naturalHeight) { c.width = im.naturalWidth; c.height = im.naturalHeight; }
+    const x = c.getContext("2d"); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, c.width, c.height);
+    x.drawImage(im, 0, 0); x.globalCompositeOperation = "destination-in"; x.drawImage(this._mc, 0, 0, c.width, c.height); x.globalCompositeOperation = "source-over";
+  },
   _setTier(tier) {
     if (tier === this.tier) return; this.tier = tier;
     const src = tier === "hi" ? this.IMG_HI : this.IMG_LO, gs = tier === "hi" ? this.GRAY_HI : this.GRAY_LO, im = new Image(), ig = new Image(); im.src = src; ig.src = gs;
     const dec = (i) => (i.decode ? i.decode() : Promise.resolve()).catch(() => {});
-    Promise.all([dec(im), dec(ig)]).then(() => { if (this.tier === tier && this._e) { this._e.col.src = src; this._e.gray.src = gs; } });
+    Promise.all([dec(im), dec(ig)]).then(() => { if (this.tier === tier && this._e) { this._img = im; this._bake(); this._e.gray.src = gs; } });
   },
   _apply() {
     const e = this._e; if (!e || !e.stage.clientWidth) return;
@@ -267,6 +279,6 @@ const CampaignMap = {
       });
       mx.restore();
     }
-    const url = `url(${this._mc.toDataURL()})`, c = this._e.col; c.style.webkitMaskImage = url; c.style.maskImage = url;
+    this._bake();
   },
 };

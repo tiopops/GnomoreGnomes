@@ -16,6 +16,8 @@ const GG_VERSION = "v.001734";
 
 const GG_CHANGELOG = [
   { v: "v.001734", date: "12/12/2026", title: "Campaña: mapa del reino", items: [
+      "Mapa del reino, segunda pasada de rendimiento en móvil: la capa a color se pinta ya con su máscara aplicada (antes la máscara se recalculaba al mover la cámara) y el mar ocupa solo la pantalla en vez de una capa enorme que gastaba la memoria del móvil",
+      "Mapa del reino: la oscilación de las olas ahora es corta y lenta",
       "Mapa del reino mucho más fluido en móvil: la zona gris ya viene como imagen (sin filtro en tiempo real), las olas se mueven por la tarjeta gráfica, los marcadores ya no provocan recálculos de diseño y la ruta/máscara solo se redibujan cuando cambian",
       "Mapa del reino: las olas ahora oscilan suavemente de derecha a izquierda y se acercan o alejan con el zoom del mapa (el tamaño de la vista completa se mantiene)",
       "Botones de perfil y ajustes: al pasar el ratón reaccionan (se agrandan, la sombra se aleja y el icono salta) pero ya no giran",
