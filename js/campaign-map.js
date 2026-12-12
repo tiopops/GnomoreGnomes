@@ -15,6 +15,9 @@
 const CampaignMap = {
   IMG_HI: "assets/campana/mapa_mundo.webp",
   IMG_LO: "assets/campana/mapa_mundo_lo.webp",
+  // Versiones ya en gris (antes un filter CSS sobre la imagen entera: muy caro en móvil al mover la cámara).
+  GRAY_HI: "assets/campana/mapa_mundo_gris.webp",
+  GRAY_LO: "assets/campana/mapa_mundo_lo_gris.webp",
   NS: "http://www.w3.org/2000/svg",
   // Posición de cada capítulo en el mapa (0–1). 4 mundos × (4 niveles + jefe). Los capítulos que aún no existen
   // en CAMPAIGN_CHAPTERS salen como puntos "por descubrir".
@@ -31,7 +34,7 @@ const CampaignMap = {
 
   t(k, v) { return Campaign.t(k, v); },
   // Lista de imágenes para precargar (que nada aparezca de golpe al abrir el mapa).
-  preloadList() { return [this.IMG_LO, this.IMG_HI, "assets/campana/mar_olas.webp"]; },
+  preloadList() { return [this.IMG_LO, this.IMG_HI, this.GRAY_LO, this.GRAY_HI, "assets/campana/mar_olas.webp"]; },
 
   // ---------- Estado de cada capítulo (lo decide Campaign) ----------
   _exists(i) { return !!Campaign.ch(i + 1); },
@@ -75,9 +78,10 @@ const CampaignMap = {
     const sel = Math.max(0, (Campaign.sel || 1) - 1);
     if (!this._camInit) { this.cam = this._aim(sel, false); this._camInit = true; }
     this.camT = this._aim(sel, false);
-    this._e.gray.src = this._e.col.src = this.tier === "hi" ? this.IMG_HI : this.IMG_LO;
+    this._e.col.src = this.tier === "hi" ? this.IMG_HI : this.IMG_LO; this._e.gray.src = this.tier === "hi" ? this.GRAY_HI : this.GRAY_LO;
+    this._cache = {}; this._pls = this._pn.map(([b]) => b.querySelector(".kn-plate")); this._wl = [...this._e.pins.querySelectorAll(".kn-wlab")];
     this._e.home.addEventListener("click", () => { Campaign._click(); this.camT = { x: .5, y: .5, z: 1 }; this.kick(); });
-    if (typeof ResizeObserver !== "undefined") { this._ro = new ResizeObserver(() => this._apply()); this._ro.observe(stage); }
+    if (typeof ResizeObserver !== "undefined") { this._ro = new ResizeObserver(() => { this._cache = {}; this._apply(); }); this._ro.observe(stage); }
     this._mk = ""; this.refresh(); this._frame(performance.now(), true); this.kick();
   },
   destroy() {
@@ -179,29 +183,38 @@ const CampaignMap = {
     return { x: hx >= .5 ? .5 : Math.max(hx, Math.min(1 - hx, o.x)), y: hy >= .5 ? .5 : Math.max(hy, Math.min(1 - hy, o.y)), z: o.z }; },
   _setTier(tier) {
     if (tier === this.tier) return; this.tier = tier;
-    const src = tier === "hi" ? this.IMG_HI : this.IMG_LO, im = new Image(); im.src = src;
-    (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { if (this.tier === tier && this._e) this._e.gray.src = this._e.col.src = src; });
+    const src = tier === "hi" ? this.IMG_HI : this.IMG_LO, gs = tier === "hi" ? this.GRAY_HI : this.GRAY_LO, im = new Image(), ig = new Image(); im.src = src; ig.src = gs;
+    const dec = (i) => (i.decode ? i.decode() : Promise.resolve()).catch(() => {});
+    Promise.all([dec(im), dec(ig)]).then(() => { if (this.tier === tier && this._e) { this._e.col.src = src; this._e.gray.src = gs; } });
   },
   _apply() {
     const e = this._e; if (!e || !e.stage.clientWidth) return;
-    const { W, H, M } = this._metrics(), o = this._clamp(this.cam), t = this.camT || o;
-    e.cam.style.width = e.cam.style.height = M + "px";
-    e.sea.style.transform = `translate(${(W / 2 - o.x * M * o.z) * .1}px, ${(H / 2 - o.y * M * o.z) * .1}px) scale(${o.z.toFixed(4)})`;
-    e.cam.style.transform = `translate(${W / 2 - o.x * M * o.z}px, ${H / 2 - o.y * M * o.z}px) scale(${o.z})`;
-    const sm = Math.max(.7, Math.min(1.4, M / 700)), wsm = Math.max(.78, Math.min(1.3, M / 700));
-    // Marcadores en una capa SIN escalar: se colocan en píxeles enteros y el texto se pinta nítido a su tamaño real.
+    // Rendimiento (móvil): nada de left/top (provocan layout), nada de querySelectorAll ni lecturas de layout por frame;
+    // solo transforms y valores que de verdad cambian.
+    const { W, H, M } = this._metrics(), o = this._clamp(this.cam), t = this.camT || o, C = this._cache || (this._cache = {});
+    if (C.M !== M) { e.cam.style.width = e.cam.style.height = M + "px"; C.M = M; }
     const ox = W / 2 - o.x * M * o.z, oy = H / 2 - o.y * M * o.z;
-    (this._pn || []).forEach(([b, x, y]) => { b.style.left = Math.round(ox + x * M * o.z) + "px"; b.style.top = Math.round(oy + y * M * o.z) + "px"; });
+    e.sea.style.transform = `translate3d(${(ox * .1).toFixed(1)}px, ${(oy * .1).toFixed(1)}px, 0) scale(${o.z.toFixed(4)})`;
+    e.cam.style.transform = `translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) scale(${o.z.toFixed(5)})`;
+    const sm = Math.max(.7, Math.min(1.4, M / 700)), wsm = Math.max(.78, Math.min(1.3, M / 700)), pk = Math.max(1, .95 / sm);
+    // Marcadores en una capa SIN escalar: píxeles enteros, el texto se pinta nítido a su tamaño real.
+    const xs = [];
+    (this._pn || []).forEach(([b, x, y], k) => {
+      const px = Math.round(ox + x * M * o.z), py = Math.round(oy + y * M * o.z); xs[k] = px;
+      b.style.translate = px + "px " + py + "px";
+    });
     // El letrero nunca se corta por el borde del mapa: se desplaza lo justo hacia dentro.
-    e.pins.querySelectorAll(".kn-node").forEach((b) => { const pl = b.firstElementChild && b.querySelector(".kn-plate"); if (!pl) return;
-      const cx = parseFloat(b.style.left) || 0, hw = pl.offsetWidth * sm * Math.max(1, .95 / sm) / 2, m = 8;
-      pl.style.setProperty("--dx", (cx - hw < m ? (m - (cx - hw)) / sm : cx + hw > W - m ? ((W - m) - (cx + hw)) / sm : 0).toFixed(1) + "px"); });
-    e.pins.style.setProperty("--ns", sm.toFixed(4)); e.pins.style.setProperty("--ws", wsm.toFixed(4)); e.pins.style.setProperty("--pk", (Math.max(1, .95 / sm)).toFixed(3));
-    e.pins.classList.toggle("kn-pins--zoom", o.z > 1.5);
-    e.pins.querySelectorAll(".kn-wlab").forEach((l) => l.classList.toggle("kn-wlab--off", o.z > 1.25));
-    e.home.classList.toggle("kn-home--on", o.z > 1.15 || t.z > 1.15);
+    (this._pls || []).forEach((pl, k) => { if (!pl) return;
+      const w = pl._w || (pl._w = pl.offsetWidth), cx = xs[k], hw = w * sm * pk / 2, m = 8;
+      const v = (cx - hw < m ? (m - (cx - hw)) / sm : cx + hw > W - m ? ((W - m) - (cx + hw)) / sm : 0).toFixed(1) + "px";
+      if (pl._dx !== v) { pl._dx = v; pl.style.setProperty("--dx", v); } });
+    if (C.sm !== sm) { C.sm = sm; e.pins.style.setProperty("--ns", sm.toFixed(4)); e.pins.style.setProperty("--ws", wsm.toFixed(4)); e.pins.style.setProperty("--pk", pk.toFixed(3)); (this._pls || []).forEach((pl) => { if (pl) pl._w = 0; }); }
+    const zin = o.z > 1.5, off = o.z > 1.25, hom = o.z > 1.15 || t.z > 1.15;
+    if (C.zin !== zin) { C.zin = zin; e.pins.classList.toggle("kn-pins--zoom", zin); }
+    if (C.off !== off) { C.off = off; (this._wl || []).forEach((l) => l.classList.toggle("kn-wlab--off", off)); }
+    if (C.hom !== hom) { C.hom = hom; e.home.classList.toggle("kn-home--on", hom); }
     const moving = Math.abs(t.z - this.cam.z) > .002 || Math.abs(t.x - this.cam.x) > .002 || Math.abs(t.y - this.cam.y) > .002;
-    e.sea.classList.toggle("kn-sea--rest", moving);
+    if (C.mv !== moving) { C.mv = moving; e.sea.classList.toggle("kn-sea--rest", moving); }
     if (!moving) this._setTier(t.z > 1.3 ? "hi" : "lo"); else if (t.z > 1.3) this._setTier("hi");
   },
   kick() { if (this._e && !this.raf) { this.lastT = performance.now(); this.raf = requestAnimationFrame((t) => this._frame(t)); } },
@@ -220,18 +233,19 @@ const CampaignMap = {
     if (Math.abs(dr) > .0008) { this.shown += Math.sign(dr) * Math.min(Math.abs(dr), dt * (Math.abs(dr) > 3 ? 5 : 1.6)); busy = true; } else this.shown = this.reachT;
     const full = this.reachT >= 19 && Math.abs(this.shown - 19) < .02, mk = this.shown.toFixed(4) + "|" + full;
     this._paintRoute(this.shown, cam.z);
-    if (mk !== this._mk) { this._mk = mk; this._drawMask(this.shown, full); }
+    if (mk !== this._mk && (!busy || t - (this._mt || 0) > 90 || full)) { this._mk = mk; this._mt = t; this._drawMask(this.shown, full); }
     this._apply();
     if (busy && !once) this.raf = requestAnimationFrame((tt) => this._frame(tt)); else this.raf = 0;
   },
 
   // ---------- Ruta y máscara de color ----------
   _paintRoute(reach, z) {
+    const zk = Math.max(1, z * .8).toFixed(2), zc = zk !== this._zk; this._zk = zk;
     this._seg.forEach((s, i) => {
-      const f = Math.max(0, Math.min(1, reach - i));
-      s.rp.setAttribute("stroke-dashoffset", String(1 - f));
-      s.ghost.setAttribute("opacity", i === Math.floor(reach + 1e-6) && f < 1 ? ".7" : "0"); // solo el tramo que viene
-      [s.ghost, s.shadow, s.line].forEach((p) => p.setAttribute("stroke-width", String(p.dataset.sw / Math.max(1, z * .8))));
+      const f = Math.max(0, Math.min(1, reach - i)), gh = i === Math.floor(reach + 1e-6) && f < 1 ? ".7" : "0";
+      if (s._f !== f) { s._f = f; s.rp.setAttribute("stroke-dashoffset", String(1 - f)); }
+      if (s._g !== gh) { s._g = gh; s.ghost.setAttribute("opacity", gh); } // solo el tramo que viene
+      if (zc) [s.ghost, s.shadow, s.line].forEach((p) => p.setAttribute("stroke-width", String(p.dataset.sw / Math.max(1, z * .8))));
     });
     const seg = Math.min(this._seg.length - 1, Math.max(0, Math.ceil(reach - 1e-6) - 1)), f = reach <= 0 ? 0 : Math.min(1, reach - seg), S = this._seg[seg];
     const q = S.line.getPointAtLength(S.L * f);

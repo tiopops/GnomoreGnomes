@@ -7,9 +7,9 @@
 .kn-stage { position: relative; z-index: 2; width: 100%; height: 100%; overflow: hidden; background: #1a1826; clip-path: var(--gg-slot-clip); isolation: isolate; touch-action: manipulation; }
 
 /* Mar: textura de olas (assets/campana/mar_olas.webp, sin costuras) que deriva muy despacio */
-.kn-sea { position: absolute; inset: -60px; overflow: hidden; pointer-events: none; background: #2f6b66; }
-.kn-sea i { position: absolute; inset: 0; background: url("../assets/campana/mar_olas.webp") 0 0 / 836px auto repeat; will-change: background-position; animation: kn-seaA 15s ease-in-out infinite alternate; }
-@keyframes kn-seaA { from { background-position: -70px 0; } to { background-position: 70px 0; } }
+.kn-sea { position: absolute; inset: -60px; overflow: hidden; pointer-events: none; background: #2f6b66; will-change: transform; transform-origin: 50% 50%; }
+.kn-sea i { position: absolute; inset: 0 -160px; background: url("../assets/campana/mar_olas.webp") 0 0 / 836px auto repeat; will-change: transform; animation: kn-seaA 15s ease-in-out infinite alternate; }
+@keyframes kn-seaA { from { transform: translate3d(-70px, 0, 0); } to { transform: translate3d(70px, 0, 0); } }
 .kn-sea--rest i { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .kn-sea i { animation: none !important; } }
 
@@ -18,12 +18,12 @@
 .kn-pins { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .kn-pins > * { pointer-events: auto; }
 .kn-lay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.kn-gray { filter: grayscale(1) brightness(.58) contrast(.92); }
+/* .kn-gray: la imagen ya viene en gris (mapa_mundo_gris.webp), sin filter en tiempo real */
 .kn-col { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .kn-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 
 /* Marcadores: tamaño constante aunque haya zoom (--ns lo compensa) */
-.kn-node { position: absolute; transform: translate(-50%, -50%) scale(var(--ns, 1)); transform-origin: 50% 50%; display: flex; flex-direction: column; align-items: center; gap: 3px; z-index: 5; padding: 0; border: 0; background: none; font-family: "Russo One", sans-serif; cursor: var(--cursor-pointer, pointer); -webkit-tap-highlight-color: transparent; }
+.kn-node { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(var(--ns, 1)); transform-origin: 50% 50%; display: flex; flex-direction: column; align-items: center; gap: 3px; z-index: 5; padding: 0; border: 0; background: none; font-family: "Russo One", sans-serif; cursor: var(--cursor-pointer, pointer); -webkit-tap-highlight-color: transparent; }
 .kn-node:focus-visible .kn-dia { outline: 3px solid #fff; outline-offset: 4px; }
 .kn-dia { width: 32px; height: 32px; transform: rotate(45deg); background: #ffcf3f; border: 3px solid #14121a; box-shadow: 3px 3px 0 rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; transition: transform .25s cubic-bezier(.34,1.7,.64,1), background .3s; }
 .kn-dia b { transform: rotate(-45deg); color: #14121a; font-weight: 400; font-size: .9rem; line-height: 1; display: flex; align-items: center; justify-content: center; }
@@ -49,7 +49,7 @@
 .kn-node--sel .kn-plate, .kn-node--cur .kn-plate, .kn-pins--zoom .kn-node--zin .kn-plate { opacity: 1; transform: none; }
 
 /* Letreros de mundo (solo en la vista general) */
-.kn-wlab { position: absolute; transform: translate(-50%, -50%) scale(var(--ws, 1)); z-index: 4; padding: 6px 16px; font-family: "Russo One", sans-serif; font-size: .82rem; letter-spacing: .08em; color: #fff; isolation: isolate; border: 0; background: none; text-align: center; cursor: var(--cursor-pointer, pointer); transition: opacity .35s; -webkit-tap-highlight-color: transparent; }
+.kn-wlab { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(var(--ws, 1)); z-index: 4; padding: 6px 16px; font-family: "Russo One", sans-serif; font-size: .82rem; letter-spacing: .08em; color: #fff; isolation: isolate; border: 0; background: none; text-align: center; cursor: var(--cursor-pointer, pointer); transition: opacity .35s; -webkit-tap-highlight-color: transparent; }
 .kn-wlab::before, .kn-wlab::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(2% 0, 100% 5%, 98% 100%, 0 95%); }
 .kn-wlab::before { inset: 0; background: #ffcf3f; } .kn-wlab::after { inset: 3px; background: #3b2f48; }
 .kn-wlab small { display: block; color: #ffcf3f; font-size: .66rem; letter-spacing: .2em; }
