@@ -87,7 +87,7 @@ const CampaignMap = {
     this._cache = {}; this._pls = this._pn.map(([b]) => b.querySelector(".kn-plate")); this._wl = [...this._e.pins.querySelectorAll(".kn-wlab")];
     this._e.home.addEventListener("click", () => { Campaign._click(); this.camT = { x: .5, y: .5, z: 1 }; this.kick(); });
     if (typeof ResizeObserver !== "undefined") { this._ro = new ResizeObserver(() => { this._cache = {}; this._apply(); }); this._ro.observe(stage); }
-    this._mk = ""; this.refresh(); this._frame(performance.now(), true); this.kick();
+    this._mk = ""; this._go = false; this.refresh(); this._frame(performance.now(), true); this.kick();
   },
   destroy() {
     if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
@@ -245,7 +245,20 @@ const CampaignMap = {
     else if (!ck) C.ov = "";
     if (!moving) this._setTier(t.z > 1.3 ? "hi" : "lo"); else if (t.z > 1.3) this._setTier("hi");
   },
-  kick() { if (this._e && !this.raf) { this.lastT = performance.now(); this.raf = requestAnimationFrame((t) => this._frame(t)); } },
+  // Móvil/APK: SIN bucle de animación en JavaScript. La cámara salta a su destino y son transiciones CSS
+  // (transform/translate, que corre la tarjeta gráfica) las que hacen el movimiento. Cero trabajo por fotograma.
+  _liteGo() {
+    const e = this._e; if (!e) return;
+    if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
+    const T = this.camT || this.cam; this.cam.x = T.x; this.cam.y = T.y; this.cam.z = T.z; this.tw = null;
+    this.shown = this.reachT;
+    this._paintRoute(this.shown, this.cam.z);
+    const full = this.reachT >= 19, mk = this.shown.toFixed(4) + "|" + full;
+    if (mk !== this._mk) { this._mk = mk; this._drawMask(this.shown, full); }
+    this._apply();
+    if (!this._go) { this._go = true; requestAnimationFrame(() => requestAnimationFrame(() => { if (this._e) e.stage.classList.add("kn-lite--go"); })); }
+  },
+  kick() { if (this._e && this._lite()) { this._liteGo(); return; } if (this._e && !this.raf) { this.lastT = performance.now(); this.raf = requestAnimationFrame((t) => this._frame(t)); } },
   _ease: (p) => p * p * p * (p * (p * 6 - 15) + 10), // suavizado "smootherstep": arranca y frena despacio
   _frame(t, once) {
     if (!this._e) { this.raf = 0; return; }

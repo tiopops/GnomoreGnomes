@@ -93,3 +93,5 @@
 /* Móvil / modo rendimiento: mar quieto y sin animaciones infinitas sobre el mapa */
 .kn-sea--static i { animation: none; will-change: auto; }
 .kn-lite .kn-node--cur .kn-ring { animation: none; }
+.kn-lite--go .kn-cam { transition: transform .5s cubic-bezier(.3, .7, .2, 1); }
+.kn-lite--go .kn-node, .kn-lite--go .kn-wlab { transition: translate .5s cubic-bezier(.3, .7, .2, 1), opacity .35s; }

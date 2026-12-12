@@ -16,6 +16,7 @@ const GG_VERSION = "v.001734";
 
 const GG_CHANGELOG = [
   { v: "v.001734", date: "12/12/2026", title: "Campaña: mapa del reino", items: [
+      "Mapa del reino en móvil/APK: nuevo funcionamiento sin animación en JavaScript; la cámara salta a su destino y el movimiento lo hacen transiciones de la tarjeta gráfica (cero trabajo por fotograma)",
       "Mapa del reino: los letreros de mundo ya no se cortan por el borde, no tapan el letrero del capítulo elegido y quedan por encima de los candados",
       "Mapa del reino en móvil/APK y modo rendimiento: versión simplificada con imágenes de menor resolución (800 px), cámara con movimiento corto, zonas descubiertas al instante (sin animación de revelado) y mar sin movimiento",
       "Mapa del reino, segunda pasada de rendimiento en móvil: la capa a color se pinta ya con su máscara aplicada (antes la máscara se recalculaba al mover la cámara) y el mar ocupa solo la pantalla en vez de una capa enorme que gastaba la memoria del móvil",
