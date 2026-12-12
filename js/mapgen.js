@@ -549,7 +549,7 @@ function generateMap(size, options) {
   // --- Lagos interiores ("a veces se acumulan formando lagos") --- Cantidad
   // proporcional al tamaño del mapa para que un tablero más grande (más
   // rivales) tenga más variedad de terreno, no siempre el mismo puñado fijo.
-  const lakeCount = Math.max(1, Math.round(size / 9));
+  const lakeCount = Math.max(opts.lakesMul != null && opts.lakesMul < 1 ? 0 : 1, Math.round((size / 9) * (opts.lakesMul != null ? opts.lakesMul : 1))); // opts.lakesMul: escenografía de capítulo (js/campaign-scenery.js)
   for (let i = 0; i < lakeCount; i++) {
     let seed = null;
     for (let attempt = 0; attempt < 50 && !seed; attempt++) {
@@ -561,7 +561,7 @@ function generateMap(size, options) {
       seed = { row, col };
     }
     if (!seed) continue;
-    const targetCount = 4 + Math.floor(Math.random() * 6);
+    const targetCount = 4 + Math.floor(Math.random() * 6) + (opts.lakeBonus || 0);
     growLake(grid, size, seed.row, seed.col, targetCount, (row, col) => edgeDist(row, col) < 2 || inSafeZone(row, col));
   }
 
@@ -571,6 +571,31 @@ function generateMap(size, options) {
   // una línea continua de orilla a orilla; un lago tapado a medias por
   // encima no se notaría).
   if (opts.rivers) generateRiver(grid, size, inSafeZone);
+
+  // Charcas sueltas (pantano de la campaña): se añaden una a una y se deshacen si cortan el camino entre esquinas y centro.
+  const keyPts = corners.concat([{ row: mid, col: mid }]);
+  const connected = () => {
+    const seen = Array.from({ length: size }, () => new Array(size).fill(false)), q = [keyPts[0]];
+    if (grid[keyPts[0].row][keyPts[0].col] === "water") return false;
+    seen[keyPts[0].row][keyPts[0].col] = true;
+    for (let h = 0; h < q.length; h++) for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const r = q[h].row + dr, c = q[h].col + dc;
+      if (r < 0 || c < 0 || r >= size || c >= size || seen[r][c] || grid[r][c] === "water") continue;
+      seen[r][c] = true; q.push({ row: r, col: c });
+    }
+    return keyPts.every((k) => seen[k.row][k.col]);
+  };
+  for (let i = 0; i < (opts.puddles || 0); i++) {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const row = 2 + Math.floor(Math.random() * (size - 4)), col = 2 + Math.floor(Math.random() * (size - 4));
+      if (edgeDist(row, col) < 2 || inSafeZone(row, col) || grid[row][col] === "water") continue;
+      const snap = grid.map((r) => r.slice());
+      growLake(grid, size, row, col, 1 + Math.floor(Math.random() * 3), (r, c) => edgeDist(r, c) < 2 || inSafeZone(r, c));
+      if (connected()) break;
+      for (let r = 0; r < size; r++) grid[r] = snap[r];
+    }
+  }
+  if ((opts.lakesMul || opts.lakeBonus) && !connected() && (opts._try || 0) < 6) return generateMap(size, { ...opts, _try: (opts._try || 0) + 1 }); // lagos que aíslan una esquina: se vuelve a sortear
 
   if (typeof LevelAssets !== "undefined") LevelAssets.prepareTerrain(size, (r, c) => grid[r][c] === "water"); // suelo por zonas (WallForge)
   const tiles = [];

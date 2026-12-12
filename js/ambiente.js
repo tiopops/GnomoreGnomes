@@ -84,7 +84,7 @@ const Ambient = {
     if (!vp || !cfg) return;
     const L = document.createElement("div");
     L.className = "amb-layer";
-    if (cfg.tint) {
+    if (cfg.tint && !(typeof CampaignScenery !== "undefined" && CampaignScenery.tintColor())) { // el capítulo de campaña puede traer su propio tono
       const tint = document.createElement("div");
       tint.className = "amb-tint";
       tint.style.background = cfg.tint;

@@ -580,7 +580,9 @@ const Campaign = {
 
     const ob = Obelisks.byTeam("player");
     this._setupObelisk(ob);
+    if (typeof CampaignScenery !== "undefined" && !ch.boss) CampaignScenery.build(size, ob); // matorrales extra según el capítulo
     if (typeof CampaignWild !== "undefined") CampaignWild.spawn(ch);
+    if (typeof CampaignScenery !== "undefined") CampaignScenery.applyTint();
 
     // Puntos de partida (no se extraen) y una unidad básica junto al Obelisco.
     if (typeof Glory !== "undefined") { Glory.points.player = 0; Glory.addNow("player", CAMPAIGN_START_GLORY + 2 * this.upLevel("prov") + this._gb("start")); }
@@ -638,6 +640,7 @@ const Campaign = {
       this._camps.push(camp);
     }
 
+    if (typeof CampaignScenery !== "undefined") CampaignScenery.hide(ch, size, ob); // emboscadores dentro de los arbustos
     // Un gnomo suelto cerca del inicio para aprender a cogerlo.
     if (fresh) Gnome.spawnNear(Math.min(size - 1, ob.row + (ob.row < size / 2 ? 4 : -4)), Math.min(size - 1, ob.col + (ob.col < size / 2 ? 3 : -3)));
     // El Hada: una por fase, escondida en un sitio distinto cada vez.
@@ -1060,6 +1063,7 @@ const Campaign = {
   onLeaveBoard() {
     if (!this.active && !this._hud) return;
     this.active = false;
+    if (typeof CampaignScenery !== "undefined") CampaignScenery.clear();
     if (typeof Fairy !== "undefined") Fairy.resetAll();
     this._tempo(1);
     if (this._hud) this._hud.style.display = "none";

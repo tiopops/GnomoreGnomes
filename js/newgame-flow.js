@@ -165,7 +165,7 @@ async function startMatch({ modeId, raceId, levelId, opponents, mp }) {
     if (typeof Music !== "undefined") Music._refresh(); // pista del nivel
     // Multijugador online (js/net.js): mundo con semilla compartida.
     if (mp && typeof GGRand !== "undefined") GGRand.enable("w" + Net.seed);
-    const map = generateMap(size, { rivers: opponents === 1 });
+    const map = generateMap(size, Object.assign({ rivers: opponents === 1 }, typeof CampaignScenery !== "undefined" ? CampaignScenery.mapOpts() : {}));
 
     if (!mp && !(typeof Campaign !== "undefined" && Campaign.active)) SaveGame.save({
       modeId,
@@ -467,6 +467,7 @@ function spawnTestUnits(size, raceId, opponents, mp) {
     if (typeof Relics !== "undefined") Relics.resetAll();
     Resources.resetAll();
     Resources.init();
+    if (typeof CampaignScenery !== "undefined") CampaignScenery.beforeResources(); // campaña: más o menos árboles/rocas según el capítulo
     Resources.spawn(size);
   }
   // TotemVision (js/totemvision.js) — nunca se "spawnea" al empezar la
