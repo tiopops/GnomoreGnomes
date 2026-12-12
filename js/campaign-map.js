@@ -16,6 +16,9 @@ const CampaignMap = {
   IMG_HI: "assets/campana/mapa_mundo.webp",
   IMG_LO: "assets/campana/mapa_mundo_lo.webp",
   // Versiones ya en gris (antes un filter CSS sobre la imagen entera: muy caro en móvil al mover la cámara).
+  // Móvil / modo rendimiento: una sola resolución baja (800 px) y sin animaciones pesadas (ver _lite()).
+  IMG_MINI: "assets/campana/mapa_mundo_mini.webp",
+  GRAY_MINI: "assets/campana/mapa_mundo_mini_gris.webp",
   GRAY_HI: "assets/campana/mapa_mundo_gris.webp",
   GRAY_LO: "assets/campana/mapa_mundo_lo_gris.webp",
   NS: "http://www.w3.org/2000/svg",
@@ -34,7 +37,9 @@ const CampaignMap = {
 
   t(k, v) { return Campaign.t(k, v); },
   // Lista de imágenes para precargar (que nada aparezca de golpe al abrir el mapa).
-  preloadList() { return [this.IMG_LO, this.IMG_HI, this.GRAY_LO, this.GRAY_HI, "assets/campana/mar_olas.webp"]; },
+  _lite() { try { return typeof PerfMode !== "undefined" && (PerfMode.enabled || PerfMode._isPhone()); } catch (e) { return false; } },
+  _imgs(tier) { return this._lite() ? [this.IMG_MINI, this.GRAY_MINI] : tier === "hi" ? [this.IMG_HI, this.GRAY_HI] : [this.IMG_LO, this.GRAY_LO]; },
+  preloadList() { return this._lite() ? [this.IMG_MINI, this.GRAY_MINI] : [this.IMG_LO, this.IMG_HI, this.GRAY_LO, this.GRAY_HI, "assets/campana/mar_olas.webp"]; },
 
   // ---------- Estado de cada capítulo (lo decide Campaign) ----------
   _exists(i) { return !!Campaign.ch(i + 1); },
@@ -52,8 +57,8 @@ const CampaignMap = {
 
   // ---------- HTML ----------
   html() {
-    return `<div class="p5-banner kn-frame"><div class="kn-stage" id="kn-stage">
-      <div class="kn-sea" id="kn-sea"><i></i></div>
+    return `<div class="p5-banner kn-frame"><div class="kn-stage${this._lite() ? " kn-lite" : ""}" id="kn-stage">
+      <div class="kn-sea${this._lite() ? " kn-sea--static" : ""}" id="kn-sea"><i></i></div>
       <div class="kn-cam" id="kn-cam">
         <img class="kn-lay kn-gray" id="kn-gray" alt="" draggable="false"><canvas class="kn-lay kn-col" id="kn-col"></canvas>
         <svg class="kn-route" id="kn-route" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
@@ -74,11 +79,11 @@ const CampaignMap = {
     this._buildNodes();
     this._mc = document.createElement("canvas"); this._mc.width = this._mc.height = 320; this._mx = this._mc.getContext("2d");
     const reach = this._reach(); this.reachT = reach;
-    if (this.shown == null || this.shown > reach) this.shown = reach; // lo recién conseguido se descubre animado
+    if (this.shown == null || this.shown > reach || this._lite()) this.shown = reach; // lo recién conseguido se descubre animado
     const sel = Math.max(0, (Campaign.sel || 1) - 1);
     if (!this._camInit) { this.cam = this._aim(sel, false); this._camInit = true; }
     this.camT = this._aim(sel, false);
-    this._loadCol(this.tier); this._e.gray.src = this.tier === "hi" ? this.GRAY_HI : this.GRAY_LO;
+    this._loadCol(this.tier); this._e.gray.src = this._imgs(this.tier)[1];
     this._cache = {}; this._pls = this._pn.map(([b]) => b.querySelector(".kn-plate")); this._wl = [...this._e.pins.querySelectorAll(".kn-wlab")];
     this._e.home.addEventListener("click", () => { Campaign._click(); this.camT = { x: .5, y: .5, z: 1 }; this.kick(); });
     if (typeof ResizeObserver !== "undefined") { this._ro = new ResizeObserver(() => { this._cache = {}; this._apply(); }); this._ro.observe(stage); }
@@ -184,7 +189,7 @@ const CampaignMap = {
   // La capa a color ya no usa una máscara CSS sobre la imagen (muy cara en móvil al mover la cámara):
   // se "hornea" en un canvas (imagen × máscara) solo cuando cambia lo descubierto o la resolución.
   _loadCol(tier) {
-    const im = new Image(); im.src = tier === "hi" ? this.IMG_HI : this.IMG_LO;
+    const im = new Image(); im.src = this._imgs(tier)[0];
     (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { if (this._e && this.tier === tier) { this._img = im; this._bake(); } });
   },
   _bake() {
@@ -194,8 +199,8 @@ const CampaignMap = {
     x.drawImage(im, 0, 0); x.globalCompositeOperation = "destination-in"; x.drawImage(this._mc, 0, 0, c.width, c.height); x.globalCompositeOperation = "source-over";
   },
   _setTier(tier) {
-    if (tier === this.tier) return; this.tier = tier;
-    const src = tier === "hi" ? this.IMG_HI : this.IMG_LO, gs = tier === "hi" ? this.GRAY_HI : this.GRAY_LO, im = new Image(), ig = new Image(); im.src = src; ig.src = gs;
+    if (tier === this.tier || this._lite()) return; this.tier = tier;
+    const [src, gs] = this._imgs(tier), im = new Image(), ig = new Image(); im.src = src; ig.src = gs;
     const dec = (i) => (i.decode ? i.decode() : Promise.resolve()).catch(() => {});
     Promise.all([dec(im), dec(ig)]).then(() => { if (this.tier === tier && this._e) { this._img = im; this._bake(); this._e.gray.src = gs; } });
   },
@@ -212,7 +217,11 @@ const CampaignMap = {
     // Marcadores en una capa SIN escalar: píxeles enteros, el texto se pinta nítido a su tamaño real.
     const xs = [];
     (this._pn || []).forEach(([b, x, y], k) => {
-      const px = Math.round(ox + x * M * o.z), py = Math.round(oy + y * M * o.z); xs[k] = px;
+      let px = Math.round(ox + x * M * o.z), py = Math.round(oy + y * M * o.z); xs[k] = px;
+      if (b._isW === undefined) b._isW = b.classList.contains("kn-wlab");
+      if (b._isW) { // los letreros de mundo tampoco se cortan por el borde del mapa
+        const hw = (b._w || (b._w = b.offsetWidth)) * wsm / 2 + 8, hh = (b._h || (b._h = b.offsetHeight)) * wsm / 2 + 8;
+        px = Math.max(hw, Math.min(W - hw, px)); py = Math.max(hh, Math.min(H - hh, py)); }
       b.style.translate = px + "px " + py + "px";
     });
     // El letrero nunca se corta por el borde del mapa: se desplaza lo justo hacia dentro.
@@ -220,13 +229,20 @@ const CampaignMap = {
       const w = pl._w || (pl._w = pl.offsetWidth), cx = xs[k], hw = w * sm * pk / 2, m = 8;
       const v = (cx - hw < m ? (m - (cx - hw)) / sm : cx + hw > W - m ? ((W - m) - (cx + hw)) / sm : 0).toFixed(1) + "px";
       if (pl._dx !== v) { pl._dx = v; pl.style.setProperty("--dx", v); } });
-    if (C.sm !== sm) { C.sm = sm; e.pins.style.setProperty("--ns", sm.toFixed(4)); e.pins.style.setProperty("--ws", wsm.toFixed(4)); e.pins.style.setProperty("--pk", pk.toFixed(3)); (this._pls || []).forEach((pl) => { if (pl) pl._w = 0; }); }
+    if (C.sm !== sm) { C.sm = sm; e.pins.style.setProperty("--ns", sm.toFixed(4)); e.pins.style.setProperty("--ws", wsm.toFixed(4)); e.pins.style.setProperty("--pk", pk.toFixed(3)); (this._pls || []).forEach((pl) => { if (pl) pl._w = 0; }); (this._wl || []).forEach((l) => { l._w = l._h = 0; }); }
     const zin = o.z > 1.5, off = o.z > 1.25, hom = o.z > 1.15 || t.z > 1.15;
     if (C.zin !== zin) { C.zin = zin; e.pins.classList.toggle("kn-pins--zoom", zin); }
     if (C.off !== off) { C.off = off; (this._wl || []).forEach((l) => l.classList.toggle("kn-wlab--off", off)); }
     if (C.hom !== hom) { C.hom = hom; e.home.classList.toggle("kn-home--on", hom); }
     const moving = Math.abs(t.z - this.cam.z) > .002 || Math.abs(t.x - this.cam.x) > .002 || Math.abs(t.y - this.cam.y) > .002;
     if (C.mv !== moving) { C.mv = moving; e.sea.classList.toggle("kn-sea--rest", moving); }
+    // Vista general: un letrero de mundo se oculta si taparía el letrero del capítulo elegido/actual.
+    const ck = !moving && !off ? [W, H, o.z.toFixed(3), Campaign.sel].join("|") : "";
+    if (ck && ck !== C.ov) { C.ov = ck;
+      const pr = [...e.pins.querySelectorAll(".kn-node--sel .kn-plate, .kn-node--cur .kn-plate")].map((q) => q.getBoundingClientRect());
+      (this._wl || []).forEach((l) => { l.classList.remove("kn-wlab--cover"); const r = l.getBoundingClientRect();
+        if (pr.some((q) => q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)) l.classList.add("kn-wlab--cover"); }); }
+    else if (!ck) C.ov = "";
     if (!moving) this._setTier(t.z > 1.3 ? "hi" : "lo"); else if (t.z > 1.3) this._setTier("hi");
   },
   kick() { if (this._e && !this.raf) { this.lastT = performance.now(); this.raf = requestAnimationFrame((t) => this._frame(t)); } },
@@ -236,13 +252,14 @@ const CampaignMap = {
     const cam = this.cam, T = this.camT || cam, dt = Math.min(.05, (t - this.lastT) / 1000 || .016); this.lastT = t; let busy = false;
     if (!this.tw || Math.abs(this.tw.to.x - T.x) + Math.abs(this.tw.to.y - T.y) + Math.abs(this.tw.to.z - T.z) > 1e-6) {
       const f = { ...cam }, dist = Math.hypot(T.x - f.x, T.y - f.y) * 1.6 + Math.abs(Math.log(T.z / f.z));
-      this.tw = { from: f, to: { ...T }, t0: t, dur: Math.min(2500, 1150 + dist * 1100) };
+      this.tw = { from: f, to: { ...T }, t0: t, dur: this._lite() ? 420 : Math.min(2500, 1150 + dist * 1100) };
     }
     const p = Math.min(1, (t - this.tw.t0) / this.tw.dur), e = this._ease(p), a = this.tw.from, b = this.tw.to;
     cam.x = a.x + (b.x - a.x) * e; cam.y = a.y + (b.y - a.y) * e; cam.z = Math.exp(Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * e);
     if (p < 1) busy = true; else { cam.x = b.x; cam.y = b.y; cam.z = b.z; }
     const dr = this.reachT - this.shown;
-    if (Math.abs(dr) > .0008) { this.shown += Math.sign(dr) * Math.min(Math.abs(dr), dt * (Math.abs(dr) > 3 ? 5 : 1.6)); busy = true; } else this.shown = this.reachT;
+    if (this._lite()) this.shown = this.reachT;
+    if (Math.abs(dr) > .0008 && !this._lite()) { this.shown += Math.sign(dr) * Math.min(Math.abs(dr), dt * (Math.abs(dr) > 3 ? 5 : 1.6)); busy = true; } else this.shown = this.reachT;
     const full = this.reachT >= 19 && Math.abs(this.shown - 19) < .02, mk = this.shown.toFixed(4) + "|" + full;
     this._paintRoute(this.shown, cam.z);
     if (mk !== this._mk && (!busy || t - (this._mt || 0) > 90 || full)) { this._mk = mk; this._mt = t; this._drawMask(this.shown, full); }

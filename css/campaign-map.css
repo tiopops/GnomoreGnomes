@@ -49,10 +49,11 @@
 .kn-node--sel .kn-plate, .kn-node--cur .kn-plate, .kn-pins--zoom .kn-node--zin .kn-plate { opacity: 1; transform: none; }
 
 /* Letreros de mundo (solo en la vista general) */
-.kn-wlab { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(var(--ws, 1)); z-index: 4; padding: 6px 16px; font-family: "Russo One", sans-serif; font-size: .82rem; letter-spacing: .08em; color: #fff; isolation: isolate; border: 0; background: none; text-align: center; cursor: var(--cursor-pointer, pointer); transition: opacity .35s; -webkit-tap-highlight-color: transparent; }
+.kn-wlab { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(var(--ws, 1)); z-index: 6; padding: 6px 16px; font-family: "Russo One", sans-serif; font-size: .82rem; letter-spacing: .08em; color: #fff; isolation: isolate; border: 0; background: none; text-align: center; cursor: var(--cursor-pointer, pointer); transition: opacity .35s; -webkit-tap-highlight-color: transparent; }
 .kn-wlab::before, .kn-wlab::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(2% 0, 100% 5%, 98% 100%, 0 95%); }
 .kn-wlab::before { inset: 0; background: #ffcf3f; } .kn-wlab::after { inset: 3px; background: #3b2f48; }
 .kn-wlab small { display: block; color: #ffcf3f; font-size: .66rem; letter-spacing: .2em; }
+.kn-wlab--cover { opacity: 0; pointer-events: none; }
 .kn-wlab--off { opacity: 0; pointer-events: none; }
 .kn-wlab--ghost { cursor: default; color: #b9b3c9; }
 
@@ -88,3 +89,7 @@
   /* En el móvil solo el capítulo elegido y el actual llevan letrero (si no, se amontonan) */
   .kn-pins--zoom .kn-node--zin:not(.kn-node--sel):not(.kn-node--cur) .kn-plate { opacity: 0; }
 }
+
+/* Móvil / modo rendimiento: mar quieto y sin animaciones infinitas sobre el mapa */
+.kn-sea--static i { animation: none; will-change: auto; }
+.kn-lite .kn-node--cur .kn-ring { animation: none; }
