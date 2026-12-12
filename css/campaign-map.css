@@ -6,13 +6,10 @@
 .kn-frame { display: block; position: relative; padding: 14px 16px; height: clamp(360px, 70vw, 640px); min-height: 0; }
 .kn-stage { position: relative; z-index: 2; width: 100%; height: 100%; overflow: hidden; background: #1a1826; clip-path: var(--gg-slot-clip); isolation: isolate; touch-action: manipulation; }
 
-/* Mar: dos capas de ondas que derivan en sentidos contrarios y suben y bajan un poco */
-.kn-sea { position: absolute; inset: -60px; overflow: hidden; pointer-events: none; background: #1a1826; }
-.kn-sea i { position: absolute; inset: 0; background-repeat: repeat; will-change: background-position, transform; }
-.kn-w1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='96'%3E%3Cg fill='none' stroke='%237d86c9' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 24q9-9 18 0t18 0t18 0'/%3E%3Cpath d='M84 70q9-9 18 0t18 0'/%3E%3C/g%3E%3C/svg%3E"); opacity: .2; animation: kn-seaA 46s linear infinite, kn-bobA 7s ease-in-out infinite alternate; }
-.kn-w2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='110'%3E%3Cg fill='none' stroke='%236a73b3' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M20 80q8-8 16 0t16 0'/%3E%3Cpath d='M100 30q8-8 16 0t16 0t16 0'/%3E%3C/g%3E%3C/svg%3E"); opacity: .16; animation: kn-seaB 70s linear infinite, kn-bobB 9s ease-in-out infinite alternate; }
-@keyframes kn-seaA { to { background-position: -150px 0; } } @keyframes kn-seaB { to { background-position: 170px 0; } }
-@keyframes kn-bobA { from { transform: translateY(-5px); } to { transform: translateY(5px); } } @keyframes kn-bobB { from { transform: translateY(4px); } to { transform: translateY(-4px); } }
+/* Mar: textura de olas (assets/campana/mar_olas.webp, sin costuras) que deriva muy despacio */
+.kn-sea { position: absolute; inset: -60px; overflow: hidden; pointer-events: none; background: #2f6b66; }
+.kn-sea i { position: absolute; inset: 0; background: url("../assets/campana/mar_olas.webp") 0 0 / 836px auto repeat; will-change: background-position; animation: kn-seaA 120s linear infinite; }
+@keyframes kn-seaA { to { background-position: -836px 0; } }
 .kn-sea--rest i { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .kn-sea i { animation: none !important; } }
 

@@ -31,7 +31,7 @@ const CampaignMap = {
 
   t(k, v) { return Campaign.t(k, v); },
   // Lista de imágenes para precargar (que nada aparezca de golpe al abrir el mapa).
-  preloadList() { return [this.IMG_LO, this.IMG_HI]; },
+  preloadList() { return [this.IMG_LO, this.IMG_HI, "assets/campana/mar_olas.webp"]; },
 
   // ---------- Estado de cada capítulo (lo decide Campaign) ----------
   _exists(i) { return !!Campaign.ch(i + 1); },
@@ -50,7 +50,7 @@ const CampaignMap = {
   // ---------- HTML ----------
   html() {
     return `<div class="p5-banner kn-frame"><div class="kn-stage" id="kn-stage">
-      <div class="kn-sea" id="kn-sea"><i class="kn-w2"></i><i class="kn-w1"></i></div>
+      <div class="kn-sea" id="kn-sea"><i></i></div>
       <div class="kn-cam" id="kn-cam">
         <img class="kn-lay kn-gray" id="kn-gray" alt="" draggable="false"><img class="kn-lay kn-col" id="kn-col" alt="" draggable="false">
         <svg class="kn-route" id="kn-route" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
