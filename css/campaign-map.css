@@ -8,8 +8,8 @@
 
 /* Mar: textura de olas (assets/campana/mar_olas.webp, sin costuras) que deriva muy despacio */
 .kn-sea { position: absolute; inset: -60px; overflow: hidden; pointer-events: none; background: #2f6b66; }
-.kn-sea i { position: absolute; inset: 0; background: url("../assets/campana/mar_olas.webp") 0 0 / 836px auto repeat; will-change: background-position; animation: kn-seaA 120s linear infinite; }
-@keyframes kn-seaA { to { background-position: -836px 0; } }
+.kn-sea i { position: absolute; inset: 0; background: url("../assets/campana/mar_olas.webp") 0 0 / 836px auto repeat; will-change: background-position; animation: kn-seaA 15s ease-in-out infinite alternate; }
+@keyframes kn-seaA { from { background-position: -70px 0; } to { background-position: 70px 0; } }
 .kn-sea--rest i { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .kn-sea i { animation: none !important; } }
 

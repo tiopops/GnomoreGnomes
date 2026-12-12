@@ -16,6 +16,8 @@ const GG_VERSION = "v.001734";
 
 const GG_CHANGELOG = [
   { v: "v.001734", date: "12/12/2026", title: "Campaña: mapa del reino", items: [
+      "Mapa del reino: las olas ahora oscilan suavemente de derecha a izquierda y se acercan o alejan con el zoom del mapa (el tamaño de la vista completa se mantiene)",
+      "Botones de perfil y ajustes: al pasar el ratón reaccionan (se agrandan, la sombra se aleja y el icono salta) pero ya no giran",
       "Mapa del reino: el mar ahora usa la nueva textura de olas (sin costuras y con una deriva muy lenta), en lugar de las olas dibujadas",
       "Subida de nivel: las barras de estadística de la ventana ya tienen las 10 casillas de la ficha de unidad y muestran lo que de verdad tiene la unidad (base, subidas, objeto, poción, hada y mejoras), con el \"antes → después\" correcto",
       "Los guardias de los campamentos son siempre neutrales (Rastreadores): ya no sale ninguna unidad de WallForge como enemigo en la campaña",

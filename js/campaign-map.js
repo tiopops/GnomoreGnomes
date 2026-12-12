@@ -186,7 +186,7 @@ const CampaignMap = {
     const e = this._e; if (!e || !e.stage.clientWidth) return;
     const { W, H, M } = this._metrics(), o = this._clamp(this.cam), t = this.camT || o;
     e.cam.style.width = e.cam.style.height = M + "px";
-    e.sea.style.transform = `translate(${(W / 2 - o.x * M * o.z) * .1}px, ${(H / 2 - o.y * M * o.z) * .1}px)`;
+    e.sea.style.transform = `translate(${(W / 2 - o.x * M * o.z) * .1}px, ${(H / 2 - o.y * M * o.z) * .1}px) scale(${o.z.toFixed(4)})`;
     e.cam.style.transform = `translate(${W / 2 - o.x * M * o.z}px, ${H / 2 - o.y * M * o.z}px) scale(${o.z})`;
     const sm = Math.max(.7, Math.min(1.4, M / 700)), wsm = Math.max(.78, Math.min(1.3, M / 700));
     // Marcadores en una capa SIN escalar: se colocan en píxeles enteros y el texto se pinta nítido a su tamaño real.
