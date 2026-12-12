@@ -16,6 +16,8 @@ const GG_VERSION = "v.001734";
 
 const GG_CHANGELOG = [
   { v: "v.001734", date: "12/12/2026", title: "Campaña: mapa del reino", items: [
+      "La ficha de cada capítulo ya no habla de talismanes: lleva un breve resumen de lo que pasa en la historia en ese nivel (los 10 capítulos, en español e inglés)",
+      "Mapa nítido: los números y letreros de los capítulos ya no se emborronan al acercar o alejar la cámara, y el letrero nunca se corta por el borde",
       "Mapa de campaña renovado: un único mapa del reino con la ruta de los 4 mundos (MushBoom, Rock'n Troll, Hurrycrane y WallForge) que sale del bosque y se va descubriendo; lo explorado se ve a todo color y lo demás en blanco y negro con borde suave",
       "Cámara suave: al elegir un capítulo el mapa se acerca a su mundo y VER REINO vuelve a la vista general; los letreros de mundo llevan al capítulo en curso",
       "Resolución adaptativa: imagen ligera al alejar y completa al acercar, y el mar se pausa mientras se mueve la cámara para no cargar el ordenador",

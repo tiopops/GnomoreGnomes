@@ -55,6 +55,7 @@ const CampaignMap = {
         <img class="kn-lay kn-gray" id="kn-gray" alt="" draggable="false"><img class="kn-lay kn-col" id="kn-col" alt="" draggable="false">
         <svg class="kn-route" id="kn-route" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
       </div>
+      <div class="kn-pins" id="kn-pins"></div>
       <button type="button" class="kn-home" id="kn-home"><i class="ph-bold ph-arrows-out"></i> ${this.t("kn_home")}</button>
     </div></div>`;
   },
@@ -65,7 +66,7 @@ const CampaignMap = {
     const $ = (id) => document.getElementById(id);
     const stage = $("kn-stage");
     if (!stage || !Campaign.s) return;
-    this._e = { stage, cam: $("kn-cam"), sea: $("kn-sea"), gray: $("kn-gray"), col: $("kn-col"), svg: $("kn-route"), home: $("kn-home") };
+    this._e = { stage, cam: $("kn-cam"), pins: $("kn-pins"), sea: $("kn-sea"), gray: $("kn-gray"), col: $("kn-col"), svg: $("kn-route"), home: $("kn-home") };
     this._buildRoute();
     this._buildNodes();
     this._mc = document.createElement("canvas"); this._mc.width = this._mc.height = 320; this._mx = this._mc.getContext("2d");
@@ -109,17 +110,17 @@ const CampaignMap = {
   },
 
   _buildNodes() {
-    const cam = this._e.cam;
+    const cam = this._e.pins; this._pn = [];
     this.WORLDS.forEach((w) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "kn-wlab" + (Campaign.worldChapters(w.id).length ? "" : " kn-wlab--ghost"); b.dataset.w = w.id;
-      b.style.left = w.lx * 100 + "%"; b.style.top = w.ly * 100 + "%";
+      this._pn.push([b, w.lx, w.ly]);
       b.innerHTML = `<small>${this.t("cmp_world", { n: w.id })}</small>${this.t("cmp_w" + w.id)}`;
       b.addEventListener("click", () => this._pickWorld(w.id));
       cam.appendChild(b);
     });
     this.POS.forEach(([x, y], i) => {
       const n = i + 1, c = Campaign.ch(n), b = document.createElement("button"); b.type = "button"; b.className = "kn-node"; b.dataset.i = i;
-      b.style.left = x * 100 + "%"; b.style.top = y * 100 + "%"; b.setAttribute("aria-label", this._name(i));
+      this._pn.push([b, x, y]); b.setAttribute("aria-label", this._name(i));
       const lock = c && c.boss && typeof CampaignBoss !== "undefined" ? CampaignBoss.lockHtml() : "";
       b.innerHTML = `<span class="kn-ring"></span><span class="kn-dia"><b></b></span><span class="kn-plate">${this._name(i)}</span>${lock}`;
       b.addEventListener("click", () => this._pick(i, b));
@@ -143,7 +144,7 @@ const CampaignMap = {
   refresh() {
     if (!this._e) return;
     const sel = (Campaign.sel || 1) - 1, selW = Campaign.ch(sel + 1) ? Campaign.ch(sel + 1).world : 1;
-    this._e.cam.querySelectorAll(".kn-node").forEach((b) => {
+    this._e.pins.querySelectorAll(".kn-node").forEach((b) => {
       const i = +b.dataset.i, c = Campaign.ch(i + 1), st = this._state(i);
       b.className = `kn-node kn-node--${st}${c && c.boss ? " kn-node--boss" : ""}${i === sel ? " kn-node--sel" : ""}${c && c.world === selW ? " kn-node--zin" : ""}`;
       b.style.zIndex = i === sel ? 9 : st === "cur" ? 8 : 5;
@@ -188,9 +189,16 @@ const CampaignMap = {
     e.sea.style.transform = `translate(${(W / 2 - o.x * M * o.z) * .1}px, ${(H / 2 - o.y * M * o.z) * .1}px)`;
     e.cam.style.transform = `translate(${W / 2 - o.x * M * o.z}px, ${H / 2 - o.y * M * o.z}px) scale(${o.z})`;
     const sm = Math.max(.7, Math.min(1.4, M / 700)), wsm = Math.max(.78, Math.min(1.3, M / 700));
-    e.cam.style.setProperty("--ns", (sm / o.z).toFixed(4)); e.cam.style.setProperty("--ws", (wsm / o.z).toFixed(4)); e.cam.style.setProperty("--pk", (Math.max(1, .95 / sm)).toFixed(3));
-    e.cam.classList.toggle("kn-cam--zoom", o.z > 1.5);
-    e.cam.querySelectorAll(".kn-wlab").forEach((l) => l.classList.toggle("kn-wlab--off", o.z > 1.25));
+    // Marcadores en una capa SIN escalar: se colocan en píxeles enteros y el texto se pinta nítido a su tamaño real.
+    const ox = W / 2 - o.x * M * o.z, oy = H / 2 - o.y * M * o.z;
+    (this._pn || []).forEach(([b, x, y]) => { b.style.left = Math.round(ox + x * M * o.z) + "px"; b.style.top = Math.round(oy + y * M * o.z) + "px"; });
+    // El letrero nunca se corta por el borde del mapa: se desplaza lo justo hacia dentro.
+    e.pins.querySelectorAll(".kn-node").forEach((b) => { const pl = b.firstElementChild && b.querySelector(".kn-plate"); if (!pl) return;
+      const cx = parseFloat(b.style.left) || 0, hw = pl.offsetWidth * sm * Math.max(1, .95 / sm) / 2, m = 8;
+      pl.style.setProperty("--dx", (cx - hw < m ? (m - (cx - hw)) / sm : cx + hw > W - m ? ((W - m) - (cx + hw)) / sm : 0).toFixed(1) + "px"); });
+    e.pins.style.setProperty("--ns", sm.toFixed(4)); e.pins.style.setProperty("--ws", wsm.toFixed(4)); e.pins.style.setProperty("--pk", (Math.max(1, .95 / sm)).toFixed(3));
+    e.pins.classList.toggle("kn-pins--zoom", o.z > 1.5);
+    e.pins.querySelectorAll(".kn-wlab").forEach((l) => l.classList.toggle("kn-wlab--off", o.z > 1.25));
     e.home.classList.toggle("kn-home--on", o.z > 1.15 || t.z > 1.15);
     const moving = Math.abs(t.z - this.cam.z) > .002 || Math.abs(t.x - this.cam.x) > .002 || Math.abs(t.y - this.cam.y) > .002;
     e.sea.classList.toggle("kn-sea--rest", moving);

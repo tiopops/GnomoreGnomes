@@ -706,6 +706,7 @@
   .cmp-strip__name { font-size: 1.2rem; margin: 2px 0 4px; }
   .cmp-strip__stars { justify-content: center; font-size: 1.5rem; }
   .cmp-tiles, .cmp-strip__hint { display: none; }
+  .cmp-strip__story { grid-area: auto; font-size: .85rem; padding: 6px 8px; }
   .cmp-strip__act { grid-area: act; display: block; }
   .cmp-strip__act .camp-play { width: 100%; padding: 15px 20px; font-size: 1.35rem; }
   .cmp-strip__status { grid-area: st; text-align: center; font-size: .9rem; }
@@ -839,3 +840,6 @@ body.boss-finale #board-viewport .gnomogro, body.boss-finale #board-viewport .gn
 .camp-tab--lock:not(.camp-tab--on) { --tone: #3a3550; color: #b9b3c9; }
 .camp-tab--lock i { color: #b9b3c9; }
 .camp-tab--lock.camp-tab--on i { color: #14121a; }
+
+/* Resumen de la historia del capítulo (sustituye a los talismanes en la ficha) */
+.cmp-strip__story { grid-column: 1 / -1; margin: 4px 0 2px; padding: 8px 12px; font-size: .95rem; line-height: 1.35; color: #e6e1f2; text-align: center; background: rgba(0,0,0,.22); }
