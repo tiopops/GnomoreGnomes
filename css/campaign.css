@@ -637,48 +637,6 @@
 
 /* ===== Mapa de campaña: islas flotantes en el vacío + franja de ficha (v2) ===== */
 .camp-pane--map { display: flex; flex-direction: column; gap: 18px; }
-.cmp-frame { display: block; padding: 14px 16px; }
-.cmp-board { position: relative; z-index: 2; width: 100%; height: 470px; overflow: hidden; background: #1c1a27; clip-path: var(--gg-slot-clip); isolation: isolate; }
-.cmp-band { position: absolute; left: 0; right: 0; }
-.cmp-band--1 { top: 0; height: 34%; background: #1c1a27; } .cmp-band--2 { top: 34%; height: 33%; background: #211e2f; } .cmp-band--3 { top: 67%; height: 33%; background: #272336; }
-.cmp-cloud { position: absolute; background: #2d2940; clip-path: polygon(0 100%, 6% 58%, 18% 52%, 26% 24%, 42% 18%, 54% 40%, 68% 30%, 82% 52%, 94% 56%, 100% 100%); animation: cmp-cloud 40s linear infinite; }
-.cmp-cloud--b { background: #34304a; animation-duration: 60s; }
-@keyframes cmp-cloud { from { transform: translateX(-30px); } 50% { transform: translateX(30px); } to { transform: translateX(-30px); } }
-.cmp-star { position: absolute; width: 4px; height: 4px; background: #6d6a86; }
-.cmp-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-.cmp-svg--m { display: none; }
-.cmp-route { fill: none; stroke: #4a4562; stroke-width: 8; stroke-dasharray: 1 16; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.cmp-route--done { stroke: #ffcf3f; animation: cmp-march 1s linear infinite; }
-@keyframes cmp-march { to { stroke-dashoffset: -17; } }
-
-.cmp-isle { position: absolute; z-index: 2; left: var(--x); top: var(--y); width: 0; height: 0; }
-.cmp-isle--pop .cmp-isle__btn { animation: cmp-pop .5s cubic-bezier(.34,1.6,.64,1) both; animation-delay: var(--d, 0s); }
-@keyframes cmp-pop { from { scale: 0; opacity: 0; } to { scale: 1; opacity: 1; } }
-.cmp-isle__btn { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 0; border: none; background: none; cursor: var(--cursor-pointer, pointer); font: inherit; color: inherit; width: var(--w, 170px); transition: transform .18s ease; }
-.cmp-isle__btn:hover { transform: translate(-50%, -53%); }
-.cmp-isle--sel .cmp-isle__btn { transform: translate(-50%, -54%) scale(1.1); }
-.cmp-isle__float { display: block; position: relative; animation: cmp-float 4.5s ease-in-out infinite; animation-delay: var(--fd, 0s); }
-@keyframes cmp-float { 50% { transform: translateY(-9px); } }
-.cmp-isle__img { display: block; width: 100%; height: auto; filter: drop-shadow(5px 5px 0 rgba(0,0,0,.5)); pointer-events: none; }
-.cmp-isle--locked .cmp-isle__img { filter: grayscale(1) brightness(.32) drop-shadow(5px 5px 0 rgba(0,0,0,.5)); }
-.cmp-isle--boss.cmp-isle--locked .cmp-isle__img { filter: grayscale(1) brightness(.2) hue-rotate(300deg) drop-shadow(5px 5px 0 rgba(0,0,0,.5)); } /* a color normal en cuanto se puede entrar */
-.cmp-shadow { position: absolute; left: 50%; top: calc(100% + 14px); width: 62%; height: 16px; transform: translateX(-50%); background: rgba(0,0,0,.35); border-radius: 50%; }
-.cmp-isle--sel .cmp-shadow { background: none; border: 4px solid #ffcf3f; width: 74%; height: 22px; }
-.cmp-skull { position: absolute; left: 0; right: 0; top: 18%; display: flex; justify-content: center; font-size: 3.6rem; color: rgba(255,255,255,.4); pointer-events: none; }
-.cmp-here { position: absolute; z-index: 4; left: 50%; top: -34px; width: 62px; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.5)); animation: cmp-hop 1.1s ease-in-out infinite; }
-@keyframes cmp-hop { 50% { transform: translate(-50%, -10px); } }
-.cmp-num { position: absolute; z-index: 3; left: 6%; top: 52%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-family: "Russo One", sans-serif; font-size: 1.1rem; color: #14121a; background: #ffcf3f; border: 3px solid #000; transform: rotate(45deg); }
-.cmp-num > span { transform: rotate(-45deg); }
-.cmp-isle--locked .cmp-num { background: #3a3550; color: #fff; }
-.cmp-badge { position: absolute; z-index: 3; right: 8%; top: 46%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; color: #14121a; background: #ffcf3f; border: 3px solid #000; transform: rotate(8deg); }
-.cmp-isle--locked .cmp-badge { background: #2b2733; color: #fff; }
-.cmp-name { position: absolute; left: 50%; top: calc(100% + 34px); transform: translateX(-50%); white-space: nowrap; font-family: "Russo One", sans-serif; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; padding: 3px 12px; background: #0f0e16; color: #fff; clip-path: var(--gg-slot-clip); }
-.cmp-isle--locked .cmp-name { color: rgba(255,255,255,.55); }
-.cmp-isle__btn .cmp-isle__stars { position: absolute; left: 50%; top: calc(100% + 60px); transform: translateX(-50%); font-size: 1.1rem; gap: 2px; }
-.cmp-isle__stars .camp-star:nth-child(2) { transform: none; }
-.cmp-arrow { display: none; position: absolute; z-index: 5; left: 50%; top: -52px; transform: translateX(-50%); font-size: 1.8rem; color: #ffcf3f; -webkit-text-stroke: 3px #14121a; paint-order: stroke fill; animation: cmp-hop 1s ease-in-out infinite; pointer-events: none; }
-.cmp-isle--sel .cmp-arrow { display: block; }
-.cmp-isle__btn:focus-visible { outline: 3px solid #ffcf3f; outline-offset: 6px; }
 
 .cmp-strip { display: block; padding: 22px calc(4% + 14px) 22px calc(4% + 22px); }
 .cmp-strip--in { animation: cmp-strip-in .25s ease both; }
@@ -705,14 +663,7 @@
   .cmp-strip__stars { justify-content: center; } .cmp-tiles { width: 100%; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
 }
 @media (max-width: 640px) {
-  .cmp-board { height: 820px; }
   .cmp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cmp-tile small { letter-spacing: 0; font-size: .8rem; }
-  .cmp-svg--d { display: none; } .cmp-svg--m { display: block; }
-  .cmp-isle { left: var(--mx); top: var(--my); }
-  .cmp-isle__btn { width: var(--wm, 120px); }
-  .cmp-name { top: calc(100% + 30px); font-size: .75rem; } .cmp-isle__btn .cmp-isle__stars { top: calc(100% + 54px); font-size: 1rem; }
-  .cmp-num { width: 30px; height: 30px; font-size: .95rem; }
-  .cmp-here { width: 48px; top: -24px; } .cmp-skull { font-size: 2.6rem; } .cmp-arrow { top: -42px; font-size: 1.5rem; }
   .cmp-strip { padding: 20px calc(4% + 14px); } .cmp-strip__name { font-size: 1.4rem; }
 }
 
@@ -730,7 +681,6 @@
    Una sola pantalla sin scroll de página: arriba lo mínimo (volver, título, recursos en una fila, pestañas),
    el mapa ocupa todo el resto como visor con scroll propio (la isla elegida se centra sola, ver _centerOnSel)
    y la ficha del capítulo queda fija abajo, a la altura del pulgar, con flechas y un botón JUGAR grande. */
-.cmp-scroll { display: contents; }
 .cmp-nav { display: none; }
 @media (max-width: 640px) {
   #screen-campaign:has(.camp-pane--map) { height: 100dvh; min-height: 0; overflow: hidden; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); justify-content: flex-start; }
@@ -746,10 +696,6 @@
   #screen-campaign:has(.camp-pane--map) .camp-tab { padding: 5px 16px; }
   #screen-campaign:has(.camp-pane--map) .camp-foot { display: none; }
   .camp-pane--map { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-  .cmp-frame { flex: 1; min-height: 0; padding: 8px 10px; overflow: hidden; }
-  .cmp-scroll { display: block; position: relative; z-index: 2; height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; clip-path: var(--gg-slot-clip); }
-  .cmp-scroll::-webkit-scrollbar { display: none; }
-  .cmp-board { height: 860px; flex: none; }
   .cmp-strip { flex: none; padding: 14px 18px 16px; }
   .cmp-strip__body { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "p id n" "act act act" "st st st"; gap: 10px 10px; justify-items: stretch; }
   .cmp-nav { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; font-size: 1.4rem; color: #fff; background: #2b2438; border: 3px solid #14121a; border-radius: 8px; cursor: var(--cursor-pointer, pointer); box-shadow: 3px 3px 0 rgba(0,0,0,.55); -webkit-tap-highlight-color: transparent; }
@@ -829,8 +775,6 @@
 .camp-ask__lose li i { color: #ff5a4a; font-size: 1.2rem; flex: none; }
 .camp-ask__panel--danger .camp-ask__btn--no { --tone: #d8323c; color: #fff; }
 /* capítulo superado: solo el check gris directamente sobre el cuadro amarillo (sin recuadro interior) */
-.cmp-badge--done { color: #14121a; font-size: 1.35rem; }
-.cmp-badge--done i { background: none; border: 0; padding: 0; box-shadow: none; color: inherit; }
 
 /* recursos: solo en CAMPAMENTO, bajo las pestañas; en móvil, cuadrícula ordenada de 4 columnas */
 .camp-top { margin: 2px 0 4px; }
@@ -862,7 +806,6 @@
 
 /* ---------- Jefe: nuestra calavera (la de "este golpe lo mata") en vez del glifo ---------- */
 .camp-skull-img { display: inline-block; height: 1.3em; width: auto; vertical-align: middle; object-fit: contain; pointer-events: none; }
-.cmp-skull .camp-skull-img { height: 3.4rem; opacity: .95; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.5)); }
 .cmp-tile .camp-skull-img { height: 1.5rem; }
 .camp-hud__item .camp-skull-img { height: 1.5rem; }
 .res-row .camp-skull-img { height: 1.6rem; }
@@ -893,9 +836,6 @@ body.boss-finale #board-viewport .gnomogro, body.boss-finale #board-viewport .gn
 .camp-up__buy--on:hover:not([disabled]) { --tone: #8ff08f; }
 
 /* Selector de mundo: fila propia bajo las pestañas del mapa */
-.camp-worlds { display: flex; justify-content: center; gap: 8px; margin: -12px 0 6px; }
-.camp-tab--world { padding: 5px 16px; font-size: .9rem; }
-.camp-tab--world .cw-lb { font-weight: inherit; }
 .camp-tab--lock:not(.camp-tab--on) { --tone: #3a3550; color: #b9b3c9; }
 .camp-tab--lock i { color: #b9b3c9; }
 .camp-tab--lock.camp-tab--on i { color: #14121a; }

@@ -16,8 +16,6 @@
    furtivos (1 vida, 1 daño) aparecen lejos y se acercan a golpear el Obelisco; avisos al empezar turno.
    PENDIENTE: barras de experiencia/niveles de unidad, nube, GnomOgro (cap. 5), mapa de regiones. */
 
-// Posición de cada isla en el mapa: [x, y, x móvil, y móvil, ancho, ancho móvil] (% del tablero / px)
-const CAMPAIGN_MAP_POS = { 1: [12, 56, 32, 79, 150, 118], 2: [31, 32, 68, 66, 168, 128], 3: [50, 58, 32, 47, 176, 128], 4: [69, 30, 68, 28, 184, 134], 5: [88, 56, 44, 8, 200, 150], 6: [12, 56, 32, 79, 150, 118], 7: [31, 32, 68, 66, 168, 128], 8: [50, 58, 32, 47, 176, 128], 9: [69, 30, 68, 28, 184, 134], 10: [88, 56, 44, 8, 200, 150] };
 
 const CAMPAIGN_CHAPTERS = [
   { n: 1, levelId: "mushboom_forest", goal: 3, req: { gnomes: 0, res: 0 }, camps: 2, guards: [1, 1], cages: 2, pool: ["rastreador"], aggro: 4, sneak: { every: 4, max: 1 }, foe: { arma: 0, armadura: 0 }, tempo: 1 },
@@ -408,43 +406,7 @@ const Campaign = {
   },
 
 
-  // ---------- Mapa: islas flotantes + franja de ficha ----------
-  _mapPoints(mobile) { return this.worldChapters(this._mapWorld || 1).map((c) => { const p = CAMPAIGN_MAP_POS[c.n] || [50, 50, 50, 50]; return mobile ? [p[2], p[3]] : [p[0], p[1]]; }); },
-  _mapRoutes(mobile) {
-    const P = this._mapPoints(mobile).map(([x, y]) => [x * 10, y * 10]);
-    return this.worldChapters(this._mapWorld || 1).slice(0, -1).map((c, i) => {
-      const [x0, y0] = P[i], [x1, y1] = P[i + 1], my = Math.min(y0, y1) - 70;
-      return `<path class="${this.s.done[c.n] ? "cmp-route cmp-route--done" : "cmp-route"}" d="M ${x0} ${y0} Q ${(x0 + x1) / 2} ${my} ${x1} ${y1}"/>`;
-    }).join("");
-  },
-  _mapSky() {
-    const rnd = (i) => { const v = Math.sin(i * 78.233) * 43758.5453; return v - Math.floor(v); };
-    let h = "";
-    for (let i = 0; i < 26; i++) h += `<i class="cmp-star" style="left:${(rnd(i) * 100).toFixed(1)}%;top:${(rnd(i + 50) * 100).toFixed(1)}%;opacity:${(.35 + rnd(i + 9) * .5).toFixed(2)}"></i>`;
-    [[4, 78, 34, 16, 0], [30, 86, 40, 14, 1], [62, 80, 34, 18, 0], [84, 88, 30, 12, 1], [14, 14, 26, 10, 1], [46, 8, 24, 9, 0], [76, 10, 28, 10, 1]].forEach(([x, y, w, ht, k]) => { h += `<div class="cmp-cloud${k ? " cmp-cloud--b" : ""}" style="left:${x}%;top:${y}%;width:${w}%;height:${ht}%"></div>`; });
-    return h;
-  },
-  _mapHtml(sel) {
-    const t = (k, v) => this.t(k, v);
-    const pop = !this._mapShown; this._mapShown = true;
-    const isles = this.worldChapters(sel.world).map((c, i) => {
-      const p = CAMPAIGN_MAP_POS[c.n] || [50, 50, 50, 50], un = this.unlocked(c.n), done = !!this.s.done[c.n];
-      const cls = ["cmp-isle", un ? "cmp-isle--open" : "cmp-isle--locked", c.boss ? "cmp-isle--boss" : "", c.n === sel.n ? "cmp-isle--sel" : "", pop ? "cmp-isle--pop" : ""].join(" ");
-      const badge = done ? `<span class="cmp-badge cmp-badge--done"><i class="ph-bold ph-check"></i></span>` : !un && !c.boss ? `<span class="cmp-badge"><i class="ph-fill ph-lock-simple"></i></span>` : "";
-      const here = "";
-      const stars = !c.boss && un ? this._starsHtml(c.n, "cmp-isle__stars") : "";
-      const name = t("cmp_ch" + c.n).replace(/^[^·]*· /, "");
-      return `<div class="${cls}" style="--x:${p[0]}%;--y:${p[1]}%;--mx:${p[2]}%;--my:${p[3]}%;--w:${p[4] || 170}px;--wm:${p[5] || 120}px;--d:${i * .1}s;--fd:${-i * 1.1}s">
-        <button type="button" class="cmp-isle__btn" data-n="${c.n}" aria-label="${name}">
-          <i class="ph-fill ph-caret-down cmp-arrow"></i>
-          <span class="cmp-isle__float">${here}<img class="cmp-isle__img" src="assets/niveles/isla_${c.levelId}.png" alt="">${c.boss ? (c.tbd ? `<span class="cmp-skull">${CAMPAIGN_SKULL}</span>` : CampaignBoss.lockHtml() || `<span class="cmp-skull">${CAMPAIGN_SKULL}</span>`) : ""}<span class="cmp-num"><span>${c.n}</span></span>${badge}</span>
-          <span class="cmp-shadow"></span><span class="cmp-name">${name}</span>${stars}
-        </button></div>`;
-    }).join("");
-    return `<div class="p5-banner cmp-frame"><div class="cmp-scroll"><div class="cmp-board"><div class="cmp-band cmp-band--1"></div><div class="cmp-band cmp-band--2"></div><div class="cmp-band cmp-band--3"></div>${this._mapSky()}
-      <svg class="cmp-svg cmp-svg--d" viewBox="0 0 1000 1000" preserveAspectRatio="none">${this._mapRoutes(false)}</svg>
-      <svg class="cmp-svg cmp-svg--m" viewBox="0 0 1000 1000" preserveAspectRatio="none">${this._mapRoutes(true)}</svg>${isles}</div></div></div>`;
-  },
+  // ---------- Mapa del reino (js/campaign-map.js) + franja de ficha ----------
   _stripHtml(sel) {
     const t = (k, v) => this.t(k, v);
     let status, action;
@@ -484,14 +446,12 @@ const Campaign = {
     const root = document.getElementById("camp-root"), sel = this.ch(n);
     if (!root || !sel) return;
     this.sel = n;
-    if (sel.world !== (this._mapWorld || 1)) { this._mapShown = false; return this.render(); } // otro mundo: se pinta su mapa
-    root.querySelectorAll(".cmp-isle").forEach((el) => el.classList.toggle("cmp-isle--sel", +el.querySelector(".cmp-isle__btn").dataset.n === n));
     const strip = root.querySelector("#cmp-strip");
     if (!strip) return this.render();
+    CampaignMap.select();
     strip.innerHTML = this._stripHtml(sel);
     strip.classList.remove("cmp-strip--in"); void strip.offsetWidth; strip.classList.add("cmp-strip--in");
     this._bindStrip(strip);
-    this._centerOnSel(true);
   },
   _bindStrip(strip) {
     if (typeof CampaignGear !== "undefined") CampaignGear.bindStrip(strip);
@@ -499,37 +459,25 @@ const Campaign = {
     if (pb) pb.addEventListener("click", () => { this._click(); this.play(+pb.dataset.play); });
     strip.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => { this._click(); this._selectChapter(Math.max(1, Math.min(CAMPAIGN_CHAPTERS.length, (this.sel || 1) + (+b.dataset.nav)))); }));
   },
-  // Móvil vertical: el mapa es un visor con scroll propio; la isla elegida se centra sola.
-  _centerOnSel(smooth) {
-    if (!window.matchMedia("(max-width: 640px)").matches) return;
-    const root = document.getElementById("camp-root");
-    const frame = root && root.querySelector(".cmp-scroll"), isle = root && root.querySelector(".cmp-isle--sel");
-    if (!frame || !isle || !frame.clientHeight) return;
-    const board = frame.querySelector(".cmp-board"), y = board.offsetTop + isle.offsetTop;
-    frame.scrollTo({ top: Math.max(0, y - frame.clientHeight * 0.42), behavior: smooth ? "smooth" : "auto" });
-  },
-
   render() {
     const root = document.getElementById("camp-root");
     if (!root || !this.s) return;
     if (!this._pre && typeof Artifacts !== "undefined" && typeof ART_DEFS !== "undefined") { // precarga: nada aparece de golpe al abrir la pestaña
-      this._pre = ["cushion"].concat(ART_DEFS.map((d) => d.id)).map((k) => { const im = new Image(); im.src = Artifacts.img(k); return im; }).concat([CAMPAIGN_EXTRACT_ICON, "assets/niveles/isla_mushboom_forest.png", "assets/niveles/isla_colinas_rockntroll.png", "assets/campana/hada_idle_midres.png", "assets/campana/hada_corre_midres.png"].concat(typeof CampaignCamp !== "undefined" ? CampaignCamp.preloadList() : []).map((u) => { const im = new Image(); im.src = u; return im; }));
+      this._pre = ["cushion"].concat(ART_DEFS.map((d) => d.id)).map((k) => { const im = new Image(); im.src = Artifacts.img(k); return im; }).concat([CAMPAIGN_EXTRACT_ICON, "assets/campana/hada_idle_midres.png", "assets/campana/hada_corre_midres.png"].concat(CampaignMap.preloadList(), typeof CampaignCamp !== "undefined" ? CampaignCamp.preloadList() : []).map((u) => { const im = new Image(); im.src = u; return im; }));
     }
     const t = (k, v) => this.t(k, v);
     const sel = this.ch(this.sel) || this.ch(1);
-    this._mapWorld = sel.world;
-    const nodes = this._mapHtml(sel);
+    const nodes = CampaignMap.html();
 
     const tab = this.tab === "camp" && typeof CampaignCamp !== "undefined" ? "camp" : "map"; // solo MAPA y CAMPAMENTO (las mejoras viven en las profesiones)
     const res = tab === "camp" ? CampaignCamp.chipsHtml() : CAMPAIGN_RES.map((r) => `<span class="camp-chip" data-tip="${this._rn(r)}"><img src="${CAMPAIGN_RES_ICON[r]}" alt=""><b>${this.s.res[r] || 0}</b></span>`).join("");
     const tabs = [["map", "ph-map-trifold", t("cmp_tab_map"), ""]].concat(typeof CampaignCamp !== "undefined" ? [["camp", "ph-campfire", t("cmp_tab_camp"), ""]] : [])
       .map(([id, ic, lb, sm]) => `<button type="button" class="camp-tab${tab === id ? " camp-tab--on" : ""}" data-tab="${id}"><i class="ph-fill ${ic}"></i><span>${lb}</span>${sm ? `<small>${sm}</small>` : ""}</button>`).join("");
-    const worlds = tab === "map" ? `<div class="camp-worlds">` + CAMPAIGN_WORLDS.map((w) => { const first = this.ch(w.first), open = this.unlocked(w.first); return `<button type="button" class="camp-tab camp-tab--world${sel.world === w.id ? " camp-tab--on" : ""}${open ? "" : " camp-tab--lock"}" data-world="${w.first}" data-tip="${t("cmp_w" + w.id)}"><i class="ph-fill ${open ? "ph-globe-hemisphere-west" : "ph-lock-simple"}"></i><span><b class="cw-lb">${t("cmp_world", { n: "" }).trim()} </b>${w.id}</span></button>`; }).join("") + `</div>` : "";
     const pane = tab === "map"
       ? `<div class="camp-pane camp-pane--map">${nodes}<div class="p5-banner cmp-strip" id="cmp-strip">${this._stripHtml(sel)}</div></div>`
       : `<div class="camp-pane camp-pane--camp">${CampaignCamp.paneHtml()}</div>`;
     root.innerHTML = `
-      <div class="camp-tabs">${tabs}</div>${worlds}
+      <div class="camp-tabs">${tabs}</div>
       ${tab === "camp" ? `<div class="camp-top"><span class="camp-chip"><i class="ph-fill ph-users-three"></i> <span class="camp-chip__lb">${t("cmp_gnomes")}</span> <b>${CampaignCamp.fmt(this.s.gnomes)}</b></span><span class="camp-chip camp-chip--pts" data-tip="${this._rn("pts")}"><img src="${CAMPAIGN_PTS_ICON}" alt=""><b>${CampaignCamp.fmt(this.s.pts || 0)}</b></span>${res}</div>` : ""}
       ${pane}
       ${this.hasProgress() ? `<div class="camp-foot"><button type="button" class="p5-banner p5-banner--action camp-abandon" data-abandon><span class="p5-banner__label"><i class="ph ph-arrow-counter-clockwise"></i> ${t("cmp_abandon")}</span></button></div>` : ""}`;
@@ -537,13 +485,11 @@ const Campaign = {
     if (abBtn) abBtn.addEventListener("click", () => { this._click(); this._askAbandon(); });
     if (typeof Music !== "undefined" && Music._refresh) { if (tab !== "camp") Music._camp = false; Music._refresh(); }
     root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { this._click(); this.tab = b.dataset.tab; this.render(); }));
-    root.querySelectorAll(".cmp-isle__btn").forEach((b) => b.addEventListener("click", () => { this._click(); this._selectChapter(+b.dataset.n); }));
-    root.querySelectorAll("[data-world]").forEach((b) => b.addEventListener("click", () => { this._click(); const W = CAMPAIGN_WORLDS.find((x) => x.first === +b.dataset.world); if (W && sel.world !== W.id) this._selectChapter(W.first); }));
     const strip0 = root.querySelector("#cmp-strip");
     if (strip0) this._bindStrip(strip0);
     root.querySelectorAll("[data-buy]").forEach((b) => b.addEventListener("click", () => this.buy(b.dataset.buy)));
     if (tab === "camp") CampaignCamp.bind(root); else if (typeof CampaignCamp !== "undefined") CampaignCamp._seen = false; // el campamento enlaza sus propios botones (talismanes incluidos)
-    if (tab === "map") requestAnimationFrame(() => this._centerOnSel(false));
+    if (tab === "map") CampaignMap.mount(); else CampaignMap.destroy();
     if (!this._bossPre) this._bossPre = CampaignBoss.preload();
     if (tab === "map") CampaignBoss.maybeUnlock(); // candado del jefe: rebota, se abre y desaparece (una sola vez)
   },

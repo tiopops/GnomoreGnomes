@@ -12,9 +12,18 @@
    ORDEN: lo más reciente SIEMPRE arriba: las entradas de la más nueva a la más
    antigua y, dentro de una entrada, el último cambio el primero de la lista. */
 
-const GG_VERSION = "v.001733";
+const GG_VERSION = "v.001734";
 
 const GG_CHANGELOG = [
+  { v: "v.001734", date: "12/12/2026", title: "Campaña: mapa del reino", items: [
+      "Mapa de campaña renovado: un único mapa del reino con la ruta de los 4 mundos (MushBoom, Rock'n Troll, Hurrycrane y WallForge) que sale del bosque y se va descubriendo; lo explorado se ve a todo color y lo demás en blanco y negro con borde suave",
+      "Cámara suave: al elegir un capítulo el mapa se acerca a su mundo y VER REINO vuelve a la vista general; los letreros de mundo llevan al capítulo en curso",
+      "Resolución adaptativa: imagen ligera al alejar y completa al acercar, y el mar se pausa mientras se mueve la cámara para no cargar el ordenador",
+      "Los jefes usan la calavera del juego; el candado del jefe del capítulo 5 sigue rebotando y abriéndose en el mapa",
+      "Escritorio: mapa grande a la izquierda y ficha del capítulo en un panel a la derecha con flechas para cambiar de capítulo; móvil: mapa a pantalla completa con la ficha fija abajo",
+      "Mar animado de fondo con ondas oscuras que se mecen despacio; los mundos 3 y 4 aparecen como puntos por descubrir",
+      "Retirados los botones MUNDO 1 / MUNDO 2 y las islas flotantes del mapa anterior",
+    ] },
   { v: "v.001733", date: "11/12/2026", title: "Campaña: mundo 2 (Colinas Rock'n Troll)", items: [
       "Historia del mundo 2 reescrita: el GnomOgro guardaba un trozo de mapa que lleva a las Colinas Rock'n Troll abandonadas y, de ahí, a una montaña que escupe fuego (el volcán, jefe del capítulo 10)",
       "Campaña: el volcán ya no aparece en los niveles 6 a 9 (son de rescate); queda reservado al jefe",

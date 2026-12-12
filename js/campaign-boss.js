@@ -114,7 +114,7 @@ const CampaignBoss = {
   maybeUnlock(tries = 0) {
     const s = Campaign.s;
     if (!s || s.done.l5 || this.missing().length || Campaign.tester() || this._unlocking || tries > 60) return;
-    const lock = document.querySelector(".cmp-isle--boss .cmp-lock");
+    const lock = document.querySelector(".kn-node--boss .cmp-lock");
     const screen = document.getElementById("screen-campaign");
     if (!lock || lock.offsetParent === null || !screen || !screen.classList.contains("screen--active") || Campaign.tab === "up") {
       setTimeout(() => this.maybeUnlock(tries + 1), 400);
